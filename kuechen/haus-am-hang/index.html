@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de" data-w="../../" data-buehne="echt" class="seite-projekt hat-raum hat-abschluss">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Haus am Hang | Krumme Küche &amp; Design, Stadtlohn</title>
+<meta name="description" content="Haus am Hang: Eine Insel, ein Gang, am Ende der Garten. Eine Küche von Krumme aus Stadtlohn.">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>(function (w, d) {
+var h = d.documentElement, s = {}, k = ' js';
+try { s = JSON.parse(localStorage.getItem('krumme-anzeige') || '{}') || {}; } catch (e) {}
+if (s.gross) { k += ' gross'; }
+if (s.kontrast) { k += ' kontrast'; }
+var ruhig = s.ruhig === true || (s.ruhig !== false && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (ruhig) { k += ' ruhig'; }
+w.krummeBuehne = function () {
+var ok = true, g = null;
+try { ok = sessionStorage.getItem('krumme-langsam') !== '1'; g = sessionStorage.getItem('krumme-gl'); } catch (e) {}
+if (!ok) { return false; }
+if (g === null) {
+g = '0';
+try {
+var c = d.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl');
+if (x) { g = '1'; var l = x.getExtension('WEBGL_lose_context'); if (l) { l.loseContext(); } }
+} catch (e) {}
+try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
+}
+return g === '1';
+};
+var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+if (buehne) { k += ' mit-buehne'; }
+if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+h.className += k;
+w.STAND = '20261223-175934';
+function lies(k) {
+var v = null;
+try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
+return v && Date.now() - v.t < 6000 ? v : null;
+}
+function sauber(src) { return src && !/["\\()\s<>]/.test(src) ? src : ''; }
+function standbild(m) {
+return m && m.drin && h.className.indexOf('mit-buehne') > -1 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.ende || '') ? m.ende : '';
+}
+var klick = lies('krumme-klick');
+if (klick && sauber(klick.src) && /^[\w-]+$/.test(klick.id || '')) {
+var st = d.createElement('style'), ende = standbild(klick);
+st.id = 'ende-stil';
+st.textContent = '[data-uebergang-ziel="' + klick.id + '"] picture{background-image:url("' + (ende || klick.src) + '")}';
+d.head.appendChild(st);
+if (ende) { h.className += ' ende-bild'; }
+}
+var nav = null, war = null;
+try { nav = w.performance.getEntriesByType('navigation')[0]; } catch (e) {}
+if (buehne && !klick && nav && nav.type === 'back_forward') {
+try { war = JSON.parse(sessionStorage.getItem('krumme-stand:' + w.location.pathname)); } catch (e) {}
+if (war && war.b === w.innerWidth && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(war.bild || '')) {
+var st2 = d.createElement('style');
+st2.id = 'ende-stil';
+st2.textContent = '.buehne-fenster picture{background-image:url("' + war.bild + '")}';
+d.head.appendChild(st2);
+h.className += ' ende-bild';
+w.krummeStand = war;
+}
+}
+function leeren() {
+var alt = d.querySelectorAll('[data-vt-name]');
+for (var i = 0; i < alt.length; i++) { alt[i].style.viewTransitionName = ''; alt[i].removeAttribute('data-vt-name'); }
+h.removeAttribute('data-vt');
+}
+w.krummeVT = {
+name: function (el, name) { el.style.viewTransitionName = name; el.setAttribute('data-vt-name', name); },
+leeren: leeren
+};
+w.addEventListener('unhandledrejection', function (e) {
+var r = e.reason;
+if (r && /^Transition was (aborted|skipped)/.test(r.message || '')) { e.preventDefault(); }
+});
+w.addEventListener('pagereveal', function (e) {
+leeren();
+var el = null, art = '', von = '', p = null;
+var m = lies('krumme-klick'), rueck = lies('krumme-zurueck');
+try { sessionStorage.removeItem('krumme-klick'); sessionStorage.removeItem('krumme-zurueck'); } catch (x) {}
+var ziel = d.querySelector('[data-uebergang-ziel]');
+if (ziel && m && m.id === ziel.getAttribute('data-uebergang-ziel')) {
+el = ziel; art = 'hin';
+p = ziel.querySelector('picture');
+var ende = standbild(m);
+if (p && ende) { p.style.backgroundImage = 'url("' + ende + '")'; if (h.className.indexOf('ende-bild') < 0) { h.className += ' ende-bild'; } }
+else if (p && sauber(m.src)) { p.style.backgroundImage = 'url("' + m.src + '")'; }
+var bn = ziel.closest ? ziel.closest('.bahn') : null;
+if (m.drin && bn && h.className.indexOf('mit-buehne') > -1) {
+var bu = ziel.parentNode && ziel.parentNode.offsetHeight ? ziel.parentNode : ziel;
+w.scrollTo(0, Math.round(bn.getBoundingClientRect().top + w.pageYOffset + bn.offsetHeight - bu.offsetHeight));
+if (m.z && m.z.length === 2) {
+w.krummeVT.zeiger = m.z;
+if (w.Krumme && w.Krumme.hineinZeiger) { w.Krumme.hineinZeiger(m.z); }
+}
+}
+}
+if (!e.viewTransition) { return; }
+var vt = e.viewTransition, nichts = function () {};
+if (vt.ready) { vt.ready.catch(nichts); }
+if (vt.finished) { vt.finished.catch(nichts); }
+if (vt.updateCallbackDone) { vt.updateCallbackDone.catch(nichts); }
+if (h.className.indexOf('ruhig') > -1) { vt.skipTransition(); return; }
+try { von = w.navigation.activation.from.url; } catch (x) {}
+if (!el && von && rueck) {
+var pfad = '', typ = '';
+try { pfad = new URL(von).pathname; typ = w.navigation.activation.navigationType; } catch (x) {}
+var marke = w.location.hash.slice(1), anker = marke && (typ === 'push' || typ === 'replace') ? d.getElementById(marke) : null;
+if (anker && anker.scrollIntoView) { anker.scrollIntoView(); }
+var links = d.querySelectorAll('a[data-kueche]');
+for (var i = 0; i < links.length && !el; i++) {
+if (links[i].pathname === pfad) {
+var r = links[i].getBoundingClientRect();
+if (r.bottom > -w.innerHeight && r.top < 2 * w.innerHeight) { el = links[i].querySelector('picture'); art = 'zurueck'; }
+}
+}
+if (el) {
+var im = el.querySelector('img');
+if (im) { im.loading = 'eager'; im.decoding = 'sync'; }
+if (sauber(rueck.src)) { el.style.backgroundImage = 'url("' + rueck.src + '")'; }
+}
+}
+if (!el) { return; }
+w.krummeVT.name(el, 'kueche');
+var sch = art === 'hin' ? d.querySelector('.buehne-schilder,.projekt-kopf-text') : null;
+if (sch) { w.krummeVT.name(sch, 'schilder'); }
+h.setAttribute('data-vt', art);
+var b = el.querySelector('picture') || el;
+h.style.setProperty('--vt-b', getComputedStyle(b).getPropertyValue('--b') || '50% 50%');
+e.viewTransition.finished.then(leeren, leeren);
+});
+})(window, document);</script>
+<link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" media="(max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-45-480.webp?v=2ab32f75 480w, ../../img/hang-gang-45-800.webp?v=78073604 800w, ../../img/hang-gang-45-1174.webp?v=13e2fd8e 1174w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-480.webp?v=8e3e0db2 480w, ../../img/hang-gang-800.webp?v=09654581 800w, ../../img/hang-gang-1200.webp?v=ca93192c 1200w, ../../img/hang-gang-1600.webp?v=37ee9681 1600w, ../../img/hang-gang-2000.webp?v=cadcfb35 2000w" imagesizes="(max-aspect-ratio: 2000/1334) 150vh, 100vw" fetchpriority="high">
+<link rel="stylesheet" href="../../css/stil.css?v=20261223-175934">
+<link rel="expect" href="#geschichte" blocking="render">
+<script src="../../js/hinein.js?v=20261223-175934" defer></script>
+<script src="../../js/seite.js?v=20261223-175934" defer></script>
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf" id="kopf">
+<a class="logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
+<nav class="menue" id="menue" aria-label="Hauptmenü">
+<ul class="menue-liste">
+<li><a href="../../kuechen/" aria-current="page">Küchen</a></li>
+<li><a href="../../schreinerei/">Schreinerei</a></li>
+<li><a href="../../team/">Team</a></li>
+<li><a href="../../karriere/">Karriere</a></li>
+<li><a href="../../kontakt/">Kontakt</a></li>
+</ul>
+<div class="menue-fuss">
+<a class="menue-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>02563 932013</span></a>
+<p class="klein grau">Mo bis Fr 9 bis 12 und 14 bis 18 Uhr, Sa 9 bis 13 Uhr</p>
+<button class="hilfe-zeile" type="button" aria-expanded="false" aria-controls="hilfen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg><span>Barrierefreiheit</span></button>
+</div>
+<div class="hilfen" id="hilfen" hidden>
+<button type="button" role="switch" aria-checked="false" data-schalter="gross"><span>Große Schrift</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="kontrast"><span>Mehr Kontrast</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="ruhig"><span>Weniger Bewegung</span><i class="schalter" aria-hidden="true"></i></button>
+</div>
+</nav>
+<div class="kopf-rechts">
+<button class="kopf-symbol merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-zahl" data-merk-zahl></span></button>
+<button class="kopf-symbol hilfe-knopf" type="button" aria-expanded="false" aria-controls="hilfen" aria-label="Barrierefreiheit: Anzeige anpassen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg></button>
+<a class="kopf-tel" href="tel:+492563932013">02563 932013</a>
+<a class="knopf kopf-termin" href="../../kontakt/#termin">Termin vereinbaren</a>
+<button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="menue-auf">Menü</span><span class="menue-zu">Schließen</span></button>
+<a class="menue-ohne" href="#fuss">Menü</a>
+</div>
+</header>
+<main id="inhalt">
+<section class="raum" id="raum" aria-label="Haus am Hang" data-weg style="--wq:1.5;--wh:1.2">
+<div class="bahn" data-hinein="hinein/haus-am-hang/" data-hv="3a9f8629" data-art="raum">
+<div class="buehne">
+<div class="buehne-fenster" data-uebergang-ziel="haus-am-hang">
+<picture style="--b:55% 50%;--bk:43.9% 50%"><source media="(max-aspect-ratio: 2/3)" srcset="../../img/hang-gang-45-480.webp?v=2ab32f75 480w, ../../img/hang-gang-45-800.webp?v=78073604 800w, ../../img/hang-gang-45-1174.webp?v=13e2fd8e 1174w" sizes="100vw" width="1174" height="1467"><img src="../../img/hang-gang-1200.webp?v=ca93192c" srcset="../../img/hang-gang-480.webp?v=8e3e0db2 480w, ../../img/hang-gang-800.webp?v=09654581 800w, ../../img/hang-gang-1200.webp?v=ca93192c 1200w, ../../img/hang-gang-1600.webp?v=37ee9681 1600w, ../../img/hang-gang-2000.webp?v=cadcfb35 2000w" sizes="(max-aspect-ratio: 2000/1334) 150vh, 100vw" width="2000" height="1334" alt="Blick durch die Küche in den Garten: links die weiße Zeile mit Spüle unter dem Fenster, rechts die Insel mit dunkler Platte und zwei Barhockern" fetchpriority="high" decoding="sync"></picture>
+<canvas class="buehne-flaeche" aria-hidden="true"></canvas>
+</div>
+<div class="buehne-schilder">
+<a class="schild buehne-logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
+<div class="buehne-oben">
+<a class="schild" href="../../kuechen/#haus-am-hang" data-zurueck>Alle Küchen</a>
+<button class="schild" type="button" data-menue-auf>Menü</button>
+</div>
+<div class="buehne-unten">
+<p class="schild buehne-hinweis" aria-hidden="true">Hineingehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M6 13.5l6 6 6-6"/></svg></p>
+<div class="buehne-name">
+<div class="buehne-name-text">
+<h1 class="zwischen">Haus am Hang</h1>
+<p class="klein grau schild-zeilen"><span class="da">Eine Insel, ein Gang, am Ende der Garten.</span><span>Das Fenster reicht bis zur Arbeitsplatte.</span><span>Weiße Fronten, keine Griffe.</span></p>
+</div>
+<button class="herz" type="button" data-merk="haus-am-hang" aria-pressed="false" aria-label="Haus am Hang merken"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg></button>
+<p class="name-hinweis" aria-hidden="true"><span>Hineingehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M6 13.5l6 6 6-6"/></svg></span></p>
+<p class="scharf-hinweis klein grau" aria-hidden="true"><span class="am-finger">Ein Tipp ins Bild stellt dort scharf.</span><span class="am-zeiger">Ein Klick ins Bild stellt dort scharf.</span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="abschnitt geschichte r12 unten" id="geschichte" aria-labelledby="geschichte-titel">
+<div class="geschichte-text" style="--c:1/span 7">
+<h2 class="aussage" id="geschichte-titel">Das Fenster reicht bis zur Arbeitsplatte.</h2>
+<div class="fliesstext"><p>Wer spült, schaut nach draußen. Zwischen Fensterzeile und Insel führt der Gang geradeaus auf den Garten zu.</p><p>Die weißen Fronten kommen ohne Griffe aus. Die Platten sind dunkel, unter der Kante läuft eine Lichtlinie.</p><p>Auf der Insel wird gekocht. Zwei Hocker stehen gleich daneben, der lange Esstisch aus Eiche ist nur ein paar Schritte entfernt.</p></div>
+</div>
+<dl class="fakten klein" style="--c:9/-1">
+<div><dt class="grau">Fronten</dt><dd>Weiß, ohne Griffe</dd></div><div><dt class="grau">Haus</dt><dd><a href="https://www.engelshove.de/projekt-lamellen.html" target="_blank" rel="noopener">Engelshove</a></dd></div><div><dt class="grau">Bericht</dt><dd><a href="https://www.cube-magazin.de/artikel/schoenheit-am-hang/" target="_blank" rel="noopener">Cube Ruhrgebiet 01/26, „Schönheit am Hang“</a></dd></div>
+<div><dt class="grau">Fotos</dt><dd>Arnt Haug</dd></div>
+</dl>
+</section>
+<section class="abschnitt" id="bilder" aria-label="Weitere Bilder">
+<div class="folge">
+<div class="reihe reihe-paar">
+<figure class="foto">
+<a class="foto-bild" href="../../img/hang-gegen-1200.webp?v=01fe888e" data-ansicht data-srcset="../../img/hang-gegen-480.webp?v=ef50d193 480w, ../../img/hang-gegen-800.webp?v=9d10785b 800w, ../../img/hang-gegen-1200.webp?v=01fe888e 1200w" data-w="1200" data-h="800" data-zeile="Die Gegenrichtung: Hochschränke und Fensterzeile" aria-label="Bild groß ansehen: Die Gegenrichtung: Hochschränke und Fensterzeile"><picture style="--b:45% 50%;--fm:1"><source media="(max-width: 699px)" srcset="../../img/hang-gegen-11-480.webp?v=749ea862 480w, ../../img/hang-gegen-11-800.webp?v=2a8f7466 800w" sizes="100vw" width="800" height="800"><img src="../../img/hang-gegen-1200.webp?v=01fe888e" srcset="../../img/hang-gegen-480.webp?v=ef50d193 480w, ../../img/hang-gegen-800.webp?v=9d10785b 800w, ../../img/hang-gegen-1200.webp?v=01fe888e 1200w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 700px) calc(50vw - 52px), 100vw" width="1200" height="800" alt="Dunkle Inselplatte mit einer Schale Gemüse, dahinter weiße Hochschränke mit Backöfen und rechts die Fensterzeile" loading="lazy" decoding="async"></picture></a>
+<figcaption class="klein grau">Die Gegenrichtung: Hochschränke und Fensterzeile</figcaption>
+</figure>
+<figure class="foto">
+<a class="foto-bild" href="../../img/hang-tisch-1200.webp?v=5335a3a0" data-ansicht data-srcset="../../img/hang-tisch-480.webp?v=e21e4fea 480w, ../../img/hang-tisch-800.webp?v=4a8355f0 800w, ../../img/hang-tisch-1200.webp?v=5335a3a0 1200w" data-w="1200" data-h="800" data-zeile="Vom Esstisch aus liegt die Küche offen im Raum" aria-label="Bild groß ansehen: Vom Esstisch aus liegt die Küche offen im Raum"><picture style="--b:30% 50%;--fm:1"><source media="(max-width: 699px)" srcset="../../img/hang-tisch-11-480.webp?v=a3af4079 480w, ../../img/hang-tisch-11-800.webp?v=560c9603 800w" sizes="100vw" width="800" height="800"><img src="../../img/hang-tisch-1200.webp?v=5335a3a0" srcset="../../img/hang-tisch-480.webp?v=e21e4fea 480w, ../../img/hang-tisch-800.webp?v=4a8355f0 800w, ../../img/hang-tisch-1200.webp?v=5335a3a0 1200w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 700px) calc(50vw - 52px), 100vw" width="1200" height="800" alt="Langer Esstisch aus Eiche mit Blick auf die Küche mit weißer Insel" loading="lazy" decoding="async"></picture></a>
+<figcaption class="klein grau">Vom Esstisch aus liegt die Küche offen im Raum</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="abschnitt naechste kueche naechste-acht" id="weiter" aria-labelledby="weiter-titel">
+<h2 class="aussage naechste-titel" id="weiter-titel">Nächste Küche</h2>
+<a class="kueche-bild naechste-bild" href="../../kuechen/vreden/" data-kueche="vreden" tabindex="-1"><picture style="--b:32% 60%;--fm:4/5"><source media="(max-width: 699px)" srcset="../../img/vreden-insel-45-480.webp?v=bd5415a7 480w, ../../img/vreden-insel-45-800.webp?v=61968622 800w" sizes="100vw" width="800" height="1000"><img src="../../img/vreden-insel-1200.webp?v=a595ebc0" srcset="../../img/vreden-insel-480.webp?v=765a9570 480w, ../../img/vreden-insel-800.webp?v=2a797688 800w, ../../img/vreden-insel-1200.webp?v=a595ebc0 1200w, ../../img/vreden-insel-1600.webp?v=1faea1eb 1600w" sizes="(min-width: 700px) 64vw, 100vw" width="1600" height="1067" alt="Lavaschwarze Kücheninsel mit Spüle und Theke aus Nussbaum, dahinter Esstisch, Schiebetür zum Garten und eine große helle Federleuchte" loading="lazy" decoding="async"></picture></a>
+<div class="bildzeile naechste-zeile">
+<div class="bildzeile-text">
+<h3 class="zwischen"><a href="../../kuechen/vreden/" data-kueche-name="vreden">Sichtachsen in Vreden<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></h3>
+<p class="klein grau">Lavaschwarz und Nussbaum, mit Blick in den Garten.</p>
+</div>
+<button class="herz" type="button" data-merk="vreden" aria-pressed="false" aria-label="Sichtachsen in Vreden merken"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg></button>
+</div>
+</section>
+<section class="abschluss ohne-bild" id="termin" aria-labelledby="termin-satz">
+<div class="abschluss-schild">
+<h2 class="gross" id="termin-satz">Und wohin soll Ihre Küche schauen?</h2>
+<div class="abschluss-knoepfe">
+<a class="knopf" href="../../kontakt/#termin">Termin vereinbaren</a>
+<button class="herz herz-wort" type="button" data-merk="haus-am-hang" aria-pressed="false"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span data-merk-wort data-merk-name="Haus am Hang">Haus am Hang merken</span></button>
+</div>
+<p class="abschluss-tel">oder anrufen: <a href="tel:+492563932013">02563 932013</a></p>
+<p class="klein grau abschluss-zeiten"><span>Mo bis Fr 9 bis 12 und 14 bis 18 Uhr</span><span>Sa 9 bis 13 Uhr</span></p>
+</div>
+</section>
+</main>
+<footer class="fuss" id="fuss">
+<div class="fuss-raster">
+<div class="fuss-marke">
+<a class="fuss-logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt="" loading="lazy"></a>
+</div>
+<address class="fuss-teil">
+Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
+</address>
+<div class="fuss-teil">
+<p>Montag bis Freitag<br>9 bis 12 und 14 bis 18 Uhr</p><p>Samstag<br>9 bis 13 Uhr</p>
+</div>
+<ul class="fuss-teil fuss-kontakt">
+<li><a href="tel:+492563932013">02563 932013</a></li>
+<li><a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></li>
+<li><a href="https://www.instagram.com/kuechenkrumme/" rel="noopener">Instagram</a></li>
+</ul>
+<nav class="fuss-teil fuss-links" aria-label="Alle Seiten">
+<ul>
+<li><a href="../../kuechen/">Küchen</a></li><li><a href="../../schreinerei/">Schreinerei</a></li><li><a href="../../team/">Team</a></li><li><a href="../../karriere/">Karriere</a></li><li><a href="../../kontakt/">Kontakt</a></li>
+</ul>
+<ul>
+<li><a href="../../impressum/">Impressum</a></li><li><a href="../../datenschutz/">Datenschutz</a></li>
+</ul>
+</nav>
+</div>
+<div class="fuss-ende">
+<p>Das Küchenhaus gehört zur Krusta Unternehmensgruppe in Stadtlohn.</p>
+<p class="grau">Entwurf von Leon Oßendorf, kein offizieller Auftritt von Küchenhaus Krumme.</p>
+</div>
+</footer>
+<div class="daumen" id="daumen">
+<a class="daumen-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>Anrufen</span></a>
+<a class="daumen-termin" href="../../kontakt/#termin">Termin vereinbaren</a>
+</div>
+<p class="unsichtbar" role="status" data-merk-sag></p>
+<dialog class="merk" id="merkliste" aria-labelledby="merk-titel">
+<div class="merk-kopf">
+<h2 class="zwischen" id="merk-titel">Merkliste</h2>
+<button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+</div>
+<ul class="merk-liste" data-merk-liste></ul>
+<p class="merk-leer grau" data-merk-leer>Noch nichts gemerkt. Das Herz an jeder Küche legt sie hier ab.</p>
+<div class="merk-fuss" data-merk-fuss hidden>
+<a class="knopf" href="../../kontakt/#termin">Mit zum Termin nehmen</a>
+</div>
+</dialog>
+<dialog class="ansicht" id="ansicht" aria-label="Bild in groß">
+<div class="ansicht-kopf">
+<p class="klein" data-ansicht-zahl aria-live="polite"></p>
+<button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+</div>
+<div class="ansicht-flaeche" data-ansicht-flaeche><img alt="" decoding="async"></div>
+<div class="ansicht-fuss">
+<button class="kopf-symbol" type="button" data-ansicht-vor aria-label="Voriges Bild"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></button>
+<p class="klein grau" data-ansicht-zeile></p>
+<button class="kopf-symbol" type="button" data-ansicht-weiter aria-label="Nächstes Bild"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></button>
+</div>
+</dialog>
+<script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8"}}</script>
+</body>
+</html>

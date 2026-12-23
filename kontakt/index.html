@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="de" data-w="../" class="seite-kontakt ohne-daumen">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kontakt | Krumme Küche &amp; Design, Stadtlohn</title>
+<meta name="description" content="Termin im Küchenstudio Krumme in Stadtlohn vereinbaren: Telefon 02563 932013, Südstraße 17, 48703 Stadtlohn.">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>(function (w, d) {
+var h = d.documentElement, s = {}, k = ' js';
+try { s = JSON.parse(localStorage.getItem('krumme-anzeige') || '{}') || {}; } catch (e) {}
+if (s.gross) { k += ' gross'; }
+if (s.kontrast) { k += ' kontrast'; }
+var ruhig = s.ruhig === true || (s.ruhig !== false && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (ruhig) { k += ' ruhig'; }
+w.krummeBuehne = function () {
+var ok = true, g = null;
+try { ok = sessionStorage.getItem('krumme-langsam') !== '1'; g = sessionStorage.getItem('krumme-gl'); } catch (e) {}
+if (!ok) { return false; }
+if (g === null) {
+g = '0';
+try {
+var c = d.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl');
+if (x) { g = '1'; var l = x.getExtension('WEBGL_lose_context'); if (l) { l.loseContext(); } }
+} catch (e) {}
+try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
+}
+return g === '1';
+};
+var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+if (buehne) { k += ' mit-buehne'; }
+if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+h.className += k;
+w.STAND = '20261223-175934';
+function lies(k) {
+var v = null;
+try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
+return v && Date.now() - v.t < 6000 ? v : null;
+}
+function sauber(src) { return src && !/["\\()\s<>]/.test(src) ? src : ''; }
+function standbild(m) {
+return m && m.drin && h.className.indexOf('mit-buehne') > -1 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.ende || '') ? m.ende : '';
+}
+var klick = lies('krumme-klick');
+if (klick && sauber(klick.src) && /^[\w-]+$/.test(klick.id || '')) {
+var st = d.createElement('style'), ende = standbild(klick);
+st.id = 'ende-stil';
+st.textContent = '[data-uebergang-ziel="' + klick.id + '"] picture{background-image:url("' + (ende || klick.src) + '")}';
+d.head.appendChild(st);
+if (ende) { h.className += ' ende-bild'; }
+}
+var nav = null, war = null;
+try { nav = w.performance.getEntriesByType('navigation')[0]; } catch (e) {}
+if (buehne && !klick && nav && nav.type === 'back_forward') {
+try { war = JSON.parse(sessionStorage.getItem('krumme-stand:' + w.location.pathname)); } catch (e) {}
+if (war && war.b === w.innerWidth && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(war.bild || '')) {
+var st2 = d.createElement('style');
+st2.id = 'ende-stil';
+st2.textContent = '.buehne-fenster picture{background-image:url("' + war.bild + '")}';
+d.head.appendChild(st2);
+h.className += ' ende-bild';
+w.krummeStand = war;
+}
+}
+function leeren() {
+var alt = d.querySelectorAll('[data-vt-name]');
+for (var i = 0; i < alt.length; i++) { alt[i].style.viewTransitionName = ''; alt[i].removeAttribute('data-vt-name'); }
+h.removeAttribute('data-vt');
+}
+w.krummeVT = {
+name: function (el, name) { el.style.viewTransitionName = name; el.setAttribute('data-vt-name', name); },
+leeren: leeren
+};
+w.addEventListener('unhandledrejection', function (e) {
+var r = e.reason;
+if (r && /^Transition was (aborted|skipped)/.test(r.message || '')) { e.preventDefault(); }
+});
+w.addEventListener('pagereveal', function (e) {
+leeren();
+var el = null, art = '', von = '', p = null;
+var m = lies('krumme-klick'), rueck = lies('krumme-zurueck');
+try { sessionStorage.removeItem('krumme-klick'); sessionStorage.removeItem('krumme-zurueck'); } catch (x) {}
+var ziel = d.querySelector('[data-uebergang-ziel]');
+if (ziel && m && m.id === ziel.getAttribute('data-uebergang-ziel')) {
+el = ziel; art = 'hin';
+p = ziel.querySelector('picture');
+var ende = standbild(m);
+if (p && ende) { p.style.backgroundImage = 'url("' + ende + '")'; if (h.className.indexOf('ende-bild') < 0) { h.className += ' ende-bild'; } }
+else if (p && sauber(m.src)) { p.style.backgroundImage = 'url("' + m.src + '")'; }
+var bn = ziel.closest ? ziel.closest('.bahn') : null;
+if (m.drin && bn && h.className.indexOf('mit-buehne') > -1) {
+var bu = ziel.parentNode && ziel.parentNode.offsetHeight ? ziel.parentNode : ziel;
+w.scrollTo(0, Math.round(bn.getBoundingClientRect().top + w.pageYOffset + bn.offsetHeight - bu.offsetHeight));
+if (m.z && m.z.length === 2) {
+w.krummeVT.zeiger = m.z;
+if (w.Krumme && w.Krumme.hineinZeiger) { w.Krumme.hineinZeiger(m.z); }
+}
+}
+}
+if (!e.viewTransition) { return; }
+var vt = e.viewTransition, nichts = function () {};
+if (vt.ready) { vt.ready.catch(nichts); }
+if (vt.finished) { vt.finished.catch(nichts); }
+if (vt.updateCallbackDone) { vt.updateCallbackDone.catch(nichts); }
+if (h.className.indexOf('ruhig') > -1) { vt.skipTransition(); return; }
+try { von = w.navigation.activation.from.url; } catch (x) {}
+if (!el && von && rueck) {
+var pfad = '', typ = '';
+try { pfad = new URL(von).pathname; typ = w.navigation.activation.navigationType; } catch (x) {}
+var marke = w.location.hash.slice(1), anker = marke && (typ === 'push' || typ === 'replace') ? d.getElementById(marke) : null;
+if (anker && anker.scrollIntoView) { anker.scrollIntoView(); }
+var links = d.querySelectorAll('a[data-kueche]');
+for (var i = 0; i < links.length && !el; i++) {
+if (links[i].pathname === pfad) {
+var r = links[i].getBoundingClientRect();
+if (r.bottom > -w.innerHeight && r.top < 2 * w.innerHeight) { el = links[i].querySelector('picture'); art = 'zurueck'; }
+}
+}
+if (el) {
+var im = el.querySelector('img');
+if (im) { im.loading = 'eager'; im.decoding = 'sync'; }
+if (sauber(rueck.src)) { el.style.backgroundImage = 'url("' + rueck.src + '")'; }
+}
+}
+if (!el) { return; }
+w.krummeVT.name(el, 'kueche');
+var sch = art === 'hin' ? d.querySelector('.buehne-schilder,.projekt-kopf-text') : null;
+if (sch) { w.krummeVT.name(sch, 'schilder'); }
+h.setAttribute('data-vt', art);
+var b = el.querySelector('picture') || el;
+h.style.setProperty('--vt-b', getComputedStyle(b).getPropertyValue('--b') || '50% 50%');
+e.viewTransition.finished.then(leeren, leeren);
+});
+})(window, document);</script>
+<link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/stil.css?v=20261223-175934">
+<script src="../js/seite.js?v=20261223-175934" defer></script>
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf" id="kopf">
+<a class="logo" href="../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
+<nav class="menue" id="menue" aria-label="Hauptmenü">
+<ul class="menue-liste">
+<li><a href="../kuechen/">Küchen</a></li>
+<li><a href="../schreinerei/">Schreinerei</a></li>
+<li><a href="../team/">Team</a></li>
+<li><a href="../karriere/">Karriere</a></li>
+<li><a href="../kontakt/" aria-current="page">Kontakt</a></li>
+</ul>
+<div class="menue-fuss">
+<a class="menue-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>02563 932013</span></a>
+<p class="klein grau">Mo bis Fr 9 bis 12 und 14 bis 18 Uhr, Sa 9 bis 13 Uhr</p>
+<button class="hilfe-zeile" type="button" aria-expanded="false" aria-controls="hilfen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg><span>Barrierefreiheit</span></button>
+</div>
+<div class="hilfen" id="hilfen" hidden>
+<button type="button" role="switch" aria-checked="false" data-schalter="gross"><span>Große Schrift</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="kontrast"><span>Mehr Kontrast</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="ruhig"><span>Weniger Bewegung</span><i class="schalter" aria-hidden="true"></i></button>
+</div>
+</nav>
+<div class="kopf-rechts">
+<button class="kopf-symbol merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-zahl" data-merk-zahl></span></button>
+<button class="kopf-symbol hilfe-knopf" type="button" aria-expanded="false" aria-controls="hilfen" aria-label="Barrierefreiheit: Anzeige anpassen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg></button>
+<a class="kopf-tel" href="tel:+492563932013">02563 932013</a>
+<a class="knopf kopf-termin" href="../kontakt/#termin">Termin vereinbaren</a>
+<button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="menue-auf">Menü</span><span class="menue-zu">Schließen</span></button>
+<a class="menue-ohne" href="#fuss">Menü</a>
+</div>
+</header>
+<main id="inhalt">
+<section class="kontakt r12" id="termin" aria-labelledby="termin-titel">
+<div style="--c:1/span 6">
+<h1 class="gross" id="termin-titel">Termin vereinbaren.</h1>
+<p class="zwischen einstieg">Das erste Gespräch im Studio ist unverbindlich. Anrufen oder kurz schreiben genügt.</p>
+<p class="kontakt-tel"><a class="aussage" href="tel:+492563932013">02563 932013</a></p>
+<p class="grau">Mo bis Fr 9 bis 12 und 14 bis 18 Uhr, Sa 9 bis 13 Uhr</p>
+</div>
+<div class="kontakt-formular" style="--c:8/-1">
+<form class="formular" data-formular="termin" method="post" novalidate>
+<div class="merk-feld" data-merk-feld hidden>
+<p class="feld-name">Diese Küchen nehmen Sie mit zum Termin</p>
+<ul class="merk-liste" data-merk-liste></ul>
+<input type="hidden" name="kuechen" data-merk-wert>
+</div>
+<div class="feld">
+<label for="termin-name">Name</label>
+<input id="termin-name" name="name" type="text" autocomplete="name" required data-fehler="Bitte tragen Sie Ihren Namen ein.">
+</div>
+<div class="feld">
+<label for="termin-kontakt">Telefon oder E-Mail</label>
+<input id="termin-kontakt" name="kontakt" type="text" required data-pruefe="kontakt" data-fehler="Bitte Telefon oder E-Mail eintragen, damit wir antworten können.">
+</div>
+<fieldset class="feld wahl">
+<legend>Worum geht es?</legend>
+<label class="wahl-zeile"><input type="radio" name="anliegen" value="Neue Küche im Neubau"><span>Neue Küche im Neubau</span></label>
+<label class="wahl-zeile"><input type="radio" name="anliegen" value="Neue Küche im bestehenden Zuhause"><span>Neue Küche im bestehenden Zuhause</span></label>
+<label class="wahl-zeile"><input type="radio" name="anliegen" value="Etwas anderes"><span>Etwas anderes</span></label>
+</fieldset>
+<div class="feld">
+<label for="termin-nachricht">Nachricht <span class="grau">(freiwillig)</span></label>
+<textarea id="termin-nachricht" name="nachricht" rows="4"></textarea>
+</div>
+<div class="falle" aria-hidden="true"><label>Bitte leer lassen <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<div class="formular-ende">
+<button class="knopf" type="submit">Anfrage senden</button>
+</div>
+</form>
+<div class="bestaetigung" data-bestaetigung hidden tabindex="-1" role="status">
+<h3 class="zwischen">Entwurf: Hier wird nichts versendet.</h3>
+<p>In der fertigen Seite geht Ihre Anfrage direkt an das Küchenhaus. Wenn Sie eine E-Mail-Adresse angeben, bekommen Sie eine Bestätigung.</p>
+<p class="klein grau" data-bestaetigung-merk hidden></p>
+<button class="link" type="button" data-nochmal>Zurück zum Formular</button>
+</div>
+<noscript><p class="formular-ohne">Das Formular braucht JavaScript. Rufen Sie an unter <a href="tel:+492563932013">02563 932013</a> oder schreiben Sie an <a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a>.</p></noscript>
+</div>
+</section>
+<section class="abschnitt r12 unten" id="ausstellung" aria-labelledby="ausstellung-titel">
+<div class="neben ausstellung-text" style="--c:1/span 5">
+<h2 class="aussage" id="ausstellung-titel">Ansehen, anfassen, aufmachen.</h2>
+<p>Das Studio hat 600 Quadratmeter. Dort stehen Küchen, Fronten, Arbeitsplatten und Geräte zum Anfassen. Außerhalb der Öffnungszeiten geht es nach Absprache.</p>
+<dl class="fakten">
+<div><dt class="grau">Montag bis Freitag</dt><dd>9 bis 12 und 14 bis 18 Uhr</dd></div><div><dt class="grau">Samstag</dt><dd>9 bis 13 Uhr</dd></div>
+</dl>
+<address class="grau">Südstraße 17, 48703 Stadtlohn</address>
+</div>
+<figure class="randbild ausstellung-bild" style="--c:7/-1"><picture style="--b:50% 60%;--fm:1"><source media="(max-width: 699px)" srcset="../img/ausst-stein-11-480.webp?v=9b21f0be 480w, ../img/ausst-stein-11-666.webp?v=b19ad622 666w" sizes="100vw" width="666" height="666"><img src="../img/ausst-stein-1000.webp?v=cd0147dd" srcset="../img/ausst-stein-480.webp?v=59de9d54 480w, ../img/ausst-stein-800.webp?v=b5c8203a 800w, ../img/ausst-stein-1000.webp?v=cd0147dd 1000w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="1000" height="666" alt="Kücheninsel in Steinoptik unter zwei goldfarbenen Ringleuchten, dahinter dunkelgraue Hochschränke, in der Ausstellung in Stadtlohn" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Insel in Steinoptik</figcaption></figure>
+<figure class="randbild ausstellung-bild" style="--c:1/span 6"><picture style="--b:55% 55%;--fm:1"><source media="(max-width: 699px)" srcset="../img/ausst-theke-11-480.webp?v=164e73e0 480w, ../img/ausst-theke-11-666.webp?v=61b0924e 666w" sizes="100vw" width="666" height="666"><img src="../img/ausst-theke-1000.webp?v=78f0dbd8" srcset="../img/ausst-theke-480.webp?v=34489643 480w, ../img/ausst-theke-800.webp?v=4015bb08 800w, ../img/ausst-theke-1000.webp?v=78f0dbd8 1000w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="1000" height="666" alt="Weiße Küche mit Theke und drei grünen Hockern in der Ausstellung in Stadtlohn" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Weiße Fronten, Theke zum Sitzen</figcaption></figure>
+<figure class="randbild ausstellung-bild" style="--c:7/-1"><picture style="--b:50% 60%;--fm:1"><source media="(max-width: 699px)" srcset="../img/ausst-eiche-11-480.webp?v=b8067234 480w, ../img/ausst-eiche-11-666.webp?v=b50380ce 666w" sizes="100vw" width="666" height="666"><img src="../img/ausst-eiche-1000.webp?v=124c915b" srcset="../img/ausst-eiche-480.webp?v=7152ce02 480w, ../img/ausst-eiche-800.webp?v=50618253 800w, ../img/ausst-eiche-1000.webp?v=124c915b 1000w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="1000" height="666" alt="Insel aus Eiche mit dunkler Platte vor einer Ziegelwand in der Ausstellung in Stadtlohn" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Eiche mit dunkler Platte</figcaption></figure>
+</section>
+<section class="abschnitt r12 mittig" id="anfahrt" aria-labelledby="anfahrt-titel">
+<figure class="randbild anfahrt-bild" style="--c:1/span 5"><picture style="--b:55% 70%;--fm:5/4"><source media="(max-width: 699px)" srcset="../img/haus-480.webp?v=c0d027f1 480w, ../img/haus-750.webp?v=e1e28e8d 750w" sizes="100vw" width="750" height="600"><img src="../img/haus-750.webp?v=e1e28e8d" srcset="../img/haus-480.webp?v=c0d027f1 480w, ../img/haus-750.webp?v=e1e28e8d 750w" sizes="(min-width: 900px) 40vw, (min-width: 700px) calc(100vw - 80px), 100vw" width="750" height="600" alt="Das Küchenhaus Krumme an der Südstraße am Abend, die Schaufenster der Ausstellung sind erleuchtet" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Das Küchenhaus an der Südstraße am Abend</figcaption></figure>
+<div class="neben" style="--c:7/-1">
+<h2 class="aussage" id="anfahrt-titel">Südstraße 17, Stadtlohn.</h2>
+<address>Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn</address>
+<p><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=S%C3%BCdstra%C3%9Fe+17%2C+48703+Stadtlohn" target="_blank" rel="noopener">Route planen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
+<p><a class="link" href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></p>
+</div>
+</section>
+</main>
+<footer class="fuss" id="fuss">
+<div class="fuss-raster">
+<div class="fuss-marke">
+<a class="fuss-logo" href="../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt="" loading="lazy"></a>
+</div>
+<address class="fuss-teil">
+Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
+</address>
+<div class="fuss-teil">
+<p>Montag bis Freitag<br>9 bis 12 und 14 bis 18 Uhr</p><p>Samstag<br>9 bis 13 Uhr</p>
+</div>
+<ul class="fuss-teil fuss-kontakt">
+<li><a href="tel:+492563932013">02563 932013</a></li>
+<li><a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></li>
+<li><a href="https://www.instagram.com/kuechenkrumme/" rel="noopener">Instagram</a></li>
+</ul>
+<nav class="fuss-teil fuss-links" aria-label="Alle Seiten">
+<ul>
+<li><a href="../kuechen/">Küchen</a></li><li><a href="../schreinerei/">Schreinerei</a></li><li><a href="../team/">Team</a></li><li><a href="../karriere/">Karriere</a></li><li><a href="../kontakt/">Kontakt</a></li>
+</ul>
+<ul>
+<li><a href="../impressum/">Impressum</a></li><li><a href="../datenschutz/">Datenschutz</a></li>
+</ul>
+</nav>
+</div>
+<div class="fuss-ende">
+<p>Das Küchenhaus gehört zur Krusta Unternehmensgruppe in Stadtlohn.</p>
+<p class="grau">Entwurf von Leon Oßendorf, kein offizieller Auftritt von Küchenhaus Krumme.</p>
+</div>
+</footer>
+<p class="unsichtbar" role="status" data-merk-sag></p>
+<dialog class="merk" id="merkliste" aria-labelledby="merk-titel">
+<div class="merk-kopf">
+<h2 class="zwischen" id="merk-titel">Merkliste</h2>
+<button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+</div>
+<ul class="merk-liste" data-merk-liste></ul>
+<p class="merk-leer grau" data-merk-leer>Noch nichts gemerkt. Das Herz an jeder Küche legt sie hier ab.</p>
+<div class="merk-fuss" data-merk-fuss hidden>
+<a class="knopf" href="../kontakt/#termin">Mit zum Termin nehmen</a>
+</div>
+</dialog>
+<script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8"}}</script>
+</body>
+</html>

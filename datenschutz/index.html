@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="de" data-w="../" class="seite-recht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Datenschutz | Krumme Küche &amp; Design, Stadtlohn</title>
+<meta name="description" content="Datenschutzerklärung von Krumme Küche &amp; Design, Küchenhaus Krumme GmbH, Stadtlohn.">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>(function (w, d) {
+var h = d.documentElement, s = {}, k = ' js';
+try { s = JSON.parse(localStorage.getItem('krumme-anzeige') || '{}') || {}; } catch (e) {}
+if (s.gross) { k += ' gross'; }
+if (s.kontrast) { k += ' kontrast'; }
+var ruhig = s.ruhig === true || (s.ruhig !== false && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (ruhig) { k += ' ruhig'; }
+w.krummeBuehne = function () {
+var ok = true, g = null;
+try { ok = sessionStorage.getItem('krumme-langsam') !== '1'; g = sessionStorage.getItem('krumme-gl'); } catch (e) {}
+if (!ok) { return false; }
+if (g === null) {
+g = '0';
+try {
+var c = d.createElement('canvas'), x = c.getContext('webgl2') || c.getContext('webgl');
+if (x) { g = '1'; var l = x.getExtension('WEBGL_lose_context'); if (l) { l.loseContext(); } }
+} catch (e) {}
+try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
+}
+return g === '1';
+};
+var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+if (buehne) { k += ' mit-buehne'; }
+if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+h.className += k;
+w.STAND = '20261223-175934';
+function lies(k) {
+var v = null;
+try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
+return v && Date.now() - v.t < 6000 ? v : null;
+}
+function sauber(src) { return src && !/["\\()\s<>]/.test(src) ? src : ''; }
+function standbild(m) {
+return m && m.drin && h.className.indexOf('mit-buehne') > -1 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.ende || '') ? m.ende : '';
+}
+var klick = lies('krumme-klick');
+if (klick && sauber(klick.src) && /^[\w-]+$/.test(klick.id || '')) {
+var st = d.createElement('style'), ende = standbild(klick);
+st.id = 'ende-stil';
+st.textContent = '[data-uebergang-ziel="' + klick.id + '"] picture{background-image:url("' + (ende || klick.src) + '")}';
+d.head.appendChild(st);
+if (ende) { h.className += ' ende-bild'; }
+}
+var nav = null, war = null;
+try { nav = w.performance.getEntriesByType('navigation')[0]; } catch (e) {}
+if (buehne && !klick && nav && nav.type === 'back_forward') {
+try { war = JSON.parse(sessionStorage.getItem('krumme-stand:' + w.location.pathname)); } catch (e) {}
+if (war && war.b === w.innerWidth && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(war.bild || '')) {
+var st2 = d.createElement('style');
+st2.id = 'ende-stil';
+st2.textContent = '.buehne-fenster picture{background-image:url("' + war.bild + '")}';
+d.head.appendChild(st2);
+h.className += ' ende-bild';
+w.krummeStand = war;
+}
+}
+function leeren() {
+var alt = d.querySelectorAll('[data-vt-name]');
+for (var i = 0; i < alt.length; i++) { alt[i].style.viewTransitionName = ''; alt[i].removeAttribute('data-vt-name'); }
+h.removeAttribute('data-vt');
+}
+w.krummeVT = {
+name: function (el, name) { el.style.viewTransitionName = name; el.setAttribute('data-vt-name', name); },
+leeren: leeren
+};
+w.addEventListener('unhandledrejection', function (e) {
+var r = e.reason;
+if (r && /^Transition was (aborted|skipped)/.test(r.message || '')) { e.preventDefault(); }
+});
+w.addEventListener('pagereveal', function (e) {
+leeren();
+var el = null, art = '', von = '', p = null;
+var m = lies('krumme-klick'), rueck = lies('krumme-zurueck');
+try { sessionStorage.removeItem('krumme-klick'); sessionStorage.removeItem('krumme-zurueck'); } catch (x) {}
+var ziel = d.querySelector('[data-uebergang-ziel]');
+if (ziel && m && m.id === ziel.getAttribute('data-uebergang-ziel')) {
+el = ziel; art = 'hin';
+p = ziel.querySelector('picture');
+var ende = standbild(m);
+if (p && ende) { p.style.backgroundImage = 'url("' + ende + '")'; if (h.className.indexOf('ende-bild') < 0) { h.className += ' ende-bild'; } }
+else if (p && sauber(m.src)) { p.style.backgroundImage = 'url("' + m.src + '")'; }
+var bn = ziel.closest ? ziel.closest('.bahn') : null;
+if (m.drin && bn && h.className.indexOf('mit-buehne') > -1) {
+var bu = ziel.parentNode && ziel.parentNode.offsetHeight ? ziel.parentNode : ziel;
+w.scrollTo(0, Math.round(bn.getBoundingClientRect().top + w.pageYOffset + bn.offsetHeight - bu.offsetHeight));
+if (m.z && m.z.length === 2) {
+w.krummeVT.zeiger = m.z;
+if (w.Krumme && w.Krumme.hineinZeiger) { w.Krumme.hineinZeiger(m.z); }
+}
+}
+}
+if (!e.viewTransition) { return; }
+var vt = e.viewTransition, nichts = function () {};
+if (vt.ready) { vt.ready.catch(nichts); }
+if (vt.finished) { vt.finished.catch(nichts); }
+if (vt.updateCallbackDone) { vt.updateCallbackDone.catch(nichts); }
+if (h.className.indexOf('ruhig') > -1) { vt.skipTransition(); return; }
+try { von = w.navigation.activation.from.url; } catch (x) {}
+if (!el && von && rueck) {
+var pfad = '', typ = '';
+try { pfad = new URL(von).pathname; typ = w.navigation.activation.navigationType; } catch (x) {}
+var marke = w.location.hash.slice(1), anker = marke && (typ === 'push' || typ === 'replace') ? d.getElementById(marke) : null;
+if (anker && anker.scrollIntoView) { anker.scrollIntoView(); }
+var links = d.querySelectorAll('a[data-kueche]');
+for (var i = 0; i < links.length && !el; i++) {
+if (links[i].pathname === pfad) {
+var r = links[i].getBoundingClientRect();
+if (r.bottom > -w.innerHeight && r.top < 2 * w.innerHeight) { el = links[i].querySelector('picture'); art = 'zurueck'; }
+}
+}
+if (el) {
+var im = el.querySelector('img');
+if (im) { im.loading = 'eager'; im.decoding = 'sync'; }
+if (sauber(rueck.src)) { el.style.backgroundImage = 'url("' + rueck.src + '")'; }
+}
+}
+if (!el) { return; }
+w.krummeVT.name(el, 'kueche');
+var sch = art === 'hin' ? d.querySelector('.buehne-schilder,.projekt-kopf-text') : null;
+if (sch) { w.krummeVT.name(sch, 'schilder'); }
+h.setAttribute('data-vt', art);
+var b = el.querySelector('picture') || el;
+h.style.setProperty('--vt-b', getComputedStyle(b).getPropertyValue('--b') || '50% 50%');
+e.viewTransition.finished.then(leeren, leeren);
+});
+})(window, document);</script>
+<link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/stil.css?v=20261223-175934">
+<script src="../js/seite.js?v=20261223-175934" defer></script>
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf" id="kopf">
+<a class="logo" href="../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
+<nav class="menue" id="menue" aria-label="Hauptmenü">
+<ul class="menue-liste">
+<li><a href="../kuechen/">Küchen</a></li>
+<li><a href="../schreinerei/">Schreinerei</a></li>
+<li><a href="../team/">Team</a></li>
+<li><a href="../karriere/">Karriere</a></li>
+<li><a href="../kontakt/">Kontakt</a></li>
+</ul>
+<div class="menue-fuss">
+<a class="menue-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>02563 932013</span></a>
+<p class="klein grau">Mo bis Fr 9 bis 12 und 14 bis 18 Uhr, Sa 9 bis 13 Uhr</p>
+<button class="hilfe-zeile" type="button" aria-expanded="false" aria-controls="hilfen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg><span>Barrierefreiheit</span></button>
+</div>
+<div class="hilfen" id="hilfen" hidden>
+<button type="button" role="switch" aria-checked="false" data-schalter="gross"><span>Große Schrift</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="kontrast"><span>Mehr Kontrast</span><i class="schalter" aria-hidden="true"></i></button>
+<button type="button" role="switch" aria-checked="false" data-schalter="ruhig"><span>Weniger Bewegung</span><i class="schalter" aria-hidden="true"></i></button>
+</div>
+</nav>
+<div class="kopf-rechts">
+<button class="kopf-symbol merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-zahl" data-merk-zahl></span></button>
+<button class="kopf-symbol hilfe-knopf" type="button" aria-expanded="false" aria-controls="hilfen" aria-label="Barrierefreiheit: Anzeige anpassen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg></button>
+<a class="kopf-tel" href="tel:+492563932013">02563 932013</a>
+<a class="knopf kopf-termin" href="../kontakt/#termin">Termin vereinbaren</a>
+<button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="menue-auf">Menü</span><span class="menue-zu">Schließen</span></button>
+<a class="menue-ohne" href="#fuss">Menü</a>
+</div>
+</header>
+<main id="inhalt">
+<header class="seitenkopf">
+<h1 class="gross">Datenschutz</h1>
+</header>
+<div class="recht">
+<section class="r12" id="verantwortlich" aria-labelledby="verantwortlich-titel">
+<h2 class="zwischen" id="verantwortlich-titel" style="--c:1/span 5">Verantwortlich</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn<br>Telefon 02563 932013<br>E-Mail <a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></p>
+</div>
+</section>
+<section class="r12" id="entwurf" aria-labelledby="entwurf-titel">
+<h2 class="zwischen" id="entwurf-titel" style="--c:1/span 5">Diese Fassung</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Diese Seite ist ein Entwurf von Leon Oßendorf (<a href="https://www.leonossendorf.de" target="_blank" rel="noopener">www.leonossendorf.de</a>) für das Küchenhaus Krumme. Den Entwurf betreibt Leon Oßendorf, bis das Küchenhaus die Seite übernimmt. Der Entwurf ist für Suchmaschinen gesperrt.</p>
+</div>
+</section>
+<section class="r12" id="hosting" aria-labelledby="hosting-titel">
+<h2 class="zwischen" id="hosting-titel" style="--c:1/span 5">Bereitstellung der Seite</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub Inc. in den USA. Beim Aufruf wird Ihre IP-Adresse an GitHub übertragen und dort aus Sicherheitsgründen gespeichert. Ohne diese Übertragung kann die Seite nicht angezeigt werden.</p><p>Rechtsgrundlage ist Art. 6 Abs. 1 Buchstabe f DSGVO: das berechtigte Interesse, die Seite sicher bereitzustellen. Wie lange GitHub die Angaben speichert, legt GitHub fest.</p><p>Mehr dazu steht in der Datenschutzerklärung von GitHub: <a href="https://docs.github.com/de/site-policy/privacy-policies" target="_blank" rel="noopener">docs.github.com/de/site-policy/privacy-policies</a></p>
+</div>
+</section>
+<section class="r12" id="geraet" aria-labelledby="geraet-titel">
+<h2 class="zwischen" id="geraet-titel" style="--c:1/span 5">Was auf Ihrem Gerät bleibt</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Die Seite setzt keine Cookies und zählt keine Besuche.</p><p>Wenn Sie Küchen merken oder Schrift, Kontrast und Bewegung einstellen, speichert Ihr Browser das auf Ihrem Gerät. Niemand sonst bekommt diese Angaben. Sie bleiben, bis Sie die Websitedaten im Browser löschen.</p><p>Für den Ablauf der Seite merkt sich der Browser außerdem kurz technische Angaben, zum Beispiel die zuletzt geöffnete Küche. Sie verschwinden, wenn Sie den Tab schließen.</p><p>Bei der Kamerafahrt durch eine Küche liest die Seite am Handy die Neigung des Geräts, damit das Bild leicht mitgeht. Diese Werte bleiben im Gerät und werden nicht gespeichert.</p><p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG: Diese Angaben sind nötig, damit die Seite so arbeitet, wie Sie es eingestellt haben.</p>
+</div>
+</section>
+<section class="r12" id="formular" aria-labelledby="formular-titel">
+<h2 class="zwischen" id="formular-titel" style="--c:1/span 5">Formulare</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Die Formulare versenden in diesem Entwurf nichts. Was Sie eintragen, verlässt Ihr Gerät nicht.</p>
+</div>
+</section>
+<section class="r12" id="kontaktwege" aria-labelledby="kontaktwege-titel">
+<h2 class="zwischen" id="kontaktwege-titel" style="--c:1/span 5">Telefon, E-Mail und WhatsApp</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Rufen Sie an oder schreiben Sie eine E-Mail, verwendet das Küchenhaus Ihre Angaben, um Ihnen zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 Buchstabe b DSGVO, wenn es um eine Küche oder eine Bewerbung geht, sonst Buchstabe f. Die Angaben werden gelöscht, wenn Ihr Anliegen erledigt ist und keine gesetzliche Pflicht zum Aufbewahren besteht.</p><p>Der Knopf „Per WhatsApp bewerben“ öffnet WhatsApp erst, wenn Sie ihn antippen. Ab dann gelten die Regeln von WhatsApp.</p>
+</div>
+</section>
+<section class="r12" id="fremde" aria-labelledby="fremde-titel">
+<h2 class="zwischen" id="fremde-titel" style="--c:1/span 5">Inhalte anderer Anbieter</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Schrift, Bilder und Programme liegen auf der Seite selbst. Karten, Schriften oder Filme anderer Anbieter sind nicht eingebunden. „Route planen“ öffnet Google Maps, der Link zu Instagram öffnet Instagram, beides erst, wenn Sie darauf tippen.</p>
+</div>
+</section>
+<section class="r12" id="rechte" aria-labelledby="rechte-titel">
+<h2 class="zwischen" id="rechte-titel" style="--c:1/span 5">Ihre Rechte</h2>
+<div class="fliesstext" style="--c:7/-1">
+<p>Sie können Auskunft über Ihre gespeicherten Daten verlangen, ebenso Berichtigung, Löschung, Einschränkung der Verarbeitung und die Herausgabe Ihrer Daten. Sie können der Verarbeitung widersprechen und eine Einwilligung jederzeit widerrufen. Dafür genügt eine Nachricht an <a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a>.</p><p>Beschweren können Sie sich bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Kavalleriestraße 2 bis 4, 40213 Düsseldorf, <a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">www.ldi.nrw.de</a>.</p>
+</div>
+</section>
+</div>
+</main>
+<footer class="fuss" id="fuss">
+<div class="fuss-raster">
+<div class="fuss-marke">
+<a class="fuss-logo" href="../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt="" loading="lazy"></a>
+</div>
+<address class="fuss-teil">
+Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
+</address>
+<div class="fuss-teil">
+<p>Montag bis Freitag<br>9 bis 12 und 14 bis 18 Uhr</p><p>Samstag<br>9 bis 13 Uhr</p>
+</div>
+<ul class="fuss-teil fuss-kontakt">
+<li><a href="tel:+492563932013">02563 932013</a></li>
+<li><a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></li>
+<li><a href="https://www.instagram.com/kuechenkrumme/" rel="noopener">Instagram</a></li>
+</ul>
+<nav class="fuss-teil fuss-links" aria-label="Alle Seiten">
+<ul>
+<li><a href="../kuechen/">Küchen</a></li><li><a href="../schreinerei/">Schreinerei</a></li><li><a href="../team/">Team</a></li><li><a href="../karriere/">Karriere</a></li><li><a href="../kontakt/">Kontakt</a></li>
+</ul>
+<ul>
+<li><a href="../impressum/">Impressum</a></li><li><a href="../datenschutz/">Datenschutz</a></li>
+</ul>
+</nav>
+</div>
+<div class="fuss-ende">
+<p>Das Küchenhaus gehört zur Krusta Unternehmensgruppe in Stadtlohn.</p>
+<p class="grau">Entwurf von Leon Oßendorf, kein offizieller Auftritt von Küchenhaus Krumme.</p>
+</div>
+</footer>
+<div class="daumen" id="daumen">
+<a class="daumen-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>Anrufen</span></a>
+<a class="daumen-termin" href="../kontakt/#termin">Termin vereinbaren</a>
+</div>
+<p class="unsichtbar" role="status" data-merk-sag></p>
+<dialog class="merk" id="merkliste" aria-labelledby="merk-titel">
+<div class="merk-kopf">
+<h2 class="zwischen" id="merk-titel">Merkliste</h2>
+<button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
+</div>
+<ul class="merk-liste" data-merk-liste></ul>
+<p class="merk-leer grau" data-merk-leer>Noch nichts gemerkt. Das Herz an jeder Küche legt sie hier ab.</p>
+<div class="merk-fuss" data-merk-fuss hidden>
+<a class="knopf" href="../kontakt/#termin">Mit zum Termin nehmen</a>
+</div>
+</dialog>
+<script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8"}}</script>
+</body>
+</html>
