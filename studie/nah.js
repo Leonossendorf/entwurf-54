@@ -196,7 +196,7 @@
   P.pruefeStart = function () {
     if (this.phase !== 'warte' || !this.grund) return;
     if (jetzt() < this.frist) for (var i = 0; i < this.startKacheln.length; i++) { var ka = this.kacheln[this.startKacheln[i]]; if (ka && ka.zustand < 2) return; }
-    if (this.s.optik && !this.flach && !this.optik && !this.optikAus && jetzt() < this.frist + 1100) return;   // kurz auf die Optik warten
+    if (this.s.optik && !this.flach && !this.optik && !this.optikAus && jetzt() < this.frist - 1050) return;   // nur einen Augenblick auf die Optik warten; kommt sie später, blendet sie weich ein
     this.los();
   };
   P.los = function () {
@@ -414,9 +414,21 @@
   P.haelt = function () { return this.phase === 'flug' || this.phase === 'halt' || this.phase === 'ende'; };
 
   /* ----- Bild für Bild ----- */
-  P.lauf = function () { if (!this.raf && aktiv === this) { this.letzt = 0; this.raf = requestAnimationFrame(this.bild.bind(this)); } };
+  // Die Bildschleife läuft immer nur einmal: Wer mitten in einem Bild "weiter" ruft, bekommt das nächste Bild, keine zweite Schleife.
+  P.lauf = function () {
+    if (aktiv !== this) return;
+    if (this.imBild) { this.wiederBild = true; return; }
+    if (!this.raf) { this.letzt = 0; this.raf = requestAnimationFrame(this.bild.bind(this)); }
+  };
   P.bild = function (t) {
     this.raf = 0; if (aktiv !== this) return;
+    this.imBild = true; this.wiederBild = false;
+    var weiter = false;
+    try { weiter = this.bildKern(t); } finally { this.imBild = false; }
+    if (aktiv === this && (weiter || this.wiederBild) && !this.raf) this.raf = requestAnimationFrame(this.bild.bind(this));
+  };
+  P.bildKern = function (t) {
+    if (aktiv !== this) return false;
     var dt = this.letzt ? Math.min(0.05, (t - this.letzt) / 1000) : 0.016; var roh = this.letzt ? (t - this.letzt) : 16; this.letzt = t;
     var bewegt = false, lebt = false, k, d, w = 11, e, st;
 
@@ -487,11 +499,11 @@
       Nah.mess = { ms: this.dtMittel, guete: this.gueteFahrt, optik: !!this.optik, schritte: this.schritte || 0, einfach: !!this.einfach };
     }
     if (this.phase === 'zu' && this.zuEnde && this.auf <= 0 && (this.ruhe || this.ruhig || this.dom.classList.contains('nah-blende') || (this.zuSeit = (this.zuSeit || t)) < t - 400)) {
-      if (this.dom.classList.contains('nah-blende')) { this.abbau(); return; }
+      if (this.dom.classList.contains('nah-blende')) { this.abbau(); return false; }
       if (!this.weg) { this.weg = t; this.dom.classList.add('nah-weg'); }
-      else if (t - this.weg > 240) { this.abbau(); return; }
+      else if (t - this.weg > 240) { this.abbau(); return false; }
     }
-    if (bewegt || lebt || neu || blendet || this.fertig.length || this.phase === 'zu') { this.raf = requestAnimationFrame(this.bild.bind(this)); }
+    return !!(bewegt || lebt || neu || blendet || this.fertig.length || this.phase === 'zu');
   };
 
   // Blende: öffnet sich vom Bild auf der Seite zum ganzen Bildschirm
@@ -633,6 +645,7 @@
     gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h);
     this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02 };
     this.fok.f = this.schaerfeZiel(jetzt()); this.fokG = {};
+    this.optikSeit = this.phase === 'warte' ? -1e9 : jetzt();      // mitten in der Fahrt fertig geworden: weich einblenden, nicht umspringen
   };
   P.tiefeBei = function (qx, qy) {      // Tiefe an einem Ort im Foto (0 = fern, 1 = nah), Mittelwert der mittleren Nachbarn
     var f = this.feld; if (!f) return 0.5;
@@ -659,10 +672,11 @@
     var op = this.optik, fo = this.fok, gs = this.fokG;
     if (!op) { fo.a = 0; fo.cx = fo.cy = 0; return 0; }
     var K = this.K, k = this.sichtKasten(), minZ = Math.log(K.f * Math.max(k.b / this.W, k.h / this.H));
-    var sl = this.vw + 'x' + this.vh, zn = 9, j;        // Blende: in der Totale alles scharf (das Foto, wie es ist), an jeder Station ganz offen
+    var sl = this.vw + 'x' + this.vh, zn = 9, j, schubLebt = 0;        // Blende: in der Totale alles scharf (das Foto, wie es ist), an jeder Station ganz offen
     if (this.blendeFuer !== sl) { for (j = 0; j < this.n; j++) zn = Math.min(zn, this.zielVon(j).z); this.blendeFuer = sl; this.blendeZ = zn; this.blendeZ0 = Math.max(minZ, this.zielVon(this.n).z); }
     var z0 = this.blendeZ0, auf = glatt(0.12, 0.85, (st.z - z0) / Math.max(0.25, this.blendeZ - z0));   // 0 im Ruhebild (Anfang und Schluss), 1 an den Stationen
-    var zf = this.schaerfeZiel(t), zx = 0, zy = 0, bew = 0, schubLebt = 0;
+    var ein = this.ruhig ? 1 : weich((t - this.optikSeit) / 900); auf *= ein; if (ein < 1) schubLebt = 1;
+    var zf = this.schaerfeZiel(t), zx = 0, zy = 0, bew = 0;
     if (!this.ruhig && this.phase !== 'zu') {
       var mas = 0.3 + 0.7 * auf, i = this.i, a = i >= 0 && i < this.n ? this.s.stationen[i] : null, s = 0;
       var ri = a && a.fahrt ? a.fahrt : [i % 2 ? -1 : 1, 0];
