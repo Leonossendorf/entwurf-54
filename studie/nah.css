@@ -24,6 +24,8 @@
   box-sizing:border-box;background:#fff;padding:28px 32px 16px;cursor:default}
 .nah-name{margin:0;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-.005em;text-wrap:balance}
 .nah-zeile{margin:8px 0 0;font-size:15px;line-height:1.45;color:#6a6a6a;min-height:1.45em}
+.nah-hinweis{margin:10px 0 0;font-size:13px;line-height:1.4;color:#6a6a6a}
+.nah-hinweis[hidden]{display:none}
 .nah-fuss{display:flex;align-items:center;margin-top:18px}
 .nah-gang{flex:1;display:flex;gap:6px;margin-right:12px}
 .nah-gang span{flex:1;height:2px;background:#dcdcdc;overflow:hidden}

@@ -32,7 +32,19 @@
     "x": 3990,
     "y": 2760,
     "r": 640
-   }
+   },
+   "scharf": [
+    [
+     4000,
+     2900
+    ]
+   ],
+   "hinweis": "Ins Bild tippen: Die Kamera stellt dort scharf.",
+   "hinweisMaus": "Mit der Maus ins Bild zeigen: Die Kamera stellt dort scharf.",
+   "fahrt": [
+    1,
+    -0.2
+   ]
   },
   {
    "name": "Die Fronten",
@@ -43,8 +55,32 @@
    "hoch": {
     "x": 2760,
     "y": 2820,
-    "r": 470
-   }
+    "r": 470,
+    "scharf": [
+     [
+      3100,
+      2950
+     ],
+     [
+      2450,
+      2800
+     ]
+    ]
+   },
+   "scharf": [
+    [
+     3450,
+     3050
+    ],
+    [
+     2350,
+     2800
+    ]
+   ],
+   "fahrt": [
+    -1,
+    0
+   ]
   },
   {
    "name": "Die Platte",
@@ -56,24 +92,78 @@
     "x": 1850,
     "y": 2300,
     "r": 400
-   }
+   },
+   "scharf": [
+    [
+     2600,
+     2380
+    ],
+    [
+     1900,
+     2245
+    ]
+   ],
+   "fahrt": [
+    0.7,
+    -0.7
+   ]
   },
   {
    "name": "Die Wand",
    "zeile": "Drei Geräte, eine Linie.",
-   "x": 1210,
-   "y": 1860,
-   "r": 640,
+   "x": 1100,
+   "y": 2130,
+   "r": 450,
    "hoch": {
-    "x": 1230,
-    "y": 1880,
-    "r": 600
-   }
+    "x": 1130,
+    "y": 2330,
+    "r": 400
+   },
+   "scharf": [
+    [
+     1250,
+     2020
+    ]
+   ],
+   "fahrt": [
+    -1,
+    0.15
+   ]
   }
  ],
  "ende": {
   "name": "Showküche bei Kortmann Beton",
   "zeile": "Umbau: Engelshove Bau. Küche: Krumme.",
-  "knopf": "Termin vereinbaren"
+  "knopf": "Termin vereinbaren",
+  "hinweis": "Ins Bild tippen und selbst umsehen.",
+  "hinweisMaus": "Ins Bild klicken und selbst umsehen."
+ },
+ "optik": {
+  "tiefe": "tiefe.png",
+  "weich": "tiefe-w.png",
+  "dmax": 0.9824,
+  "A": 58.0,
+  "zone": 0.08,
+  "f": [
+   0.08,
+   0.17,
+   0.26,
+   0.35,
+   0.44,
+   0.53,
+   0.62,
+   0.71,
+   0.8,
+   0.89,
+   0.98
+  ],
+  "deck": {
+   "datei": "deck.png",
+   "spalten": 4,
+   "b": 390,
+   "h": 260,
+   "zeilen": 3
+  },
+  "tiefeKlein": "tiefe-k.png"
  }
 }

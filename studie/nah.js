@@ -1,6 +1,9 @@
 /* Aus der Nähe: eine Kamerafahrt durch ein echtes Foto.
-   Die Kamera steht, wo der Fotograf stand. Sie schwenkt, neigt und zoomt (optisch exakt, nichts wird dazuerfunden)
+   Die Kamera steht, wo der Fotograf stand. Sie schwenkt, neigt und zoomt (optisch exakt)
    und zeigt die echten Pixel des Originals aus Bildkacheln in drei Stufen.
+   Optik: Aus einer Tiefenkarte des Fotos entsteht geringe Schärfentiefe wie bei einem lichtstarken Objektiv
+   (die Schärfe wandert, der Rest wird weich) und ein kleiner seitlicher Versatz der Kamera (Raumtiefe).
+   Nichts wird ins Bild gemalt: unscharfe Stellen sind Mischungen echter Nachbarpunkte des Fotos.
    Eigenes Skript ohne Bibliothek. Aufruf: Nah.verbinden() oder Nah.oeffnen({...}). */
 (function () {
   'use strict';
@@ -16,6 +19,35 @@
   function klemme(v, a, b) { return v < a ? a : v > b ? b : v; }
   function misch(a, b, t) { return a + (b - a) * t; }
   function weich(t) { t = klemme(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); }
+  function glatt(a, b, x) { x = klemme((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function feder(o, g, k, ziel, w, dt, mass) {       // kritisch gedämpfte Feder: folgt weich, schwingt nie über
+    var d = o[k] - ziel, v = g[k] || 0, tmp = (v + w * d) * dt, e = Math.exp(-w * dt);
+    o[k] = ziel + (d + tmp) * e; g[k] = (v - w * tmp) * e;
+    if (Math.abs(o[k] - ziel) < mass && Math.abs(g[k]) < mass * 4) { o[k] = ziel; g[k] = 0; return 0; }
+    return 1;
+  }
+  function kleinesGeraet() { return window.innerWidth < 760; }
+  var optikOk = null;
+  function optikErlaubt() {             // ohne Grafikkarte (der Rechner malt selbst) oder im Datensparmodus: die einfache, scharfe Kamera
+    if (Nah.ohneOptik || Nah.ohneGL) return false;
+    if (Nah.optikTrotzdem) return true;
+    if (optikOk !== null) return optikOk;
+    optikOk = true;
+    try {
+      if (navigator.connection && navigator.connection.saveData) optikOk = false;
+      var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl');
+      if (!g) optikOk = false;
+      else {
+        var e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '';
+        if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)) optikOk = false;
+        var v = g.getExtension('WEBGL_lose_context'); if (v) v.loseContext();
+      }
+    } catch (x) {}
+    return optikOk;
+  }
+  function stapelName(i) { return (kleinesGeraet() ? 'sk-' : 's-') + i + '.webp'; }
+  function tiefeName(o) { return kleinesGeraet() && o.tiefeKlein ? o.tiefeKlein : o.tiefe; }
+  function alsBild(bl) { return window.createImageBitmap ? createImageBitmap(bl).catch(function () { return alsImg(bl); }) : alsImg(bl); }
   function el(tag, klasse, text) { var e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; }
   function jetzt() { return performance.now(); }
 
@@ -60,6 +92,10 @@
       holeBild(s._basis + 'z2.webp' + v);
       if (Nah.ohneGL) return;
       for (var y = 0; y < 2; y++) for (var x = 0; x < 3; x++) merkeBlob(s._basis + 'z1-' + x + '-' + y + '.webp' + v);
+      if (s.optik && optikErlaubt()) {
+        merkeBlob(s._basis + tiefeName(s.optik) + v); merkeBlob(s._basis + s.optik.deck.datei + v); merkeBlob(s._basis + s.optik.weich + v);
+        for (var i = 0; i < s.optik.f.length; i++) merkeBlob(s._basis + stapelName(i) + v);
+      }
     }).catch(function () { o._vor = 0; });
   };
 
@@ -112,6 +148,8 @@
     this.flug = null; this.i = -1; this.haltSeit = 0; this.haltDauer = 0; this.haltZeit = 0;
     this.zeiger = {}; this.zeigerZahl = 0; this.frei = false; this.letzteHand = 0;
     this.auf = 0; this.raf = 0; this.letzt = 0; this.gemalt = null; this.ruhe = true;
+    this.fok = { f: 0.5, a: 0, cx: 0, cy: 0 }; this.fokG = {}; this.fokHand = null; this.maus = null; this.optik = null; this.fahrtS = 0; this.schub = null;
+    if (!this.flach && s.optik && this.p0 && optikErlaubt()) this.ladeOptik(); else this.optikAus = true;
 
     // Seite ruhigstellen
     this.scrollY = window.pageYOffset;
@@ -158,6 +196,7 @@
   P.pruefeStart = function () {
     if (this.phase !== 'warte' || !this.grund) return;
     if (jetzt() < this.frist) for (var i = 0; i < this.startKacheln.length; i++) { var ka = this.kacheln[this.startKacheln[i]]; if (ka && ka.zustand < 2) return; }
+    if (this.s.optik && !this.flach && !this.optik && !this.optikAus && jetzt() < this.frist + 1100) return;   // kurz auf die Optik warten
     this.los();
   };
   P.los = function () {
@@ -187,6 +226,7 @@
     var sch = this.schild = el('div', 'nah-schild');
     var text = el('div', 'nah-text'); text.setAttribute('aria-live', 'polite');
     this.nameEl = el('p', 'nah-name'); this.zeileEl = el('p', 'nah-zeile'); text.appendChild(this.nameEl); text.appendChild(this.zeileEl);
+    this.hinweisEl = el('p', 'nah-hinweis'); this.hinweisEl.hidden = true; text.appendChild(this.hinweisEl);
     sch.appendChild(text);
     var fuss = el('div', 'nah-fuss');
     this.gang = el('div', 'nah-gang'); this.gang.setAttribute('aria-hidden', 'true'); this.striche = [];
@@ -343,7 +383,7 @@
   /* ----- Ablauf ----- */
   P.gehe = function (i, erster) {
     i = klemme(i, 0, this.n);
-    this.i = i; this.frei = false;
+    this.i = i; this.frei = false; this.fokHand = null; if (this.maus) this.maus.fok = false;
     this.beschrifte(i); this.messen();
     var ziel = this.zielVon(i);
     this.marke = (this.marke || 0) + 1;
@@ -363,6 +403,8 @@
   P.beschrifte = function (i) {
     var s = this.s, a = i < this.n ? s.stationen[i] : (s.ende || { name: s.titel, zeile: '' });
     this.nameEl.textContent = a.name; this.zeileEl.textContent = a.zeile || '';
+    var hw = this.optikAus || this.flach ? '' : (a.hinweis || ''); if (hw && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) hw = a.hinweisMaus || hw;
+    this.hinweisEl.textContent = hw; this.hinweisEl.hidden = !hw;
     var ende = i >= this.n;
     this.endeEl.hidden = !ende; this.dom.classList.toggle('nah-am-ende', ende);
     this.vorKnopf.disabled = i <= 0; this.weiterKnopf.disabled = ende;
@@ -395,7 +437,7 @@
       var haelt = this.zeigerZahl > 0 || document.hidden || (this.frei && t - this.letzteHand < 6000);
       if (!haelt) {
         this.haltZeit += dt;
-        if (!this.frei && this.gueteFahrt >= 1) { this.zielSt.z = this.basis.z + 0.0052 * this.haltZeit; this.einpassen(this.zielSt, this.maxNah(1)); }   // ganz langsames Näherkommen
+        if (!this.optik && !this.frei && this.gueteFahrt >= 1) { this.zielSt.z = this.basis.z + 0.0052 * this.haltZeit; this.einpassen(this.zielSt, this.maxNah(1)); }   // ganz langsames Näherkommen
         if (this.haltZeit >= this.haltDauer) { this.gehe(this.i + 1); }
       }
       if (this.i < this.n && this.striche[this.i]) this.striche[this.i].style.transform = 'scaleX(' + klemme(this.haltZeit / this.haltDauer, 0, 1) + ')';
@@ -420,21 +462,29 @@
     if (this.haelt()) this.einpassen(st, this.maxNah(1));
 
     // Kacheln nachladen und hochladen
-    var neu = this.ladeSchritt(t), g = this.gemalt, schnell = !!this.flug || !this.ruhe || this.zeigerZahl > 0;
+    var neu = this.ladeSchritt(t);
+    // Optik: Blende, Schärfe und der kleine Versatz der Kamera
+    var fb = this.optikSchritt(st, dt, t), fo = this.fok; if (fb) bewegt = true;
+    var g = this.gemalt, schnell = !!this.flug || !this.ruhe || this.zeigerZahl > 0 || (fb > 1 && this.gueteFahrt < 1);
     var gleich = g && !neu && !this.blendet && g.q === (schnell ? this.gueteFahrt : 1) && g.vw === this.vw && g.vh === this.vh &&
-      Math.abs(g.y - st.y) < 1e-7 && Math.abs(g.p - st.p) < 1e-7 && Math.abs(g.z - st.z) < 1e-7 && Math.abs(g.ox - st.ox) < 0.01 && Math.abs(g.oy - st.oy) < 0.01;
+      Math.abs(g.y - st.y) < 1e-7 && Math.abs(g.p - st.p) < 1e-7 && Math.abs(g.z - st.z) < 1e-7 && Math.abs(g.ox - st.ox) < 0.01 && Math.abs(g.oy - st.oy) < 0.01 &&
+      g.op === !!this.optik && Math.abs(g.ff - fo.f) < 1e-4 && Math.abs(g.fa - fo.a) < 1e-3 && Math.abs(g.fx - fo.cx) < 1e-5 && Math.abs(g.fy - fo.cy) < 1e-5;
     var blendet = this.blendet;
-    if (!gleich) { blendet = this.blendet = this.zeichne(st, t, schnell); g = this.gemalt = kopie(st); g.q = this.guete; g.vw = this.vw; g.vh = this.vh; }
+    if (!gleich) {
+      blendet = this.blendet = this.zeichne(st, t, schnell); g = this.gemalt = kopie(st); g.q = this.guete; g.vw = this.vw; g.vh = this.vh;
+      g.op = !!this.optik; g.ff = fo.f; g.fa = fo.a; g.fx = fo.cx; g.fy = fo.cy;
+    }
     if (this.zeigerZahl > 0) lebt = true;
 
     // Tempo messen: wird es zu langsam, rechnet die Fahrt mit weniger Bildpunkten und schärft im Stand nach
-    if (schnell && !gleich && !this.flach) {
+    if (!gleich && !this.flach && (schnell || (fb && this.gueteFahrt >= 1))) {
       var zt = this.zeiten || (this.zeiten = []); zt.push(Math.min(roh, 100)); if (zt.length > 24) zt.shift();
       if (zt.length === 24) {          // mittlere Bildzeit der letzten 24 Bilder (einzelne Aussetzer zählen nicht)
         this.dtMittel = zt.slice().sort(function (p, q) { return p - q; })[12];
-        if (this.dtMittel > 23 && this.gueteFahrt > 0.5) { this.gueteFahrt = Math.max(0.5, this.gueteFahrt - 0.25); zt.length = 0; }
+        if (this.dtMittel > 23 && this.gueteFahrt > 0.5) { this.gueteFahrt = this.optik && this.dtMittel > 34 ? 0.5 : Math.max(0.5, this.gueteFahrt - 0.25); zt.length = 0; }
+        else if (this.dtMittel > 28 && this.optik && !this.einfach && !Nah.fest) { this.optikWeg(); zt.length = 0; }   // immer noch zu langsam: ohne Schärfe-Spiel weiter, dafür flüssig
       }
-      Nah.mess = { ms: this.dtMittel, guete: this.gueteFahrt };
+      Nah.mess = { ms: this.dtMittel, guete: this.gueteFahrt, optik: !!this.optik, schritte: this.schritte || 0, einfach: !!this.einfach };
     }
     if (this.phase === 'zu' && this.zuEnde && this.auf <= 0 && (this.ruhe || this.ruhig || this.dom.classList.contains('nah-blende') || (this.zuSeit = (this.zuSeit || t)) < t - 400)) {
       if (this.dom.classList.contains('nah-blende')) { this.abbau(); return; }
@@ -458,77 +508,257 @@
   /* ----- Zeichnen mit WebGL ----- */
   P.glStart = function () {
     var opt = { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'default' };
-    var gl = null, zwei = true, cv = this.cv;
+    var gl = null, zwei = true, cv = this.cv, b = this;
     try { if (Nah.ohneGL) throw 0; gl = cv.getContext('webgl2', opt); if (!gl) { zwei = false; gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt); } } catch (e) { gl = null; }
-    if (!gl) { this.dom.insertBefore(this.flachBild, this.cv); this.cv.style.display = 'none'; return false; }
+    var ohne = function () { b.gl = null; b.dom.insertBefore(b.flachBild, b.cv); b.cv.style.display = 'none'; return false; };
+    if (!gl) return ohne();
     this.gl = gl; this.zwei = zwei;
-    var vs = 'attribute vec2 a;uniform mat3 m;uniform vec4 r;uniform vec4 t;varying vec2 v;' +
-      'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=mix(t.xy,t.zw,a);gl_Position=vec4(c.xy,0.0,c.z);}';
+    // Ecke eines Rechtecks im Foto -> Bildschirm; v = Ort im Foto (Bildpunkte), wie ihn die unbewegte Kamera sieht
+    var vs = 'EIN vec2 a;uniform mat3 m;uniform vec4 r;AUS vec2 v;' +
+      'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=p;gl_Position=vec4(c.xy,0.0,c.z);}';
     var fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
-      'uniform sampler2D s;uniform float o;uniform float b;varying vec2 v;void main(){vec4 c=texture2D(s,v,b);gl_FragColor=vec4(c.rgb*o,o);}';
-    function sh(art, q) { var s = gl.createShader(art); gl.shaderSource(s, q); gl.compileShader(s); return s; }
-    var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.gl = null; this.dom.insertBefore(this.flachBild, this.cv); this.cv.style.display = 'none'; return false; }
-    gl.useProgram(p);
-    this.u = { m: gl.getUniformLocation(p, 'm'), r: gl.getUniformLocation(p, 'r'), t: gl.getUniformLocation(p, 't'), o: gl.getUniformLocation(p, 'o'), b: gl.getUniformLocation(p, 'b') };
+      'uniform sampler2D s;uniform sampler2D T;uniform sampler2D Tw;uniform sampler2D S0;uniform sampler2D S1;uniform sampler2D D;' +
+      'uniform vec4 k;uniform vec4 kt;uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform float tz;' +
+      'uniform float n;uniform float o;uniform float e;uniform float lb;EIN vec2 v;FARBE' +
+      'void main(){vec2 p=v;vec2 ps=v;' +
+      // Raumtiefe: Die Kamera ist ein Stück versetzt. Entlang des Sehstrahls von nah nach fern suchen, wo er die Oberfläche trifft.
+      'if(n>0.5){float st=1.0/n,a1=1.0+st,h1=0.0,a0=a1,h0=0.0,as=0.0;' +
+      'for(int i=0;i<18;i++){a0=a1;h0=h1;a1=max(0.0,1.0-float(i)*st);h1=TIEFE(clamp((v+a1*q)/g,0.0,1.0));' +
+      'if(h1>=a1){float e1=h1-a1,e0=h0-a0;if(i==0)as=a1;else if(e1>0.6*st+0.02)as=a0;else as=a0+(a1-a0)*clamp(e0/(e0-e1),0.0,1.0);break;}}' +
+      'p=clamp(v+as*q,vec2(0.5),g-0.5);' +
+      // Unscharfes wandert mit einer geglätteten Tiefe: so reißt weiches Licht an Kanten nicht ab und füllt frei werdende Stellen
+      'float hs=HOLE(Tw,clamp(v/g,0.0,1.0)).r;hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;ps=clamp(v+hs*q,vec2(0.5),g-0.5);}' +
+      'if(p.x<k.x-0.5||p.y<k.y-0.5||p.x>k.z+0.5||p.y>k.w+0.5)discard;' +
+      'vec2 w=p/g;vec2 ws=ps/g;float sh=1.0;' +
+      // Schärfe: Wie groß ist der Unschärfekreis an dieser Stelle? Scharf bleibt nur, was in der Schärfeebene liegt und nicht von Unscharfem davor überdeckt wird.
+      'if(f.w>0.002){float dn=TIEFE(w);float coc=max(0.0,abs(dn-f.x)-tz)*f.y;vec2 wc=clamp(ws,hc,1.0-hc);' +
+      'float cv=mix(HOLE(D,d0.xy+wc*d0.zw).r,HOLE(D,d1.xy+wc*d1.zw).r,f.z);' +
+      'sh=mix(1.0,(1.0-smoothstep(0.7,2.2,coc))*(1.0-cv),f.w);}' +
+      'float al=o*(e>0.5?1.0:sh);if(al<0.004)discard;' +
+      'vec2 t=(p-k.xy)*kt.xy+kt.zw;vec3 c=KACHEL;' +
+      'if(e>0.5&&sh<0.998){vec3 bl=mix(HOLE(S0,ws).rgb,HOLE(S1,ws).rgb,f.z);c=mix(bl,c,sh);}' +
+      'ZIEL=vec4(c*al,al);}';
+    // Das einfache Programm: die Kamera ohne Optik. Es ist sehr sparsam und läuft auch dort, wo das große zu schwer ist.
+    var vs1 = 'EIN vec2 a;uniform mat3 m;uniform vec4 r;uniform vec4 k;uniform vec4 kt;AUS vec2 v;' +
+      'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=(p-k.xy)*kt.xy+kt.zw;gl_Position=vec4(c.xy,0.0,c.z);}';
+    var fs1 = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+      'uniform sampler2D s;uniform float o;uniform float bi;EIN vec2 v;FARBE void main(){vec3 c=NIMM(s,v,bi).rgb;ZIEL=vec4(c*o,o);}';
+    function fuer(q, frag, helfer) {
+      if (zwei) return '#version 300 es\n' + q.replace(/EIN/g, 'in').replace(/AUS/g, 'out').replace('FARBE', 'out vec4 farbe;').replace('ZIEL', 'farbe')
+        .replace(/TIEFE\(/g, 'tiefe(').replace(/HOLE\(/g, 'hole(').replace('NIMM(', 'texture(')
+        .replace('void main', frag && helfer ? 'float tiefe(vec2 x){return textureLod(T,x,0.0).r;}vec4 hole(sampler2D x,vec2 y){return textureLod(x,y,0.0);}void main' : 'void main')
+        .replace('KACHEL', 'textureGrad(s,t,dFdx(v)*kt.xy*lb,dFdy(v)*kt.xy*lb).rgb');
+      return q.replace(/EIN/g, frag ? 'varying' : 'attribute').replace(/AUS/g, 'varying').replace('FARBE', '').replace('ZIEL', 'gl_FragColor')
+        .replace(/TIEFE\(/g, 'tiefe(').replace('NIMM(', 'texture2D(').replace('void main', frag && helfer ? 'float tiefe(vec2 x){return texture2D(T,x).r;}void main' : 'void main')
+        .replace(/HOLE\(/g, 'texture2D(').replace('KACHEL', 'texture2D(s,t).rgb');
+    }
+    var fehl = '';
+    function sh(art, q) { var s = gl.createShader(art); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) fehl = gl.getShaderInfoLog(s) || 'Fehler'; return s; }
+    function programm(v, f, helfer) {
+      var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, fuer(v, false, false))); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fuer(f, true, helfer)));
+      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { Nah.fehler = fehl || gl.getProgramInfoLog(p); return null; }
+      return p;
+    }
+    function orte(p, namen) { var u = {}; for (var i = 0; i < namen.length; i++) u[namen[i]] = gl.getUniformLocation(p, namen[i]); return u; }
+    var p1 = this.p1 = programm(vs1, fs1, false); if (!p1) return ohne();
+    var u1 = this.u1 = orte(p1, ['m', 'r', 'k', 'kt', 'o', 'bi', 's']);
+    gl.useProgram(p1); gl.uniform1i(u1.s, 0); gl.uniform1f(u1.bi, -0.3);
+    // Das große Programm: Schärfe und Raumtiefe. Baut es ein Gerät nicht, bleibt es beim einfachen.
+    var p = this.p0 = this.s.optik && optikErlaubt() ? programm(vs, fs, true) : null;
+    if (p) {
+      gl.useProgram(p);
+      var u = this.u = orte(p, ['m', 'r', 'k', 'kt', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'o', 'e', 'lb', 's', 'T', 'Tw', 'S0', 'S1', 'D', 'tz']);
+      gl.uniform1i(u.s, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.S0, 2); gl.uniform1i(u.S1, 3); gl.uniform1i(u.D, 4); gl.uniform1i(u.Tw, 5);
+      gl.uniform2f(u.g, this.W, this.H); gl.uniform1f(u.lb, Math.pow(2, -0.3)); gl.uniform2f(u.hc, 0, 0);
+      gl.uniform4f(u.f, 0, 0, 0, 0); gl.uniform2f(u.q, 0, 0); gl.uniform1f(u.n, 0);
+    }
     var puf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, puf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-    var ort = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(ort); gl.vertexAttribPointer(ort, 2, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    var b = this;
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); b.schliessen(true); });
     return true;
   };
-  P.textur = function (bild) {
-    var gl = this.gl, t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+  P.textur = function (bild, art) {     // art: 'L' = Graustufen (Tiefe, Deckung), 'glatt' = ohne Verkleinerungsstufen
+    var gl = this.gl, t = gl.createTexture(), fm = art === 'L' ? gl.LUMINANCE : gl.RGBA;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, fm, fm, gl.UNSIGNED_BYTE, bild);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (this.zwei) {
+    if (this.zwei && !art) {
       gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     if (bild.close) try { bild.close(); } catch (e) {}
     return t;
   };
+
+  /* ----- Optik: Tiefenkarte, Schärfestapel, Deckung ----- */
+  P.ladeOptik = function () {
+    var b = this, o = this.s.optik, basis = this.s._basis, v = this.v, teile = [], i;
+    var hol = function (name) { return holeBlob(basis + name + v).then(alsBild); };
+    teile.push(hol(tiefeName(o))); teile.push(hol(o.deck.datei)); teile.push(hol(o.weich));
+    for (i = 0; i < o.f.length; i++) teile.push(hol(stapelName(i)));
+    Promise.all(teile).then(function (r) { if (aktiv !== b || !b.gl) return; b.optikRoh = r; b.optikTeil = { st: [] }; b.lauf(); },
+      function () { b.optikAus = true; if (aktiv === b) { b.beschrifte(Math.max(0, b.i)); b.lauf(); } });
+  };
+  P.optikWeg = function () {            // das Gerät schafft die Optik nicht: zurück zur einfachen, scharfen Kamera
+    this.optik = null; this.optikRoh = null; this.optikAus = true; this.fokHand = null; this.schub = null; this.maus = null;
+    this.gueteFahrt = 0.75; Nah.optikWeg = true;
+    this.beschrifte(Math.max(0, this.i));
+  };
+  P.optikSchrittLaden = function () {   // je Bild ein Teil an die Grafikkarte, damit nichts stockt
+    var r = this.optikRoh, o = this.s.optik, tl = this.optikTeil, gl = this.gl, j = tl.j || 0;
+    if (j === 0) {
+      try {                             // die Tiefe auch als kleines Feld im Speicher: daraus liest die Kamera, wohin sie scharf stellt
+        var c = document.createElement('canvas'); c.width = 624; c.height = 416;
+        var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(r[0], 0, 0, 624, 416);
+        var d = x.getImageData(0, 0, 624, 416).data, fe = this.feld = new Uint8Array(624 * 416);
+        for (var i = 0; i < fe.length; i++) fe[i] = d[i * 4];
+      } catch (e) { this.feld = null; }
+      tl.tiefe = this.textur(r[0], 'L');
+    } else if (j === 1) tl.deck = this.textur(r[1], 'L');
+    else if (j === 2) tl.weich = this.textur(r[2], 'L');
+    else tl.st.push(this.textur(r[j], 'glatt'));
+    tl.j = j + 1;
+    if (tl.j < r.length) return;
+    this.optikRoh = null;
+    if (!this.feld) { this.optikAus = true; return; }
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tl.tiefe); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tl.deck);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, tl.weich); gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h);
+    this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02 };
+    this.fok.f = this.schaerfeZiel(jetzt()); this.fokG = {};
+  };
+  P.tiefeBei = function (qx, qy) {      // Tiefe an einem Ort im Foto (0 = fern, 1 = nah), Mittelwert der mittleren Nachbarn
+    var f = this.feld; if (!f) return 0.5;
+    var x = klemme(Math.round(qx / this.W * 624 - 0.5), 1, 622), y = klemme(Math.round(qy / this.H * 416 - 0.5), 1, 414), l = [], i, j;
+    for (j = -1; j <= 1; j++) for (i = -1; i <= 1; i++) l.push(f[(y + j) * 624 + x + i]);
+    l.sort(function (a, c) { return a - c; });
+    return (l[3] + l[4] + l[5]) / 765;
+  };
+  P.schaerfeZiel = function (t) {       // worauf die Kamera jetzt scharf stellt
+    var m = this.maus; this.fokEil = false;
+    // Die Maus zeigt auf etwas: dorthin stellt die Kamera scharf und bleibt dort, bis es weitergeht (nur solange sie sich bewegt, sonst pumpt die Schärfe)
+    if (m && m.fok && m.drin && t - m.t < 260 && !this.flug && (this.phase === 'halt' || this.phase === 'ende') && this.fok.a > 0.5) {
+      var q = this.quelle(this.z, m.x, m.y); if (q && q[0] >= 0 && q[1] >= 0 && q[0] <= this.W && q[1] <= this.H) this.fokHand = this.tiefeBei(q[0], q[1]);
+    }
+    if (this.fokHand != null) { this.fokEil = true; return this.fokHand; }
+    var i = klemme(this.i, 0, this.n - 1), a = this.s.stationen[i], p = (this.hoch && a.hoch && a.hoch.scharf) || a.scharf;
+    if (!p) return this.tiefeBei(a.x, a.y);
+    var f0 = this.tiefeBei(p[0][0], p[0][1]); if (p.length < 2) return f0;
+    var f1 = this.tiefeBei(p[1][0], p[1][1]); if (this.i >= this.n) return f1;
+    var e = this.phase === 'halt' ? weich((this.haltZeit - 0.6) / Math.max(0.6, this.haltDauer * 0.62)) : (this.flug || this.phase === 'auf' ? 0 : 1);
+    return misch(f0, f1, e);
+  };
+  P.optikSchritt = function (st, dt, t) {
+    var op = this.optik, fo = this.fok, gs = this.fokG;
+    if (!op) { fo.a = 0; fo.cx = fo.cy = 0; return 0; }
+    var K = this.K, k = this.sichtKasten(), minZ = Math.log(K.f * Math.max(k.b / this.W, k.h / this.H));
+    var sl = this.vw + 'x' + this.vh, zn = 9, j;        // Blende: in der Totale alles scharf (das Foto, wie es ist), an jeder Station ganz offen
+    if (this.blendeFuer !== sl) { for (j = 0; j < this.n; j++) zn = Math.min(zn, this.zielVon(j).z); this.blendeFuer = sl; this.blendeZ = zn; this.blendeZ0 = Math.max(minZ, this.zielVon(this.n).z); }
+    var z0 = this.blendeZ0, auf = glatt(0.12, 0.85, (st.z - z0) / Math.max(0.25, this.blendeZ - z0));   // 0 im Ruhebild (Anfang und Schluss), 1 an den Stationen
+    var zf = this.schaerfeZiel(t), zx = 0, zy = 0, bew = 0, schubLebt = 0;
+    if (!this.ruhig && this.phase !== 'zu') {
+      var mas = 0.3 + 0.7 * auf, i = this.i, a = i >= 0 && i < this.n ? this.s.stationen[i] : null, s = 0;
+      var ri = a && a.fahrt ? a.fahrt : [i % 2 ? -1 : 1, 0];
+      if (a && this.gueteFahrt >= 1) s = this.frei ? this.fahrtS : (this.phase === 'halt' ? -1 + 2 * klemme(this.haltZeit / this.haltDauer, 0, 1) : -1);
+      this.fahrtS = s;
+      zx = ri[0] * op.fahrt * s * mas; zy = ri[1] * op.fahrt * s * mas;
+      var m = this.maus; if (m && m.drin) { zx += klemme(m.x / (this.vw / 2), -1, 1) * 0.018 * mas; zy += klemme(m.y / (this.vh / 2), -1, 1) * 0.011 * mas; }
+      var sb = this.schub;            // mit dem Finger gezogen: die Kamera rückt ein Stück mit zur Seite und kommt ruhig zurück
+      if (sb) {
+        if (!this.zeigerZahl) { var ab = Math.exp(-dt / 0.9); sb.x *= ab; sb.y *= ab; }
+        zx += sb.x * mas; zy += sb.y * mas;
+        if (Math.abs(sb.x) + Math.abs(sb.y) < 3e-4) this.schub = null; else schubLebt = 1;
+      }
+    }
+    var fe = Nah.fest; if (fe) { if (fe.f != null) zf = fe.f; if (fe.cx != null) { zx = fe.cx; zy = fe.cy || 0; } if (fe.a != null) auf = fe.a; }
+    if (this.ruhig || fe && fe.hart) { fo.f = zf; fo.cx = zx; fo.cy = zy; }
+    else {
+      bew = feder(fo, gs, 'f', zf, this.fokEil ? 7 : 3.6, dt, 2e-4);
+      bew = feder(fo, gs, 'cx', zx, 3.0, dt, 2e-5) || bew; bew = feder(fo, gs, 'cy', zy, 3.0, dt, 2e-5) || bew;
+    }
+    fo.a = auf;
+    return bew || schubLebt ? (Math.abs(fo.f - zf) > 0.004 ? 2 : 1) : 0;
+  };
+  P.tipp = function (sx, sy) {          // ins Bild getippt: die Kamera wendet sich dorthin und stellt scharf
+    if (this.flach || !this.optik) { if (sx > -this.vw * 0.14) this.weiter(); else this.zurueck(); return; }
+    var q = this.quelle(this.z, sx, sy); if (!q) return;
+    q[0] = klemme(q[0], 0, this.W); q[1] = klemme(q[1], 0, this.H);
+    var K = this.K, k = this.sichtKasten(), dx = (q[0] - K.cx) / K.f, dy = (q[1] - K.cy) / K.f;
+    var zNah = this.zielVon(0).z - 0.1, nah = this.z.z >= zNah - 0.3, an = nah ? 0.5 : 1;
+    this.uebernehmen();
+    var st = kopie(this.zielSt);
+    st.y = misch(st.y, Math.atan(dx), an); st.p = misch(st.p, Math.atan(dy / Math.sqrt(1 + dx * dx)), an);
+    st.z = Math.max(st.z, zNah); st.ox = misch(st.ox, k.x, an); st.oy = misch(st.oy, k.y, an);
+    this.einpassen(st, this.maxNah(1));
+    this.fokHand = this.tiefeBei(q[0], q[1]);
+    this.marke = (this.marke || 0) + 1; this.ladeFuer(st, 9);
+    if (this.ruhig) { this.zielSt = st; this.z = kopie(st); }
+    else { this.flug = this.planeFlug(this.z, st, nah ? 1.2 : 0, true); if (this.phase === 'halt') this.phase = 'flug'; }
+    this.lauf();
+  };
+
   P.zeichne = function (st, t, bewegt) {
     if (this.flach) return this.zeichneFlach(st);
-    var gl = this.gl, K = this.K, W = this.W, H = this.H, cv = this.cv;
+    var gl = this.gl, K = this.K, W = this.W, H = this.H, cv = this.cv, u = this.u, op = this.optik, fo = this.fok;
     var q = bewegt ? this.gueteFahrt : 1; this.guete = q;
     var bw = Math.max(2, Math.round(this.vw * this.dpr * q)), bh = Math.max(2, Math.round(this.vh * this.dpr * q));
     if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     gl.viewport(0, 0, bw, bh); gl.clear(gl.COLOR_BUFFER_BIT);
     if (!this.grund) return false;
-    gl.uniformMatrix3fv(this.u.m, false, this.matrix(st));
-    gl.uniform1f(this.u.b, -0.3);
-    // Stufe 2: das ganze Foto
-    gl.bindTexture(gl.TEXTURE_2D, this.grund);
-    gl.uniform4f(this.u.r, 0, 0, W, H); gl.uniform4f(this.u.t, 0, 0, 1, 1); gl.uniform1f(this.u.o, 1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // Wie fein muss es sein? Quellpixel je Gerätepixel in Blickrichtung
     var a = achsen(st), v = a.v, t2 = (v[0] * v[0] + v[1] * v[1]) / (v[2] * v[2]);
     var fein = K.f / Math.exp(st.z) * Math.sqrt(1 + t2) / (this.dpr * q), sw = this.dpr >= 2.5 ? 1.4 : 1.8;
+    // Optik für dieses Bild
+    var qx = 0, qy = 0, n = 0, ex = 0, einfach = true;
+    if (op) {
+      qx = K.f * fo.cx * op.dmax; qy = K.f * fo.cy * op.dmax; var ql = Math.sqrt(qx * qx + qy * qy);
+      if (ql > 0.4) { n = klemme(Math.ceil(ql / 6), 3, q >= 1 ? 14 : q >= 0.75 ? 10 : 7); ex = ql + 2; }
+      einfach = fo.a <= 0.002 && n === 0;      // Blende zu, Kamera am Platz: das Foto, wie es ist
+    }
+    this.einfach = einfach;
+    if (einfach) { u = this.u1; qx = qy = 0; n = 0; ex = 0; }
+    gl.useProgram(einfach ? this.p1 : this.p0);
+    gl.uniformMatrix3fv(u.m, false, this.matrix(st));
+    if (!einfach) {
+      var fs = op.f, i0 = 0, dk = op.deck; while (i0 < fs.length - 2 && fo.f > fs[i0 + 1]) i0++;
+      var mi = klemme((fo.f - fs[i0]) / (fs[i0 + 1] - fs[i0]), 0, 1), i1 = i0 + 1;
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, op.st[i0]); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, op.st[i1]); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform4f(u.f, fo.f, op.A / fein, mi, fo.a); gl.uniform1f(u.tz, op.zone);
+      gl.uniform4f(u.d0, (i0 % dk.spalten) / dk.spalten, Math.floor(i0 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
+      gl.uniform4f(u.d1, (i1 % dk.spalten) / dk.spalten, Math.floor(i1 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
+    }
+    gl.uniform2f(u.q, qx, qy); gl.uniform1f(u.n, n); this.schritte = n;
+    // Stufe 2: das ganze Foto (und, wo unscharf, der Schärfestapel)
+    gl.bindTexture(gl.TEXTURE_2D, this.grund);
+    gl.uniform4f(u.r, -ex, -ex, W + ex, H + ex); gl.uniform4f(u.k, 0, 0, W, H); gl.uniform4f(u.kt, 1 / W, 1 / H, 0, 0);
+    gl.uniform1f(u.o, 1); gl.uniform1f(u.e, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(u.e, 0);
     var voll = { x: 0, y: 0, b: this.vw, h: this.vh }, r = this.umriss(st, voll) || { x0: 0, y0: 0, x1: W, y1: H };
-    var blendet = false, z, kg = K.kachel, rd = K.rand, ges = kg + 2 * rd, u0 = rd / ges, u1 = (kg + rd) / ges;
+    var blendet = false, z, kg = K.kachel, rd = K.rand, ges = kg + 2 * rd;
     this.feinStufe = fein < sw + 0.2 ? 0 : fein < 4.2 ? 1 : 2;
     for (z = 1; z >= 0; z--) {
       var deck = z === 1 ? klemme((4.2 - fein) / 0.4, 0, 1) : klemme((sw + 0.2 - fein) / 0.2, 0, 1);
       if (deck <= 0) continue;
       var mass = 1 << z, kq = kg * mass;
-      var x0 = klemme(Math.floor(r.x0 / kq), 0, W / kq - 1), x1 = klemme(Math.floor(r.x1 / kq), 0, W / kq - 1);
-      var y0 = klemme(Math.floor(r.y0 / kq), 0, H / kq - 1), y1 = klemme(Math.floor(r.y1 / kq), 0, H / kq - 1);
+      var x0 = klemme(Math.floor((r.x0 - ex) / kq), 0, W / kq - 1), x1 = klemme(Math.floor((r.x1 + ex) / kq), 0, W / kq - 1);
+      var y0 = klemme(Math.floor((r.y0 - ex) / kq), 0, H / kq - 1), y1 = klemme(Math.floor((r.y1 + ex) / kq), 0, H / kq - 1);
+      gl.uniform4f(u.kt, 1 / (mass * ges), 1 / (mass * ges), rd / ges, rd / ges);
       for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
         var ka = this.kacheln[z + '-' + x + '-' + y];
         if (!ka || ka.zustand !== 2) continue;
         var o = klemme((t - ka.seit) / 260, 0, 1); if (o < 1) blendet = true;
         ka.zuletzt = t;
         gl.bindTexture(gl.TEXTURE_2D, ka.tex);
-        gl.uniform4f(this.u.r, x * kq, y * kq, (x + 1) * kq, (y + 1) * kq); gl.uniform4f(this.u.t, u0, u0, u1, u1);
-        gl.uniform1f(this.u.o, o * deck);
+        gl.uniform4f(u.r, x * kq - ex, y * kq - ex, (x + 1) * kq + ex, (y + 1) * kq + ex); gl.uniform4f(u.k, x * kq, y * kq, (x + 1) * kq, (y + 1) * kq);
+        gl.uniform1f(u.o, o * deck);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }
@@ -573,7 +803,8 @@
             function () { b.laedt--; ka.fehl = (ka.fehl || 0) + 1; ka.zustand = ka.fehl > 1 ? 3 : 0; ka.rang = -1; });
       })(ka);
     }
-    if (this.fertig.length && this.gl) {           // je Bild höchstens eine Kachel an die Grafikkarte geben
+    if (this.optikRoh && this.gl && this.grund) { this.optikSchrittLaden(); neu = true; }
+    else if (this.fertig.length && this.gl) {      // je Bild höchstens eine Kachel an die Grafikkarte geben
       var k = this.fertig.shift();
       k.tex = this.textur(k.bild); k.bild = null; k.zustand = 2; k.seit = this.phase === 'warte' ? -1e9 : t; k.zuletzt = t; neu = true;
       this.raeume(t);
@@ -628,7 +859,7 @@
       if (Math.abs(b.radSumme) > 50) { if (b.radSumme > 0) b.weiter(); else b.zurueck(); b.radSumme = 0; b.radSperre = t + 900; }
     }, { passive: false });
 
-    // Finger und Maus: ziehen = sich umsehen, zwei Finger = näher heran, kurzes Tippen = weiter oder zurück
+    // Finger und Maus: ziehen = sich umsehen, zwei Finger = näher heran, kurzes Tippen = dorthin sehen und scharf stellen
     var fl = this.flach ? this.flachBild : this.cv;
     an(fl, 'pointerdown', function (e) {
       if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
@@ -638,11 +869,23 @@
       b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0; b.lauf();
     });
     an(fl, 'pointermove', function (e) {
-      var z = b.zeiger[e.pointerId]; if (!z) return;
+      var z = b.zeiger[e.pointerId];
+      if (!z) {                        // Maus ohne Taste: der Blick wandert ein wenig mit, und wohin sie zeigt, wird scharf
+        if (e.pointerType !== 'mouse' || b.ruhig || !b.optik) return;
+        var mx = e.clientX - b.vw / 2, my = e.clientY - b.vh / 2, m = b.maus || (b.maus = { x0: mx, y0: my, t: 0 });
+        m.x = mx; m.y = my; m.drin = true;
+        if (Math.abs(mx - m.x0) + Math.abs(my - m.y0) > 14) { m.fok = true; m.t = jetzt(); m.x0 = mx; m.y0 = my; }
+        b.lauf(); return;
+      }
       var dx = e.clientX - z.x, dy = e.clientY - z.y; z.x = e.clientX; z.y = e.clientY;
       z.weit = Math.max(z.weit, Math.abs(z.x - z.x0) + Math.abs(z.y - z.y0));
       var ids = Object.keys(b.zeiger);
-      if (ids.length === 1) { if (z.weit > 8) b.handZug(dx, dy); }
+      if (ids.length === 1) {
+        if (z.weit > 8) {
+          b.handZug(dx, dy);
+          if (b.optik && !b.ruhig) { var sb = b.schub || (b.schub = { x: 0, y: 0 }); sb.x = klemme(sb.x - dx / b.vw * 0.06, -0.022, 0.022); sb.y = klemme(sb.y - dy / b.vh * 0.04, -0.014, 0.014); }
+        }
+      }
       else if (ids.length === 2) {
         var p = b.zeiger[ids[0]], q = b.zeiger[ids[1]], ab = Math.hypot(p.x - q.x, p.y - q.y);
         if (b.abstand > 0 && ab > 0) b.handZoom(Math.log(ab / b.abstand), (p.x + q.x) / 2 - b.vw / 2, (p.y + q.y) / 2 - b.vh / 2);
@@ -653,11 +896,12 @@
       var z = b.zeiger[e.pointerId]; if (!z) return;
       delete b.zeiger[e.pointerId]; b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0;
       if (e.type === 'pointerup' && z.weit <= 8 && jetzt() - z.t0 < 450 && b.zeigerZahl === 0) {
-        if (e.clientX > b.vw * 0.36) b.weiter(); else b.zurueck();
+        b.tipp(e.clientX - b.vw / 2, e.clientY - b.vh / 2);
       }
       b.letzteHand = jetzt(); b.lauf();
     };
     an(fl, 'pointerup', hoch); an(fl, 'pointercancel', hoch);
+    an(fl, 'pointerleave', function () { if (b.maus) { b.maus.drin = false; b.maus.fok = false; b.lauf(); } });
   };
   P.uebernehmen = function () {        // die Hand führt: Flug anhalten, ab hier gilt die Kamera, wie sie gerade steht
     if (this.flug) { this.flug = null; this.zielSt = kopie(this.z); this.ankunft(); }
