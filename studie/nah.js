@@ -1,0 +1,723 @@
+/* Aus der Nähe: eine Kamerafahrt durch ein echtes Foto.
+   Die Kamera steht, wo der Fotograf stand. Sie schwenkt, neigt und zoomt (optisch exakt, nichts wird dazuerfunden)
+   und zeigt die echten Pixel des Originals aus Bildkacheln in drei Stufen.
+   Eigenes Skript ohne Bibliothek. Aufruf: Nah.verbinden() oder Nah.oeffnen({...}). */
+(function () {
+  'use strict';
+  var Nah = window.Nah = window.Nah || {};
+  var aktiv = null;
+  var lager = {};                     // vorab geladene Szenen und Grundbilder
+
+  function ruhigGewuenscht() {
+    var h = document.documentElement;
+    return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      h.classList.contains('weniger-bewegung') || h.getAttribute('data-bewegung') === 'wenig';
+  }
+  function klemme(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function misch(a, b, t) { return a + (b - a) * t; }
+  function weich(t) { t = klemme(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); }
+  function el(tag, klasse, text) { var e = document.createElement(tag); if (klasse) e.className = klasse; if (text != null) e.textContent = text; return e; }
+  function jetzt() { return performance.now(); }
+
+  /* ---------- Vorladen ---------- */
+  function holeSzene(url, v) {
+    var k = 's|' + url;
+    if (!lager[k]) {
+      lager[k] = fetch(url + (v ? '?v=' + v : '')).then(function (r) { if (!r.ok) throw new Error('Szene ' + r.status); return r.json(); })
+        .then(function (s) { s._basis = url.replace(/[^\/]*$/, ''); return s; });
+      lager[k].catch(function () { delete lager[k]; });
+    }
+    return lager[k];
+  }
+  function holeBild(url) {
+    if (!lager[url]) {
+      lager[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error('Bild ' + r.status); return r.blob(); }).then(function (b) {
+        if (window.createImageBitmap) return createImageBitmap(b).catch(function () { return alsImg(b); });
+        return alsImg(b);
+      });
+      lager[url].catch(function () { delete lager[url]; });
+    }
+    return lager[url];
+  }
+  function holeBlob(url) {            // Datei holen; läuft derselbe Abruf schon (Vorladen), wird er mitbenutzt
+    var k = 'b|' + url, p = lager[k];
+    if (p) { delete lager[k]; return p; }
+    p = fetch(url).then(function (r) { if (!r.ok) throw new Error('Datei ' + r.status); return r.blob(); });
+    return p;
+  }
+  function merkeBlob(url) { var k = 'b|' + url; if (!lager[k]) { lager[k] = holeBlob(url); lager[k].catch(function () { delete lager[k]; }); } }
+  function alsImg(blob) {
+    return new Promise(function (ok, nein) {
+      var i = new Image(), u = URL.createObjectURL(blob);
+      i.onload = function () { URL.revokeObjectURL(u); ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); nein(new Error('Bild')); };
+      i.src = u;
+    });
+  }
+  Nah.vorladen = function (o) {
+    if (o._vor) return; o._vor = 1;
+    var v = o.v ? '?v=' + o.v : '';
+    holeSzene(o.szene, o.v).then(function (s) {
+      holeBild(s._basis + 'z2.webp' + v);
+      if (Nah.ohneGL) return;
+      for (var y = 0; y < 2; y++) for (var x = 0; x < 3; x++) merkeBlob(s._basis + 'z1-' + x + '-' + y + '.webp' + v);
+    }).catch(function () { o._vor = 0; });
+  };
+
+  /* ---------- Einstieg verbinden ---------- */
+  Nah.verbinden = function (wurzel) {
+    var liste = (wurzel || document).querySelectorAll('[data-nah]');
+    Array.prototype.forEach.call(liste, function (knopf) {
+      if (knopf._nah) return; knopf._nah = 1;
+      var o = {
+        szene: knopf.getAttribute('data-nah'), v: knopf.getAttribute('data-nah-v') || '',
+        bild: knopf.getAttribute('data-nah-bild') ? document.querySelector(knopf.getAttribute('data-nah-bild')) : null,
+        termin: knopf.getAttribute('data-nah-termin') || '', ausloeser: knopf
+      };
+      var vor = function () { Nah.vorladen(o); };
+      knopf.addEventListener('pointerenter', vor, { passive: true });
+      knopf.addEventListener('touchstart', vor, { passive: true });
+      knopf.addEventListener('focus', vor);
+      knopf.addEventListener('click', function (e) { e.preventDefault(); Nah.oeffnen(o); });
+    });
+  };
+
+  /* ---------- Öffnen ---------- */
+  Nah.oeffnen = function (o) {
+    if (aktiv) return;
+    var b = aktiv = new Buehne(o);
+    if (o.ausloeser) o.ausloeser.classList.add('nah-laedt');
+    holeSzene(o.szene, o.v).then(function (s) { if (aktiv === b) b.start(s); })
+      .catch(function () { if (aktiv === b) { aktiv = null; if (o.ausloeser) o.ausloeser.classList.remove('nah-laedt'); } });
+  };
+  Nah.schliessen = function () { if (aktiv) aktiv.schliessen(); };
+  Nah.buehne = function () { return aktiv; };
+
+  /* ---------- Bühne ---------- */
+  function Buehne(o) {
+    this.o = o; this.ruhig = ruhigGewuenscht();
+    this.phase = 'warte';             // warte, auf, flug, halt, ende, zu
+  }
+  var P = Buehne.prototype;
+
+  P.start = function (s) {
+    var b = this, o = this.o;
+    this.s = s; this.K = s.bild; this.W = s.bild.breite; this.H = s.bild.hoehe;
+    this.v = o.v ? '?v=' + o.v : '';
+    this.n = s.stationen.length;
+    this.baueDom();
+    this.flach = !this.glStart();
+    this.kacheln = {}; this.warteschlange = []; this.laedt = 0; this.fertig = [];
+    this.guete = 1; this.gueteFahrt = 1; this.dtMittel = 16; this.langsam = 0;
+    this.z = null; this.gesch = { y: 0, p: 0, z: 0, ox: 0, oy: 0 };
+    this.flug = null; this.i = -1; this.haltSeit = 0; this.haltDauer = 0; this.haltZeit = 0;
+    this.zeiger = {}; this.zeigerZahl = 0; this.frei = false; this.letzteHand = 0;
+    this.auf = 0; this.raf = 0; this.letzt = 0; this.gemalt = null; this.ruhe = true;
+
+    // Seite ruhigstellen
+    this.scrollY = window.pageYOffset;
+    var h = document.documentElement, sb = window.innerWidth - h.clientWidth;
+    this.altStil = { o: h.style.overflow, p: document.body.style.paddingRight };
+    h.style.overflow = 'hidden'; if (sb > 0) document.body.style.paddingRight = sb + 'px';
+    this.vorFokus = document.activeElement;
+
+    // Startkamera: genau der Ausschnitt, den das Bild auf der Seite zeigt
+    document.body.appendChild(this.dom);
+    this.messen();
+    this.held = this.heldRahmen();
+    var st0 = this.held ? this.rahmenKamera(this.held.quelle, this.held.kasten) : this.rahmenKamera(this.heldQuelle(), this.sichtKasten());
+    this.z = kopie(st0); this.zielSt = kopie(st0);
+    this.dom.offsetWidth;             // Stil anwenden
+    this.dom.classList.add('nah-an');
+    if (!this.held || this.ruhig) { this.dom.classList.add('nah-blende'); this.auf = this.ruhig ? 1 : 0; }
+    this.setzeAusschnitt();
+
+    // Grundbild, dann los
+    var basis = s._basis, x, y;
+    this.startKacheln = [];
+    if (this.flach) {
+      var los = function () { b.los(); };
+      this.flachBild.src = basis + 'z1.webp' + this.v;
+      if (this.flachBild.decode) this.flachBild.decode().then(los, los); else this.flachBild.onload = los;
+    } else {
+      var gUrl = basis + 'z2.webp' + this.v;
+      holeBild(gUrl).then(function (bild) {
+        delete lager[gUrl]; if (aktiv !== b) return;
+        b.grund = b.textur(bild); b.frist = jetzt() + 1500; b.lauf();
+      }, function () { if (aktiv === b) b.abbau(); });
+      // Braucht schon das Startbild die mittlere Stufe (Handy, scharfe Bildschirme)? Dann wird auf genau diese Kacheln gewartet.
+      if (K0(this, st0) < 4.2) {
+        var r = this.umriss(st0, { x: 0, y: 0, b: this.vw, h: this.vh }) || { x0: 0, y0: 0, x1: this.W, y1: this.H }, kq = this.K.kachel * 2;
+        for (y = klemme(Math.floor(r.y0 / kq), 0, 1); y <= klemme(Math.floor(r.y1 / kq), 0, 1); y++)
+          for (x = klemme(Math.floor(r.x0 / kq), 0, 2); x <= klemme(Math.floor(r.x1 / kq), 0, 2); x++) { this.startKacheln.push('1-' + x + '-' + y); this.brauche(1, x, y, 9); }
+      }
+      for (y = 0; y < 2; y++) for (x = 0; x < 3; x++) this.brauche(1, x, y, 5);
+    }
+    this.hoere();
+  };
+  function K0(b, st) { return b.K.f / Math.exp(st.z) / b.dpr; }      // Quellpixel je Gerätepixel
+  P.pruefeStart = function () {
+    if (this.phase !== 'warte' || !this.grund) return;
+    if (jetzt() < this.frist) for (var i = 0; i < this.startKacheln.length; i++) { var ka = this.kacheln[this.startKacheln[i]]; if (ka && ka.zustand < 2) return; }
+    this.los();
+  };
+  P.los = function () {
+    if (aktiv !== this || this.phase !== 'warte') return;
+    if (this.o.ausloeser) this.o.ausloeser.classList.remove('nah-laedt');
+    this.dom.classList.add('nah-bereit');
+    this.phase = 'auf';
+    try { history.pushState({ nah: 1 }, ''); this.inVerlauf = true; } catch (e) {}
+    this.gehe(0, true);
+    this.dom.focus({ preventScroll: true });
+    this.lauf();
+  };
+
+  function kopie(s) { return { y: s.y, p: s.p, z: s.z, ox: s.ox, oy: s.oy }; }
+
+  /* ----- Aufbau der Oberfläche ----- */
+  P.baueDom = function () {
+    var b = this, s = this.s;
+    var d = this.dom = el('div', 'nah');
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.tabIndex = -1; d.setAttribute('aria-label', s.titel + ': aus der Nähe');
+    this.grundEl = el('div', 'nah-grund'); d.appendChild(this.grundEl);
+    this.cv = el('canvas', 'nah-bild'); this.cv.setAttribute('aria-hidden', 'true'); d.appendChild(this.cv);
+    this.flachBild = el('img', 'nah-flach'); this.flachBild.alt = ''; this.flachBild.setAttribute('aria-hidden', 'true');
+    this.zu = el('button', 'nah-zu'); this.zu.type = 'button';
+    this.zu.innerHTML = '<span>Schließen</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+    d.appendChild(this.zu);
+    var sch = this.schild = el('div', 'nah-schild');
+    var text = el('div', 'nah-text'); text.setAttribute('aria-live', 'polite');
+    this.nameEl = el('p', 'nah-name'); this.zeileEl = el('p', 'nah-zeile'); text.appendChild(this.nameEl); text.appendChild(this.zeileEl);
+    sch.appendChild(text);
+    var fuss = el('div', 'nah-fuss');
+    this.gang = el('div', 'nah-gang'); this.gang.setAttribute('aria-hidden', 'true'); this.striche = [];
+    for (var i = 0; i < this.n; i++) { var st = el('span'); var f = el('i'); st.appendChild(f); this.gang.appendChild(st); this.striche.push(f); }
+    fuss.appendChild(this.gang);
+    var pfeil = function (klasse, name, weg) {
+      var k = el('button', klasse); k.type = 'button'; k.setAttribute('aria-label', name);
+      k.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="' + weg + '" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+      return k;
+    };
+    this.vorKnopf = pfeil('nah-pfeil nah-vor', 'Zurück', 'M14.5 5.5L8 12l6.5 6.5');
+    this.weiterKnopf = pfeil('nah-pfeil nah-weiter', 'Weiter', 'M9.5 5.5L16 12l-6.5 6.5');
+    fuss.appendChild(this.vorKnopf); fuss.appendChild(this.weiterKnopf);
+    sch.appendChild(fuss);
+    var ende = this.endeEl = el('div', 'nah-ende'); ende.hidden = true;
+    if (this.o.termin) { var a = el('a', 'nah-knopf', s.ende && s.ende.knopf || 'Termin vereinbaren'); a.href = this.o.termin; ende.appendChild(a); this.terminLink = a; }
+    this.nochmal = el('button', 'nah-link', 'Noch einmal ansehen'); this.nochmal.type = 'button'; ende.appendChild(this.nochmal);
+    sch.appendChild(ende);
+    d.appendChild(sch);
+  };
+
+  /* ----- Maße ----- */
+  P.messen = function () {
+    this.vw = window.innerWidth; this.vh = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.hoch = this.vh > this.vw * 1.05;
+    this.dom.classList.toggle('nah-hoch', this.hoch);
+    // Fläche, die das Schild am Handy unten verdeckt
+    this.unten = 0;
+    if (this.hoch && this.schild.parentNode && this.dom.parentNode) this.unten = this.schild.getBoundingClientRect().height;
+    else if (this.hoch) this.unten = 150;
+  };
+  P.sichtKasten = function () {      // sichtbare Bildfläche, bezogen auf die Bildschirmmitte
+    return { x: 0, y: -this.unten / 2, b: this.vw, h: this.vh - this.unten };
+  };
+  P.heldQuelle = function () {
+    var q = this.s.bild, r = this.hoch && q.hoch ? q.hoch : (q.quer || [0, 0, this.W, this.H]);
+    return { x0: r[0], y0: r[1], x1: r[2], y1: r[3] };
+  };
+  P.heldRahmen = function () {       // das Bild auf der Seite: wo steht es, welchen Ausschnitt zeigt es?
+    var img = this.o.bild; if (!img || !img.getBoundingClientRect) return null;
+    var r = img.getBoundingClientRect();
+    if (r.width < 40 || r.height < 40) return null;
+    var sichtbar = Math.max(0, Math.min(r.bottom, this.vh) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, this.vw) - Math.max(r.left, 0));
+    if (sichtbar < 0.5 * Math.min(r.width * r.height, this.vw * this.vh)) return null;
+    var q = this.s.bild, hochBild = img.naturalWidth && img.naturalHeight > img.naturalWidth;
+    var a = hochBild && q.hoch ? q.hoch : (q.quer || [0, 0, this.W, this.H]);
+    return {
+      quelle: { x0: a[0], y0: a[1], x1: a[2], y1: a[3] },
+      kasten: { x: r.left + r.width / 2 - this.vw / 2, y: r.top + r.height / 2 - this.vh / 2, b: r.width, h: r.height },
+      rand: { o: Math.max(0, r.top), r: Math.max(0, this.vw - r.right), u: Math.max(0, this.vh - r.bottom), l: Math.max(0, r.left) }
+    };
+  };
+  // Kamera ohne Drehung, die den Quell-Ausschnitt q deckend in den Kasten k legt (wie object-fit: cover)
+  P.rahmenKamera = function (q, k) {
+    var K = this.K, m = Math.max(k.b / (q.x1 - q.x0), k.h / (q.y1 - q.y0)), F = K.f * m;
+    return { y: 0, p: 0, z: Math.log(F), ox: k.x - m * ((q.x0 + q.x1) / 2 - K.cx), oy: k.y - m * ((q.y0 + q.y1) / 2 - K.cy) };
+  };
+
+  /* ----- Kamera-Rechnung ----- */
+  function achsen(st) {
+    var cp = Math.cos(st.p), sp = Math.sin(st.p), cy = Math.cos(st.y), sy = Math.sin(st.y);
+    return { r: [cy, 0, -sy], u: [-sy * sp, cp, -cy * sp], v: [sy * cp, sp, cy * cp] };
+  }
+  P.matrix = function (st) {          // Quellpixel (x, y, 1) -> Clip (X, Y, W), spaltenweise
+    var a = achsen(st), K = this.K, F = Math.exp(st.z), hx = this.vw / 2, hy = this.vh / 2;
+    var A = F / hx, B = F / hy, ox = st.ox / hx, oy = st.oy / hy, r = a.r, u = a.u, v = a.v;
+    var z0 = [A * r[0] + ox * v[0], A * r[1] + ox * v[1], A * r[2] + ox * v[2]];
+    var z1 = [-(B * u[0] + oy * v[0]), -(B * u[1] + oy * v[1]), -(B * u[2] + oy * v[2])];
+    var z2 = v, f = K.f;
+    function zeile(q) { return [q[0] / f, q[1] / f, q[2] - (q[0] * K.cx + q[1] * K.cy) / f]; }
+    var m0 = zeile(z0), m1 = zeile(z1), m2 = zeile(z2);
+    return [m0[0], m1[0], m2[0], m0[1], m1[1], m2[1], m0[2], m1[2], m2[2]];
+  };
+  P.quelle = function (st, sx, sy, a) {   // Bildschirmpunkt (Mitte = 0) -> Quellpixel
+    a = a || achsen(st); var F = Math.exp(st.z), xv = (sx - st.ox) / F, yv = (sy - st.oy) / F, r = a.r, u = a.u, v = a.v;
+    var dx = r[0] * xv + u[0] * yv + v[0], dy = r[1] * xv + u[1] * yv + v[1], dz = r[2] * xv + u[2] * yv + v[2];
+    if (dz < 0.05) return null;
+    return [this.K.cx + this.K.f * dx / dz, this.K.cy + this.K.f * dy / dz];
+  };
+  P.strahl = function (st, sx, sy) {      // Blickrichtung eines Bildschirmpunkts
+    var a = achsen(st), F = Math.exp(st.z), xv = (sx - st.ox) / F, yv = (sy - st.oy) / F, r = a.r, u = a.u, v = a.v;
+    var d = [r[0] * xv + u[0] * yv + v[0], r[1] * xv + u[1] * yv + v[1], r[2] * xv + u[2] * yv + v[2]];
+    var l = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); return [d[0] / l, d[1] / l, d[2] / l];
+  };
+  // Umriss des Kastens k in Quellpixeln
+  P.umriss = function (st, k) {
+    var a = achsen(st), x0 = k.x - k.b / 2, x1 = k.x + k.b / 2, y0 = k.y - k.h / 2, y1 = k.y + k.h / 2;
+    var pkt = [[x0, y0], [k.x, y0], [x1, y0], [x1, k.y], [x1, y1], [k.x, y1], [x0, y1], [x0, k.y]];
+    var r = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+    for (var i = 0; i < 8; i++) {
+      var q = this.quelle(st, pkt[i][0], pkt[i][1], a); if (!q) return null;
+      if (q[0] < r.x0) r.x0 = q[0]; if (q[0] > r.x1) r.x1 = q[0]; if (q[1] < r.y0) r.y0 = q[1]; if (q[1] > r.y1) r.y1 = q[1];
+    }
+    return r;
+  };
+  // Kamera so nachführen, dass die sichtbare Fläche ganz im Foto liegt (nie ein leerer Rand)
+  P.maxNah = function (hand) { return this.dpr >= 1.5 ? (hand ? 2.2 : 1.6) : (hand ? 1.6 : 1.25); };   // Gerätepixel je Bildpunkt des Fotos
+  P.einpassen = function (st, grenze) {
+    var K = this.K, W = this.W, H = this.H, k = this.sichtKasten(), m = 1, F, t;
+    var maxZ = Math.log(K.f * (grenze || this.maxNah()) / this.dpr);   // nur wenig über die echten Bildpunkte hinaus
+    var minZ = Math.log(K.f * Math.max(k.b / (W - 2 * m), k.h / (H - 2 * m)));   // weiter weg als das ganze Foto geht nicht
+    if (st.z > maxZ) st.z = maxZ;
+    if (st.z < minZ) st.z = minZ;
+    if (!this.flach) { st.y = klemme(st.y, -1.2, 1.2); st.p = klemme(st.p, -1.1, 1.1); }
+    for (var i = 0; i < 24; i++) {
+      var r = this.umriss(st, k);
+      if (!r) { st.z += 0.4; st.y *= 0.8; st.p *= 0.8; continue; }
+      var g = Math.max((r.x1 - r.x0) / (W - 2 * m), (r.y1 - r.y0) / (H - 2 * m));
+      if (g > 1) { st.z += Math.log(g) + 0.002; continue; }
+      var dx = r.x0 < m ? m - r.x0 : r.x1 > W - m ? W - m - r.x1 : 0;
+      var dy = r.y0 < m ? m - r.y0 : r.y1 > H - m ? H - m - r.y1 : 0;
+      if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) break;
+      if (this.flach) { F = Math.exp(st.z); st.ox -= dx * F / K.f; st.oy -= dy * F / K.f; continue; }
+      if (dx) { t = ((dx > 0 ? r.x0 : r.x1) - K.cx) / K.f; st.y += dx / K.f / (1 + t * t); }
+      if (dy) { t = ((dy > 0 ? r.y0 : r.y1) - K.cy) / K.f; st.p += dy / K.f / (1 + t * t); }
+    }
+    return st;
+  };
+  // Zielkamera einer Station (oder des Schlussbilds)
+  P.zielVon = function (i) {
+    var K = this.K, k = this.sichtKasten(), st;
+    if (i >= this.n) return this.rahmenKamera(this.heldQuelle(), k);
+    var a = this.s.stationen[i]; if (this.hoch && a.hoch) a = { x: a.hoch.x, y: a.hoch.y, r: a.hoch.r };
+    var m = Math.min(k.b, k.h), F = (m / 2) * K.f / a.r;
+    if (this.flach) st = { y: 0, p: 0, z: Math.log(F), ox: k.x - F * (a.x - K.cx) / K.f, oy: k.y - F * (a.y - K.cy) / K.f };
+    else {
+      var dx = (a.x - K.cx) / K.f, dy = (a.y - K.cy) / K.f;
+      st = { y: Math.atan(dx), p: Math.atan(dy / Math.sqrt(1 + dx * dx)), z: Math.log(F), ox: k.x, oy: k.y };
+    }
+    return this.einpassen(st);
+  };
+
+  /* ----- Flug: Schwenk und Zoom auf einer ruhigen Bahn ----- */
+  P.planeFlug = function (von, nach, dauerFest, gerade) {
+    var k = this.sichtKasten(), a = this.strahl(von, k.x, k.y), c = this.strahl(nach, k.x, k.y);
+    var winkel = Math.acos(klemme(a[0] * c[0] + a[1] * c[1] + a[2] * c[2], -1, 1));
+    var m = Math.min(k.b, k.h), zNah = Math.max(von.z, nach.z);
+    var strecke = winkel * Math.exp(zNah) / m;                 // Weg in Bildschirmbreiten beim näheren Zoom
+    var huegel = gerade ? 0 : Math.max(0, klemme(0.55 * Math.log(Math.max(1, strecke / 1.1)), 0, 1.1) - 0.6 * Math.abs(nach.z - von.z));
+    var N = 48, zs = [], g = [0], sum = 0, i, e;
+    for (i = 0; i <= N; i++) { e = i / N; zs.push(misch(von.z, nach.z, e) - huegel * Math.pow(Math.sin(Math.PI * e), 2)); }
+    for (i = 1; i <= N; i++) { sum += (Math.exp(-zs[i - 1]) + Math.exp(-zs[i])) / 2; g.push(sum); }
+    for (i = 0; i <= N; i++) g[i] /= sum;
+    var T = dauerFest || klemme(2.0 + 0.7 * Math.log(1 + strecke) + 0.6 * Math.abs(nach.z - von.z), 2.2, 4.8);
+    return { von: kopie(von), nach: kopie(nach), zs: zs, g: g, N: N, T: T, t: 0 };
+  };
+  P.flugStand = function (f) {
+    var e = weich(f.t / f.T), x = e * f.N, i = Math.min(f.N - 1, Math.floor(x)), r = x - i;
+    var z = misch(f.zs[i], f.zs[i + 1], r), g = misch(f.g[i], f.g[i + 1], r), a = f.von, b = f.nach;
+    return { y: misch(a.y, b.y, g), p: misch(a.p, b.p, g), z: z, ox: misch(a.ox, b.ox, g), oy: misch(a.oy, b.oy, g) };
+  };
+
+  /* ----- Ablauf ----- */
+  P.gehe = function (i, erster) {
+    i = klemme(i, 0, this.n);
+    this.i = i; this.frei = false;
+    this.beschrifte(i); this.messen();
+    var ziel = this.zielVon(i);
+    this.marke = (this.marke || 0) + 1;
+    this.ladeFuer(ziel, 9); if (i + 1 <= this.n && this.vw >= 760) this.ladeFuer(this.zielVon(i + 1), 2);
+    if (this.ruhig) { this.z = kopie(ziel); this.zielSt = kopie(ziel); this.gesch = { y: 0, p: 0, z: 0, ox: 0, oy: 0 }; this.flug = null; this.ankunft(); this.lauf(); return; }
+    this.flug = this.planeFlug(erster ? this.z : this.zielSt, ziel, 0, !!erster);
+    this.phase = this.phase === 'auf' ? 'auf' : 'flug';
+    this.lauf();
+  };
+  P.ankunft = function () {
+    this.phase = this.i >= this.n ? 'ende' : 'halt';
+    this.haltZeit = 0; this.haltDauer = this.i < this.n ? (this.s.stationen[this.i].dauer || 4.8) : 0;
+    this.basis = kopie(this.zielSt);
+  };
+  P.weiter = function () { if (this.phase === 'zu' || this.phase === 'warte') return; if (this.i < this.n) this.gehe(this.i + 1); };
+  P.zurueck = function () { if (this.phase === 'zu' || this.phase === 'warte') return; if (this.i > 0) this.gehe(this.i - 1); };
+  P.beschrifte = function (i) {
+    var s = this.s, a = i < this.n ? s.stationen[i] : (s.ende || { name: s.titel, zeile: '' });
+    this.nameEl.textContent = a.name; this.zeileEl.textContent = a.zeile || '';
+    var ende = i >= this.n;
+    this.endeEl.hidden = !ende; this.dom.classList.toggle('nah-am-ende', ende);
+    this.vorKnopf.disabled = i <= 0; this.weiterKnopf.disabled = ende;
+    for (var j = 0; j < this.n; j++) this.striche[j].style.transform = 'scaleX(' + (j < i ? 1 : 0) + ')';
+  };
+
+  P.haelt = function () { return this.phase === 'flug' || this.phase === 'halt' || this.phase === 'ende'; };
+
+  /* ----- Bild für Bild ----- */
+  P.lauf = function () { if (!this.raf && aktiv === this) { this.letzt = 0; this.raf = requestAnimationFrame(this.bild.bind(this)); } };
+  P.bild = function (t) {
+    this.raf = 0; if (aktiv !== this) return;
+    var dt = this.letzt ? Math.min(0.05, (t - this.letzt) / 1000) : 0.016; var roh = this.letzt ? (t - this.letzt) : 16; this.letzt = t;
+    var bewegt = false, lebt = false, k, d, w = 11, e, st;
+
+    // Öffnen und Schließen der Blende
+    if (this.phase === 'zu') { this.auf = Math.max(0, this.auf - dt / 0.42); bewegt = true; }
+    else if (this.phase === 'warte') { this.pruefeStart(); lebt = !!this.grund; }
+    else if (this.auf < 1) { this.auf = Math.min(1, this.auf + dt / 0.6); bewegt = true; }
+    this.setzeAusschnitt();
+
+    // Soll-Kamera
+    if (this.flug) {
+      this.flug.t = Math.min(this.flug.T, this.flug.t + dt);
+      this.zielSt = this.flugStand(this.flug);
+      if (this.haelt()) this.einpassen(this.zielSt, this.maxNah(1));
+      if (this.flug.t >= this.flug.T) { this.flug = null; if (this.phase === 'zu') this.zuEnde = true; else this.ankunft(); }
+      bewegt = true;
+    } else if (this.phase === 'halt' && !this.ruhig) {
+      var haelt = this.zeigerZahl > 0 || document.hidden || (this.frei && t - this.letzteHand < 6000);
+      if (!haelt) {
+        this.haltZeit += dt;
+        if (!this.frei && this.gueteFahrt >= 1) { this.zielSt.z = this.basis.z + 0.0052 * this.haltZeit; this.einpassen(this.zielSt, this.maxNah(1)); }   // ganz langsames Näherkommen
+        if (this.haltZeit >= this.haltDauer) { this.gehe(this.i + 1); }
+      }
+      if (this.i < this.n && this.striche[this.i]) this.striche[this.i].style.transform = 'scaleX(' + klemme(this.haltZeit / this.haltDauer, 0, 1) + ')';
+      lebt = true;
+    }
+
+    // Ist-Kamera folgt weich (kritisch gedämpft): nie ein Ruck, auch wenn mitten im Flug umgesteuert wird
+    if (this.ruhig) { this.z = kopie(this.zielSt); }
+    else {
+      e = Math.exp(-w * dt); var ruhe = true;
+      for (k in this.z) {
+        d = this.z[k] - this.zielSt[k]; var v = this.gesch[k], tmp = (v + w * d) * dt;
+        this.z[k] = this.zielSt[k] + (d + tmp) * e; this.gesch[k] = (v - w * tmp) * e;
+        var mass = (k === 'ox' || k === 'oy') ? 0.05 : 0.00004;
+        if (Math.abs(this.z[k] - this.zielSt[k]) > mass || Math.abs(this.gesch[k]) > mass * 4) ruhe = false;
+      }
+      this.ruhe = ruhe;
+      if (!ruhe) bewegt = true;
+      else if (!this.flug) { for (k in this.z) { this.z[k] = this.zielSt[k]; this.gesch[k] = 0; } }
+    }
+    st = kopie(this.z);
+    if (this.haelt()) this.einpassen(st, this.maxNah(1));
+
+    // Kacheln nachladen und hochladen
+    var neu = this.ladeSchritt(t), g = this.gemalt, schnell = !!this.flug || !this.ruhe || this.zeigerZahl > 0;
+    var gleich = g && !neu && !this.blendet && g.q === (schnell ? this.gueteFahrt : 1) && g.vw === this.vw && g.vh === this.vh &&
+      Math.abs(g.y - st.y) < 1e-7 && Math.abs(g.p - st.p) < 1e-7 && Math.abs(g.z - st.z) < 1e-7 && Math.abs(g.ox - st.ox) < 0.01 && Math.abs(g.oy - st.oy) < 0.01;
+    var blendet = this.blendet;
+    if (!gleich) { blendet = this.blendet = this.zeichne(st, t, schnell); g = this.gemalt = kopie(st); g.q = this.guete; g.vw = this.vw; g.vh = this.vh; }
+    if (this.zeigerZahl > 0) lebt = true;
+
+    // Tempo messen: wird es zu langsam, rechnet die Fahrt mit weniger Bildpunkten und schärft im Stand nach
+    if (schnell && !gleich && !this.flach) {
+      var zt = this.zeiten || (this.zeiten = []); zt.push(Math.min(roh, 100)); if (zt.length > 24) zt.shift();
+      if (zt.length === 24) {          // mittlere Bildzeit der letzten 24 Bilder (einzelne Aussetzer zählen nicht)
+        this.dtMittel = zt.slice().sort(function (p, q) { return p - q; })[12];
+        if (this.dtMittel > 23 && this.gueteFahrt > 0.5) { this.gueteFahrt = Math.max(0.5, this.gueteFahrt - 0.25); zt.length = 0; }
+      }
+      Nah.mess = { ms: this.dtMittel, guete: this.gueteFahrt };
+    }
+    if (this.phase === 'zu' && this.zuEnde && this.auf <= 0 && (this.ruhe || this.ruhig || this.dom.classList.contains('nah-blende') || (this.zuSeit = (this.zuSeit || t)) < t - 400)) {
+      if (this.dom.classList.contains('nah-blende')) { this.abbau(); return; }
+      if (!this.weg) { this.weg = t; this.dom.classList.add('nah-weg'); }
+      else if (t - this.weg > 240) { this.abbau(); return; }
+    }
+    if (bewegt || lebt || neu || blendet || this.fertig.length || this.phase === 'zu') { this.raf = requestAnimationFrame(this.bild.bind(this)); }
+  };
+
+  // Blende: öffnet sich vom Bild auf der Seite zum ganzen Bildschirm
+  P.setzeAusschnitt = function () {
+    var a = weich(this.auf), h = this.held;
+    if (this.phase === 'warte') return;
+    if (this.dom.classList.contains('nah-blende')) { this.dom.style.opacity = a; this.grundEl.style.opacity = 1; return; }
+    this.grundEl.style.opacity = a;
+    var ziel = this.flach ? this.flachBild : this.cv;
+    if (h && a < 1) ziel.style.clipPath = 'inset(' + (h.rand.o * (1 - a)) + 'px ' + (h.rand.r * (1 - a)) + 'px ' + (h.rand.u * (1 - a)) + 'px ' + (h.rand.l * (1 - a)) + 'px)';
+    else ziel.style.clipPath = '';
+  };
+
+  /* ----- Zeichnen mit WebGL ----- */
+  P.glStart = function () {
+    var opt = { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'default' };
+    var gl = null, zwei = true, cv = this.cv;
+    try { if (Nah.ohneGL) throw 0; gl = cv.getContext('webgl2', opt); if (!gl) { zwei = false; gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt); } } catch (e) { gl = null; }
+    if (!gl) { this.dom.insertBefore(this.flachBild, this.cv); this.cv.style.display = 'none'; return false; }
+    this.gl = gl; this.zwei = zwei;
+    var vs = 'attribute vec2 a;uniform mat3 m;uniform vec4 r;uniform vec4 t;varying vec2 v;' +
+      'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=mix(t.xy,t.zw,a);gl_Position=vec4(c.xy,0.0,c.z);}';
+    var fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+      'uniform sampler2D s;uniform float o;uniform float b;varying vec2 v;void main(){vec4 c=texture2D(s,v,b);gl_FragColor=vec4(c.rgb*o,o);}';
+    function sh(art, q) { var s = gl.createShader(art); gl.shaderSource(s, q); gl.compileShader(s); return s; }
+    var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.gl = null; this.dom.insertBefore(this.flachBild, this.cv); this.cv.style.display = 'none'; return false; }
+    gl.useProgram(p);
+    this.u = { m: gl.getUniformLocation(p, 'm'), r: gl.getUniformLocation(p, 'r'), t: gl.getUniformLocation(p, 't'), o: gl.getUniformLocation(p, 'o'), b: gl.getUniformLocation(p, 'b') };
+    var puf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, puf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    var ort = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(ort); gl.vertexAttribPointer(ort, 2, gl.FLOAT, false, 0, 0);
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    var b = this;
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); b.schliessen(true); });
+    return true;
+  };
+  P.textur = function (bild) {
+    var gl = this.gl, t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (this.zwei) {
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    if (bild.close) try { bild.close(); } catch (e) {}
+    return t;
+  };
+  P.zeichne = function (st, t, bewegt) {
+    if (this.flach) return this.zeichneFlach(st);
+    var gl = this.gl, K = this.K, W = this.W, H = this.H, cv = this.cv;
+    var q = bewegt ? this.gueteFahrt : 1; this.guete = q;
+    var bw = Math.max(2, Math.round(this.vw * this.dpr * q)), bh = Math.max(2, Math.round(this.vh * this.dpr * q));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    gl.viewport(0, 0, bw, bh); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (!this.grund) return false;
+    gl.uniformMatrix3fv(this.u.m, false, this.matrix(st));
+    gl.uniform1f(this.u.b, -0.3);
+    // Stufe 2: das ganze Foto
+    gl.bindTexture(gl.TEXTURE_2D, this.grund);
+    gl.uniform4f(this.u.r, 0, 0, W, H); gl.uniform4f(this.u.t, 0, 0, 1, 1); gl.uniform1f(this.u.o, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // Wie fein muss es sein? Quellpixel je Gerätepixel in Blickrichtung
+    var a = achsen(st), v = a.v, t2 = (v[0] * v[0] + v[1] * v[1]) / (v[2] * v[2]);
+    var fein = K.f / Math.exp(st.z) * Math.sqrt(1 + t2) / (this.dpr * q), sw = this.dpr >= 2.5 ? 1.4 : 1.8;
+    var voll = { x: 0, y: 0, b: this.vw, h: this.vh }, r = this.umriss(st, voll) || { x0: 0, y0: 0, x1: W, y1: H };
+    var blendet = false, z, kg = K.kachel, rd = K.rand, ges = kg + 2 * rd, u0 = rd / ges, u1 = (kg + rd) / ges;
+    this.feinStufe = fein < sw + 0.2 ? 0 : fein < 4.2 ? 1 : 2;
+    for (z = 1; z >= 0; z--) {
+      var deck = z === 1 ? klemme((4.2 - fein) / 0.4, 0, 1) : klemme((sw + 0.2 - fein) / 0.2, 0, 1);
+      if (deck <= 0) continue;
+      var mass = 1 << z, kq = kg * mass;
+      var x0 = klemme(Math.floor(r.x0 / kq), 0, W / kq - 1), x1 = klemme(Math.floor(r.x1 / kq), 0, W / kq - 1);
+      var y0 = klemme(Math.floor(r.y0 / kq), 0, H / kq - 1), y1 = klemme(Math.floor(r.y1 / kq), 0, H / kq - 1);
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+        var ka = this.kacheln[z + '-' + x + '-' + y];
+        if (!ka || ka.zustand !== 2) continue;
+        var o = klemme((t - ka.seit) / 260, 0, 1); if (o < 1) blendet = true;
+        ka.zuletzt = t;
+        gl.bindTexture(gl.TEXTURE_2D, ka.tex);
+        gl.uniform4f(this.u.r, x * kq, y * kq, (x + 1) * kq, (y + 1) * kq); gl.uniform4f(this.u.t, u0, u0, u1, u1);
+        gl.uniform1f(this.u.o, o * deck);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+    // im Stand: was jetzt zu sehen ist, in voller Feinheit anfordern
+    if (!bewegt || this.frei) this.ladeFuer(st, 6);
+    return blendet;
+  };
+  P.zeichneFlach = function (st) {     // ohne WebGL: dasselbe Foto als einfaches Bild, verschoben und vergrößert
+    var K = this.K, m = Math.exp(st.z) / K.f, b = this.flachBild;
+    b.style.width = this.W + 'px'; b.style.height = this.H + 'px';
+    b.style.transform = 'translate(' + (this.vw / 2 + st.ox - m * K.cx) + 'px,' + (this.vh / 2 + st.oy - m * K.cy) + 'px) scale(' + m + ')';
+    return false;
+  };
+
+  /* ----- Kacheln laden ----- */
+  P.ladeFuer = function (st, rang) {
+    if (this.flach) return;
+    var K = this.K, a = achsen(st), v = a.v, t2 = (v[0] * v[0] + v[1] * v[1]) / (v[2] * v[2]);
+    var fein = K.f / Math.exp(st.z) * Math.sqrt(1 + t2) / this.dpr;
+    if (fein >= (this.dpr >= 2.5 ? 1.6 : 2.0)) return;
+    var r = this.umriss(st, this.sichtKasten()); if (!r) return;
+    var kq = K.kachel, x0 = klemme(Math.floor(r.x0 / kq), 0, this.W / kq - 1), x1 = klemme(Math.floor(r.x1 / kq), 0, this.W / kq - 1);
+    var y0 = klemme(Math.floor(r.y0 / kq), 0, this.H / kq - 1), y1 = klemme(Math.floor(r.y1 / kq), 0, this.H / kq - 1);
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) this.brauche(0, x, y, rang);
+  };
+  P.brauche = function (z, x, y, rang) {
+    var id = z + '-' + x + '-' + y, ka = this.kacheln[id];
+    if (!ka) ka = this.kacheln[id] = { id: id, z: z, x: x, y: y, zustand: 0, rang: rang, zuletzt: 0 };
+    ka.marke = this.marke || 0;
+    if (ka.zustand === 0) { if (this.warteschlange.indexOf(ka) < 0) this.warteschlange.push(ka); if (rang > ka.rang) ka.rang = rang; this.lauf(); }
+  };
+  P.ladeSchritt = function (t) {
+    var b = this, neu = false;
+    while (this.laedt < 4 && this.warteschlange.length) {
+      this.warteschlange.sort(function (p, q) { return p.rang - q.rang; });
+      var ka = this.warteschlange.pop(); if (ka.zustand !== 0) continue;
+      ka.zustand = 1; this.laedt++;
+      (function (ka) {
+        var url = b.s._basis + 'z' + ka.id + '.webp' + b.v;
+        holeBlob(url).then(function (bl) { return window.createImageBitmap ? createImageBitmap(bl).catch(function () { return alsImg(bl); }) : alsImg(bl); })
+          .then(function (bild) { b.laedt--; if (aktiv !== b) return; ka.bild = bild; b.fertig.push(ka); b.lauf(); },
+            function () { b.laedt--; ka.fehl = (ka.fehl || 0) + 1; ka.zustand = ka.fehl > 1 ? 3 : 0; ka.rang = -1; });
+      })(ka);
+    }
+    if (this.fertig.length && this.gl) {           // je Bild höchstens eine Kachel an die Grafikkarte geben
+      var k = this.fertig.shift();
+      k.tex = this.textur(k.bild); k.bild = null; k.zustand = 2; k.seit = this.phase === 'warte' ? -1e9 : t; k.zuletzt = t; neu = true;
+      this.raeume(t);
+    }
+    return neu;
+  };
+  P.raeume = function (t) {            // Speicher schonen: alte feine Kacheln freigeben
+    var grenze = this.vw < 760 ? 14 : 28, liste = [], id;
+    for (id in this.kacheln) { var k = this.kacheln[id]; if (k.z === 0 && k.zustand === 2) { if (t - k.zuletzt < 700 || k.marke === this.marke) grenze--; else liste.push(k); } }
+    grenze = Math.max(0, grenze);
+    if (liste.length <= grenze) return;
+    liste.sort(function (a, c) { return a.zuletzt - c.zuletzt; });
+    for (var i = 0; i < liste.length - grenze; i++) { this.gl.deleteTexture(liste[i].tex); liste[i].tex = null; liste[i].zustand = 0; liste[i].rang = -1; }
+  };
+
+  /* ----- Bedienung ----- */
+  P.hoere = function () {
+    var b = this, d = this.dom, weg = [];
+    function an(ziel, art, f, opt) { ziel.addEventListener(art, f, opt); weg.push(function () { ziel.removeEventListener(art, f, opt); }); }
+    this.entferneHoerer = function () { weg.forEach(function (f) { f(); }); };
+    an(this.zu, 'click', function () { b.schliessen(); });
+    an(this.vorKnopf, 'click', function () { b.zurueck(); });
+    an(this.weiterKnopf, 'click', function () { b.weiter(); });
+    an(this.nochmal, 'click', function () { b.gehe(0); b.weiterKnopf.focus({ preventScroll: true }); });
+    if (this.terminLink) an(this.terminLink, 'click', function (e) {
+      var h = b.terminLink.getAttribute('href'); if (h.charAt(0) !== '#') return;
+      e.preventDefault(); b.nachher = function () { var z = document.querySelector(h); if (z) z.scrollIntoView({ behavior: b.ruhig ? 'auto' : 'smooth', block: 'start' }); };
+      b.schliessen(false, true);
+    });
+    an(window, 'keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); b.schliessen(); return; }
+      var imKnopf = e.target && /^(BUTTON|A)$/.test(e.target.tagName);
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !imKnopf)) { e.preventDefault(); b.weiter(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); b.zurueck(); }
+      else if (e.key === 'Tab') {      // Fokus bleibt in der Bühne
+        var f = Array.prototype.filter.call(d.querySelectorAll('button,a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return; var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    an(window, 'popstate', function () { b.inVerlauf = false; b.schliessen(true); });
+    an(window, 'resize', function () { b.neuMessen(); });
+    an(document, 'visibilitychange', function () { if (!document.hidden) b.lauf(); });
+    an(d, 'touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    an(d, 'wheel', function (e) {
+      e.preventDefault();
+      if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
+      if (e.ctrlKey) { b.handZoom(-e.deltaY * 0.01, e.clientX - b.vw / 2, e.clientY - b.vh / 2); return; }
+      var t = jetzt(); if (t - (b.radZeit || 0) > 260) b.radSumme = 0;
+      b.radZeit = t; if (b.radSperre && t < b.radSperre) return;
+      b.radSumme = (b.radSumme || 0) + e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+      if (Math.abs(b.radSumme) > 50) { if (b.radSumme > 0) b.weiter(); else b.zurueck(); b.radSumme = 0; b.radSperre = t + 900; }
+    }, { passive: false });
+
+    // Finger und Maus: ziehen = sich umsehen, zwei Finger = näher heran, kurzes Tippen = weiter oder zurück
+    var fl = this.flach ? this.flachBild : this.cv;
+    an(fl, 'pointerdown', function (e) {
+      if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      try { fl.setPointerCapture(e.pointerId); } catch (x) {}
+      b.zeiger[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: jetzt(), weit: 0 };
+      b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0; b.lauf();
+    });
+    an(fl, 'pointermove', function (e) {
+      var z = b.zeiger[e.pointerId]; if (!z) return;
+      var dx = e.clientX - z.x, dy = e.clientY - z.y; z.x = e.clientX; z.y = e.clientY;
+      z.weit = Math.max(z.weit, Math.abs(z.x - z.x0) + Math.abs(z.y - z.y0));
+      var ids = Object.keys(b.zeiger);
+      if (ids.length === 1) { if (z.weit > 8) b.handZug(dx, dy); }
+      else if (ids.length === 2) {
+        var p = b.zeiger[ids[0]], q = b.zeiger[ids[1]], ab = Math.hypot(p.x - q.x, p.y - q.y);
+        if (b.abstand > 0 && ab > 0) b.handZoom(Math.log(ab / b.abstand), (p.x + q.x) / 2 - b.vw / 2, (p.y + q.y) / 2 - b.vh / 2);
+        b.abstand = ab; b.handZug(dx / 2, dy / 2);
+      }
+    });
+    var hoch = function (e) {
+      var z = b.zeiger[e.pointerId]; if (!z) return;
+      delete b.zeiger[e.pointerId]; b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0;
+      if (e.type === 'pointerup' && z.weit <= 8 && jetzt() - z.t0 < 450 && b.zeigerZahl === 0) {
+        if (e.clientX > b.vw * 0.36) b.weiter(); else b.zurueck();
+      }
+      b.letzteHand = jetzt(); b.lauf();
+    };
+    an(fl, 'pointerup', hoch); an(fl, 'pointercancel', hoch);
+  };
+  P.uebernehmen = function () {        // die Hand führt: Flug anhalten, ab hier gilt die Kamera, wie sie gerade steht
+    if (this.flug) { this.flug = null; this.zielSt = kopie(this.z); this.ankunft(); }
+    if (this.phase === 'ende') { /* am Ende darf man sich frei umsehen */ }
+    this.frei = true; this.letzteHand = jetzt();
+  };
+  P.handZug = function (dx, dy) {
+    this.uebernehmen();
+    var st = this.zielSt, F = Math.exp(st.z);
+    if (this.flach) { st.ox += dx; st.oy += dy; } else { st.y -= dx / F / Math.max(0.5, Math.cos(st.p)); st.p -= dy / F; }
+    this.einpassen(st, this.maxNah(1)); this.lauf();
+  };
+  P.handZoom = function (dz, sx, sy) {
+    this.uebernehmen();
+    var st = this.zielSt, F0 = Math.exp(st.z); st.z += klemme(dz, -0.4, 0.4); this.einpassen(st, this.maxNah(1)); var F1 = Math.exp(st.z);
+    if (this.flach) { var m = F1 / F0; st.ox = sx - (sx - st.ox) * m; st.oy = sy - (sy - st.oy) * m; }
+    else { st.y += Math.atan((sx - st.ox) / F0) - Math.atan((sx - st.ox) / F1); st.p += Math.atan((sy - st.oy) / F0) - Math.atan((sy - st.oy) / F1); }
+    this.einpassen(st, this.maxNah(1)); this.lauf();
+  };
+  P.neuMessen = function () {
+    if (this.phase === 'zu' || this.phase === 'warte') return;
+    if (Math.abs(window.innerWidth - this.vw) < 2 && Math.abs(window.innerHeight - this.vh) < 2) return;
+    this.messen(); this.held = null;
+    var ziel = this.zielVon(this.i);
+    if (this.ruhig) { this.zielSt = ziel; this.z = kopie(ziel); }
+    else { this.flug = this.planeFlug(this.z, ziel, 0.6); if (this.phase === 'halt' || this.phase === 'ende') this.phase = 'flug'; }
+    this.lauf();
+  };
+
+  /* ----- Schließen ----- */
+  P.schliessen = function (ausVerlauf, sofort) {
+    if (this.phase === 'zu') return;
+    if (this.phase === 'warte') { this.abbau(); return; }
+    this.phase = 'zu'; this.dom.classList.add('nah-geht'); this.zuSeit = 0;
+    if (this.inVerlauf && !ausVerlauf) { this.inVerlauf = false; this.warteVerlauf = true; try { history.back(); } catch (e) {} }
+    this.messen(); this.unten = 0;
+    var held = sofort ? null : this.heldRahmen();
+    if (!held || this.ruhig) {       // kein Bild zum Zurückkehren in Sicht: ruhig ausblenden
+      this.held = null; this.dom.classList.add('nah-blende'); this.zuEnde = true; this.flug = null;
+      this.auf = Math.min(this.auf, this.ruhig ? 0.01 : 1);
+    } else {
+      this.held = held; this.zuEnde = false; this.dom.classList.remove('nah-blende'); this.dom.style.opacity = '';
+      var heim = this.rahmenKamera(held.quelle, held.kasten);
+      this.flug = this.planeFlug(this.z, heim, klemme(0.6 + 0.25 * Math.abs(this.z.z - heim.z), 0.6, 1.0), true);
+      this.auf = 1 + (this.flug.T - 0.42) / 0.42;      // die Blende schließt erst am Ende des Rückflugs
+    }
+    this.lauf();
+  };
+  P.abbau = function () {
+    if (aktiv !== this) return; aktiv = null;
+    if (this.o.ausloeser) this.o.ausloeser.classList.remove('nah-laedt');
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.entferneHoerer) this.entferneHoerer();
+    if (this.gl) { var ext = this.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    if (this.dom && this.dom.parentNode) this.dom.parentNode.removeChild(this.dom);
+    if (this.altStil) { var h = document.documentElement; h.style.overflow = this.altStil.o; document.body.style.paddingRight = this.altStil.p; }
+    var f = this.o.ausloeser || this.vorFokus; if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {}
+    if (this.nachher) setTimeout(this.nachher, 140);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { Nah.verbinden(); });
+  else Nah.verbinden();
+})();

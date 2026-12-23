@@ -1,0 +1,79 @@
+{
+ "titel": "Showküche",
+ "bild": {
+  "breite": 6240,
+  "hoehe": 4160,
+  "kachel": 1040,
+  "rand": 4,
+  "f": 2834,
+  "cx": 3120,
+  "cy": 1921,
+  "quer": [
+   0,
+   0,
+   6240,
+   4160
+  ],
+  "hoch": [
+   3050,
+   0,
+   5130,
+   4160
+  ]
+ },
+ "stationen": [
+  {
+   "name": "Das Becken",
+   "zeile": "Aus demselben Marmor wie die Platte.",
+   "x": 4060,
+   "y": 2790,
+   "r": 700,
+   "hoch": {
+    "x": 3990,
+    "y": 2760,
+    "r": 640
+   }
+  },
+  {
+   "name": "Die Fronten",
+   "zeile": "Keine Griffe. Nur Fugen.",
+   "x": 2650,
+   "y": 2880,
+   "r": 540,
+   "hoch": {
+    "x": 2760,
+    "y": 2820,
+    "r": 470
+   }
+  },
+  {
+   "name": "Die Platte",
+   "zeile": "Das Kochfeld liegt bündig im Stein.",
+   "x": 1760,
+   "y": 2250,
+   "r": 430,
+   "hoch": {
+    "x": 1850,
+    "y": 2300,
+    "r": 400
+   }
+  },
+  {
+   "name": "Die Wand",
+   "zeile": "Drei Geräte, eine Linie.",
+   "x": 1210,
+   "y": 1860,
+   "r": 640,
+   "hoch": {
+    "x": 1230,
+    "y": 1880,
+    "r": 600
+   }
+  }
+ ],
+ "ende": {
+  "name": "Showküche bei Kortmann Beton",
+  "zeile": "Umbau: Engelshove Bau. Küche: Krumme.",
+  "knopf": "Termin vereinbaren"
+ }
+}
