@@ -6,13 +6,27 @@
 .nah-blende{transition:none}
 .nah.nah-weg{opacity:0;transition:opacity .22s linear}
 .nah-grund{position:absolute;inset:0;background:#111;opacity:0}
-.nah-bild{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline:0}
-.nah-bild:active,.nah-flach:active{cursor:grabbing}
+.nah-bild{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none;outline:0}
+/* Solange die Fahrt läuft, hält ein Klick sie an (Zeiger). Wer selbst führt, zieht (Hand). */
+.nah-selbst .nah-bild,.nah-selbst .nah-flach,.nah-ruhig .nah-bild,.nah-ruhig .nah-flach,.nah-am-ende .nah-bild,.nah-am-ende .nah-flach{cursor:grab}
+.nah .nah-bild:active,.nah .nah-flach:active{cursor:grabbing}
 .nah-bild,.nah-flach{visibility:hidden}
 .nah-bereit .nah-bild,.nah-bereit .nah-flach{visibility:visible}
 .nah:focus{outline:0}
-.nah-flach{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;cursor:grab;touch-action:none;
+.nah-flach{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;cursor:pointer;touch-action:none;
   -webkit-user-drag:none}
+/* Zeichen an der Stelle, auf die scharf gestellt wird: vier Ecken, kurz sichtbar */
+.nah-scharf{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;pointer-events:none;opacity:0;
+  background:linear-gradient(#fff,#fff) 0 0/15px 2px,linear-gradient(#fff,#fff) 0 0/2px 15px,
+    linear-gradient(#fff,#fff) 100% 0/15px 2px,linear-gradient(#fff,#fff) 100% 0/2px 15px,
+    linear-gradient(#fff,#fff) 0 100%/15px 2px,linear-gradient(#fff,#fff) 0 100%/2px 15px,
+    linear-gradient(#fff,#fff) 100% 100%/15px 2px,linear-gradient(#fff,#fff) 100% 100%/2px 15px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
+.nah-scharf-an{animation:nah-scharf 1s cubic-bezier(.2,.7,.2,1) both}
+.nah-ruhig .nah-scharf-an{animation-name:nah-scharf-ruhig}
+.nah-geht .nah-scharf{display:none}
+@keyframes nah-scharf{0%{opacity:0;transform:scale(1.4)}20%{opacity:1;transform:scale(1)}68%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes nah-scharf-ruhig{0%{opacity:1}68%{opacity:1}100%{opacity:0}}
 
 .nah-geht .nah-zu,.nah-geht .nah-schild{opacity:0;transition:opacity .12s linear;pointer-events:none}
 
@@ -21,19 +35,29 @@
 .nah-zu svg{display:block}
 
 .nah-schild{position:absolute;left:var(--rand,24px);bottom:var(--rand,24px);width:440px;max-width:calc(100% - 2*var(--rand,24px));
-  box-sizing:border-box;background:#fff;padding:28px 32px 16px;cursor:default}
+  box-sizing:border-box;background:#fff;padding:28px 32px 20px;cursor:default}
 .nah-name{margin:0;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-.005em;text-wrap:balance}
 .nah-zeile{margin:8px 0 0;font-size:15px;line-height:1.45;color:#6a6a6a;min-height:1.45em}
-.nah-hinweis{margin:10px 0 0;font-size:13px;line-height:1.4;color:#6a6a6a}
-.nah-hinweis[hidden]{display:none}
+/* Was gerade gilt: läuft die Fahrt, oder führt der Besucher? Zwei Zeilen fest, damit das Schild nie springt */
+.nah-hinweis{margin:8px 0 0;font-size:13px;line-height:1.4;color:#6a6a6a;min-height:2.8em}
+.nah-lage{color:#111;font-weight:500}
 .nah-fuss{display:flex;align-items:center;margin-top:18px}
 .nah-gang{flex:1;display:flex;gap:6px;margin-right:12px}
-.nah-gang span{flex:1;height:2px;background:#dcdcdc;overflow:hidden}
+.nah-gang span{flex:1;height:3px;background:#dcdcdc;overflow:hidden}
 .nah-gang i{display:block;height:100%;background:#111;transform:scaleX(0);transform-origin:0 50%}
 .nah-pfeil{width:48px;height:48px;padding:0;margin:0;border:0;border-radius:0;background:none;color:#111;display:grid;place-items:center;cursor:pointer}
 .nah-weiter{margin-right:-12px}
+.nah-halt .nah-i-los{display:none}
+.nah-selbst .nah-halt{background:#111;color:#fff}
+.nah-selbst .nah-halt .nah-i-halt{display:none}
+.nah-selbst .nah-halt .nah-i-los{display:block}
+.nah-halt-wort{display:none;font-size:14px;font-weight:500;letter-spacing:.01em;line-height:1}
+.nah-selbst .nah-halt{width:auto;display:flex;align-items:center;padding:0 16px 0 8px;margin:0 4px}
+.nah-selbst .nah-halt .nah-halt-wort{display:block;margin-left:2px}
+.nah-ruhig .nah-halt{display:none}
+.nah.nah-selbst .nah-halt:focus-visible{outline-color:#fff}
 .nah-pfeil:disabled{color:#c9c9c9;cursor:default}
-.nah-ende{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin:14px 0 12px}
+.nah-ende{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin:10px 0 4px}
 .nah-ende[hidden]{display:none}
 .nah-knopf{display:inline-flex;align-items:center;height:52px;padding:0 26px;background:#111;color:#fff;font-size:16px;font-weight:500;text-decoration:none;border-radius:0}
 .nah-link{height:48px;padding:0;margin:0;border:0;background:none;color:#111;font:inherit;font-size:16px;font-weight:500;cursor:pointer;
@@ -44,23 +68,25 @@
 
 /* Hochkant (Handy): das Schild liegt als ruhige weiße Fläche unten, das Foto steht darüber frei */
 .nah-hoch .nah-zu{top:0;right:0;height:64px;padding:0 20px;font-size:16px}
-.nah-hoch .nah-schild{left:0;right:0;bottom:0;width:auto;max-width:none;padding:18px 20px calc(8px + env(safe-area-inset-bottom,0px))}
+.nah-hoch .nah-schild{left:0;right:0;bottom:0;width:auto;max-width:none;padding:18px 20px calc(12px + env(safe-area-inset-bottom,0px))}
 .nah-hoch .nah-name{font-size:21px;line-height:1.3}
 .nah-hoch .nah-zeile{font-size:14px;margin-top:4px;min-height:1.45em}
-.nah-hoch .nah-fuss{margin-top:10px}
+.nah-hoch .nah-fuss{margin-top:8px}
+.nah-hoch .nah-hinweis{margin-top:4px}
 .nah-hoch.nah-am-ende .nah-zeile{min-height:0}
 
 /* Handy quer: wenig Höhe, also ein kleineres Schild */
 @media (max-height:520px) and (orientation:landscape){
   .nah-zu{top:0;right:0}
-  .nah-schild{left:0;bottom:0;width:300px;padding:16px 20px 6px}
+  .nah-schild{left:0;bottom:0;width:320px;padding:14px 20px 10px}
   .nah-name{font-size:20px}
   .nah-zeile{font-size:14px;margin-top:4px}
-  .nah-fuss{margin-top:8px}
-  .nah-ende{margin:10px 0 10px}
+  .nah-fuss{margin-top:4px}
+  .nah-hinweis{margin-top:2px;font-size:12px}
+  .nah-ende{margin:6px 0 2px}
   .nah-knopf{height:48px;padding:0 20px}
 }
-@media (prefers-reduced-motion:reduce){.nah-bereit,.nah.nah-weg,.nah-geht .nah-zu,.nah-geht .nah-schild{transition:none}}
+@media (prefers-reduced-motion:reduce){.nah-bereit,.nah.nah-weg,.nah-geht .nah-zu,.nah-geht .nah-schild{transition:none}.nah-scharf-an{animation-name:nah-scharf-ruhig}}
 
 /* Der Knopf auf der Seite, solange das erste Bild lädt */
 [data-nah].nah-laedt{position:relative;cursor:progress}

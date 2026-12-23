@@ -4,6 +4,8 @@
    Optik: Aus einer Tiefenkarte des Fotos entsteht geringe Schärfentiefe wie bei einem lichtstarken Objektiv
    (die Schärfe wandert, der Rest wird weich) und ein kleiner seitlicher Versatz der Kamera (Raumtiefe).
    Nichts wird ins Bild gemalt: unscharfe Stellen sind Mischungen echter Nachbarpunkte des Fotos.
+   Führung: Die Fahrt läuft von selbst. Wer ins Bild tippt, zieht oder näher herangeht, hält sie an und führt selbst,
+   bis er sie fortsetzt. Was gerade gilt, steht im Schild. Die Maus allein bewirkt nichts: scharf gestellt wird nur per Tipp oder Klick.
    Eigenes Skript ohne Bibliothek. Aufruf: Nah.verbinden() oder Nah.oeffnen({...}). */
 (function () {
   'use strict';
@@ -146,9 +148,9 @@
     this.guete = 1; this.gueteFahrt = 1; this.dtMittel = 16; this.langsam = 0;
     this.z = null; this.gesch = { y: 0, p: 0, z: 0, ox: 0, oy: 0 };
     this.flug = null; this.i = -1; this.haltSeit = 0; this.haltDauer = 0; this.haltZeit = 0;
-    this.zeiger = {}; this.zeigerZahl = 0; this.frei = false; this.letzteHand = 0;
+    this.zeiger = {}; this.zeigerZahl = 0; this.frei = false; this.nurPause = false;
     this.auf = 0; this.raf = 0; this.letzt = 0; this.gemalt = null; this.ruhe = true;
-    this.fok = { f: 0.5, a: 0, cx: 0, cy: 0 }; this.fokG = {}; this.fokHand = null; this.maus = null; this.optik = null; this.fahrtS = 0; this.schub = null;
+    this.fok = { f: 0.5, a: 0, cx: 0, cy: 0, w: 0 }; this.fokG = {}; this.fokHand = null; this.optik = null; this.fahrtS = 0; this.schub = null;
     if (!this.flach && s.optik && this.p0 && optikErlaubt()) this.ladeOptik(); else this.optikAus = true;
 
     // Seite ruhigstellen
@@ -220,13 +222,14 @@
     this.grundEl = el('div', 'nah-grund'); d.appendChild(this.grundEl);
     this.cv = el('canvas', 'nah-bild'); this.cv.setAttribute('aria-hidden', 'true'); d.appendChild(this.cv);
     this.flachBild = el('img', 'nah-flach'); this.flachBild.alt = ''; this.flachBild.setAttribute('aria-hidden', 'true');
+    this.scharfEl = el('div', 'nah-scharf'); this.scharfEl.setAttribute('aria-hidden', 'true'); d.appendChild(this.scharfEl);
+    if (this.ruhig) d.classList.add('nah-ruhig');
     this.zu = el('button', 'nah-zu'); this.zu.type = 'button';
     this.zu.innerHTML = '<span>Schließen</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
     d.appendChild(this.zu);
     var sch = this.schild = el('div', 'nah-schild');
     var text = el('div', 'nah-text'); text.setAttribute('aria-live', 'polite');
     this.nameEl = el('p', 'nah-name'); this.zeileEl = el('p', 'nah-zeile'); text.appendChild(this.nameEl); text.appendChild(this.zeileEl);
-    this.hinweisEl = el('p', 'nah-hinweis'); this.hinweisEl.hidden = true; text.appendChild(this.hinweisEl);
     sch.appendChild(text);
     var fuss = el('div', 'nah-fuss');
     this.gang = el('div', 'nah-gang'); this.gang.setAttribute('aria-hidden', 'true'); this.striche = [];
@@ -239,8 +242,14 @@
     };
     this.vorKnopf = pfeil('nah-pfeil nah-vor', 'Zurück', 'M14.5 5.5L8 12l6.5 6.5');
     this.weiterKnopf = pfeil('nah-pfeil nah-weiter', 'Weiter', 'M9.5 5.5L16 12l-6.5 6.5');
-    fuss.appendChild(this.vorKnopf); fuss.appendChild(this.weiterKnopf);
+    // Anhalten und Fortsetzen: zeigt zugleich, ob die Fahrt gerade von selbst läuft
+    this.haltKnopf = el('button', 'nah-pfeil nah-halt'); this.haltKnopf.type = 'button';
+    this.haltKnopf.innerHTML = '<svg class="nah-i-halt" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' +
+      '<svg class="nah-i-los" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.2 6.2l9.3 5.8-9.3 5.8z" fill="currentColor"/></svg>' +
+      '<span class="nah-halt-wort" aria-hidden="true">Weiter</span>';      // angehalten: der Knopf sagt selbst, wie es weitergeht
+    fuss.appendChild(this.vorKnopf); fuss.appendChild(this.haltKnopf); fuss.appendChild(this.weiterKnopf);
     sch.appendChild(fuss);
+    this.hinweisEl = el('p', 'nah-hinweis'); this.hinweisEl.setAttribute('role', 'status'); sch.appendChild(this.hinweisEl);
     var ende = this.endeEl = el('div', 'nah-ende'); ende.hidden = true;
     if (this.o.termin) { var a = el('a', 'nah-knopf', s.ende && s.ende.knopf || 'Termin vereinbaren'); a.href = this.o.termin; ende.appendChild(a); this.terminLink = a; }
     this.nochmal = el('button', 'nah-link', 'Noch einmal ansehen'); this.nochmal.type = 'button'; ende.appendChild(this.nochmal);
@@ -383,13 +392,16 @@
   /* ----- Ablauf ----- */
   P.gehe = function (i, erster) {
     i = klemme(i, 0, this.n);
-    this.i = i; this.frei = false; this.fokHand = null; if (this.maus) this.maus.fok = false;
+    this.i = i; this.frei = false; this.nurPause = false; this.fokHand = null; this.markeWeg();
     this.beschrifte(i); this.messen();
     var ziel = this.zielVon(i);
     this.marke = (this.marke || 0) + 1;
     this.ladeFuer(ziel, 9); if (i + 1 <= this.n && this.vw >= 760) this.ladeFuer(this.zielVon(i + 1), 2);
     if (this.ruhig) { this.z = kopie(ziel); this.zielSt = kopie(ziel); this.gesch = { y: 0, p: 0, z: 0, ox: 0, oy: 0 }; this.flug = null; this.ankunft(); this.lauf(); return; }
-    this.flug = this.planeFlug(erster ? this.z : this.zielSt, ziel, 0, !!erster);
+    var von = erster ? this.z : this.zielSt;
+    if (!erster && !this.flug && this.phase !== 'auf' && Math.abs(von.y - ziel.y) + Math.abs(von.p - ziel.p) < 0.0015 && Math.abs(von.z - ziel.z) < 0.006 &&
+      Math.abs(von.ox - ziel.ox) + Math.abs(von.oy - ziel.oy) < 1.5) { this.zielSt = kopie(ziel); this.ankunft(); this.lauf(); return; }   // steht schon dort: kein Flug
+    this.flug = this.planeFlug(von, ziel, 0, !!erster);
     this.phase = this.phase === 'auf' ? 'auf' : 'flug';
     this.lauf();
   };
@@ -403,13 +415,46 @@
   P.beschrifte = function (i) {
     var s = this.s, a = i < this.n ? s.stationen[i] : (s.ende || { name: s.titel, zeile: '' });
     this.nameEl.textContent = a.name; this.zeileEl.textContent = a.zeile || '';
-    var hw = this.optikAus || this.flach ? '' : (a.hinweis || ''); if (hw && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) hw = a.hinweisMaus || hw;
-    this.hinweisEl.textContent = hw; this.hinweisEl.hidden = !hw;
     var ende = i >= this.n;
     this.endeEl.hidden = !ende; this.dom.classList.toggle('nah-am-ende', ende);
     this.vorKnopf.disabled = i <= 0; this.weiterKnopf.disabled = ende;
-    for (var j = 0; j < this.n; j++) this.striche[j].style.transform = 'scaleX(' + (j < i ? 1 : 0) + ')';
+    for (var j = 0; j < this.n; j++) this.striche[j].style.transform = 'scaleX(' + (j < i || (this.ruhig && j === i) ? 1 : 0) + ')';      // ruhige Fassung: der Strich der Station, an der man steht, ist voll
+    this.zustand();
   };
+  // Was gerade gilt, steht immer im Schild: Läuft die Fahrt von selbst, oder führt der Besucher? Und was bewirkt was?
+  P.zustand = function () {
+    var ende = this.i >= this.n, selbst = !!this.frei, optik = !!this.optik || (!this.optikAus && !this.flach && !!this.s.optik);
+    var maus = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    var scharf = optik ? (maus ? 'Klicken: scharf stellen. ' : 'Tippen: scharf stellen. ') : '';
+    var tun = scharf + 'Ziehen: umsehen. ' + (maus ? 'Mausrad: näher heran.' : 'Zwei Finger: näher heran.');
+    var lage = '', rest = '', e = this.s.ende || {};
+    if (ende) rest = selbst ? tun : ((maus && e.hinweisMaus) || e.hinweis || '');
+    else if (this.ruhig) rest = 'Weiter mit dem Pfeil. ' + scharf;
+    else if (selbst) { lage = 'Angehalten.'; rest = tun; }
+    else { lage = 'Die Fahrt läuft von selbst.'; rest = maus ? 'Ins Bild klicken hält sie an.' : 'Ins Bild tippen hält sie an.'; }
+    if (lage + '|' + rest !== this.hinweisText) {
+      this.hinweisText = lage + '|' + rest; this.hinweisEl.textContent = '';
+      if (lage) { this.hinweisEl.appendChild(el('span', 'nah-lage', lage)); this.hinweisEl.appendChild(document.createTextNode(' ')); }
+      this.hinweisEl.appendChild(document.createTextNode(rest));
+    }
+    this.dom.classList.toggle('nah-selbst', selbst);
+    this.haltKnopf.setAttribute('aria-label', selbst ? 'Fahrt fortsetzen' : 'Fahrt anhalten');
+    this.nochmal.textContent = ende && selbst ? 'Ganzes Bild' : 'Noch einmal ansehen';
+  };
+  P.anhalten = function () {
+    if (this.phase === 'zu' || this.phase === 'warte' || this.frei || this.ruhig || this.i >= this.n) return;
+    var stand = !this.flug; this.uebernehmen(); this.nurPause = stand; this.lauf();
+  };
+  P.fortsetzen = function () {
+    if (this.phase === 'zu' || this.phase === 'warte' || !this.frei) return;
+    if (this.nurPause && !this.flug && this.i < this.n) { this.frei = false; this.nurPause = false; this.zustand(); this.lauf(); return; }   // nur angehalten, nichts verstellt: genau dort weiter
+    this.gehe(this.i);                // sonst zurück zur Station (am Ende: zum ganzen Bild), von dort läuft es weiter
+  };
+  P.zeigeMarke = function (sx, sy) {    // kurzes Zeichen an der Stelle, auf die die Kamera scharf stellt
+    var m = this.scharfEl; m.style.left = (this.vw / 2 + sx) + 'px'; m.style.top = (this.vh / 2 + sy) + 'px';
+    m.classList.remove('nah-scharf-an'); m.offsetWidth; m.classList.add('nah-scharf-an');
+  };
+  P.markeWeg = function () { if (this.scharfEl) this.scharfEl.classList.remove('nah-scharf-an'); };
 
   P.haelt = function () { return this.phase === 'flug' || this.phase === 'halt' || this.phase === 'ende'; };
 
@@ -446,14 +491,14 @@
       if (this.flug.t >= this.flug.T) { this.flug = null; if (this.phase === 'zu') this.zuEnde = true; else this.ankunft(); }
       bewegt = true;
     } else if (this.phase === 'halt' && !this.ruhig) {
-      var haelt = this.zeigerZahl > 0 || document.hidden || (this.frei && t - this.letzteHand < 6000);
+      var haelt = this.zeigerZahl > 0 || document.hidden || this.frei;      // angehalten bleibt angehalten, bis der Besucher fortsetzt
       if (!haelt) {
         this.haltZeit += dt;
         if (!this.optik && !this.frei && this.gueteFahrt >= 1) { this.zielSt.z = this.basis.z + 0.0052 * this.haltZeit; this.einpassen(this.zielSt, this.maxNah(1)); }   // ganz langsames Näherkommen
         if (this.haltZeit >= this.haltDauer) { this.gehe(this.i + 1); }
       }
       if (this.i < this.n && this.striche[this.i]) this.striche[this.i].style.transform = 'scaleX(' + klemme(this.haltZeit / this.haltDauer, 0, 1) + ')';
-      lebt = true;
+      if (!this.frei) lebt = true;
     }
 
     // Ist-Kamera folgt weich (kritisch gedämpft): nie ein Ruck, auch wenn mitten im Flug umgesteuert wird
@@ -530,25 +575,25 @@
       'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=p;gl_Position=vec4(c.xy,0.0,c.z);}';
     var fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
       'uniform sampler2D s;uniform sampler2D T;uniform sampler2D Tw;uniform sampler2D S0;uniform sampler2D S1;uniform sampler2D D;' +
-      'uniform vec4 k;uniform vec4 kt;uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform float tz;' +
+      'uniform vec4 k;uniform vec4 kt;uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform vec2 tp;uniform float tz;uniform float sw;' +
       'uniform float n;uniform float o;uniform float e;uniform float lb;EIN vec2 v;FARBE' +
-      'void main(){vec2 p=v;vec2 ps=v;' +
-      // Raumtiefe: Die Kamera ist ein Stück versetzt. Entlang des Sehstrahls von nah nach fern suchen, wo er die Oberfläche trifft.
-      'if(n>0.5){float st=1.0/n,a1=1.0+st,h1=0.0,a0=a1,h0=0.0,as=0.0;' +
-      'for(int i=0;i<18;i++){a0=a1;h0=h1;a1=max(0.0,1.0-float(i)*st);h1=TIEFE(clamp((v+a1*q)/g,0.0,1.0));' +
-      'if(h1>=a1){float e1=h1-a1,e0=h0-a0;if(i==0)as=a1;else if(e1>0.6*st+0.02)as=a0;else as=a0+(a1-a0)*clamp(e0/(e0-e1),0.0,1.0);break;}}' +
-      'p=clamp(v+as*q,vec2(0.5),g-0.5);' +
-      // Unscharfes wandert mit einer geglätteten Tiefe: so reißt weiches Licht an Kanten nicht ab und füllt frei werdende Stellen
-      'float hs=HOLE(Tw,clamp(v/g,0.0,1.0)).r;hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;ps=clamp(v+hs*q,vec2(0.5),g-0.5);}' +
+      'void main(){vec2 p=v;' +
+      // Raumtiefe: Die Kamera ist ein Stück versetzt, Nahes wandert dabei weiter als Fernes. Der Versatz folgt einer geglätteten Tiefe,
+      // in der jeder Gegenstand samt einem Saum um ihn herum eine Tiefe hat: Er bleibt starr, und an seinen Kanten reißt nichts auf.
+      // Der Hintergrund dicht neben ihm wird dafür ein wenig gedehnt. Gesucht ist die Stelle im Foto, die nach dem Versatz hier landet.
+      'if(n>0.5){float hs=HOLE(Tw,clamp(v/g,0.0,1.0)).r;for(int l=0;l<4;l++){hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;}p=clamp(v+hs*q,vec2(0.5),g-0.5);}' +
       'if(p.x<k.x-0.5||p.y<k.y-0.5||p.x>k.z+0.5||p.y>k.w+0.5)discard;' +
-      'vec2 w=p/g;vec2 ws=ps/g;float sh=1.0;' +
+      'vec2 w=p/g;float sh=1.0;' +
       // Schärfe: Wie groß ist der Unschärfekreis an dieser Stelle? Scharf bleibt nur, was in der Schärfeebene liegt und nicht von Unscharfem davor überdeckt wird.
-      'if(f.w>0.002){float dn=TIEFE(w);float coc=max(0.0,abs(dn-f.x)-tz)*f.y;vec2 wc=clamp(ws,hc,1.0-hc);' +
+      'if(f.w>0.002){float dn=TIEFE(w);float coc=max(0.0,abs(dn-f.x)-tz)*f.y;vec2 wc=clamp(w,hc,1.0-hc);' +
       'float cv=mix(HOLE(D,d0.xy+wc*d0.zw).r,HOLE(D,d1.xy+wc*d1.zw).r,f.z);' +
-      'sh=mix(1.0,(1.0-smoothstep(0.7,2.2,coc))*(1.0-cv),f.w);}' +
+      // Direkt an der Kante eines unscharfen Gegenstands davor bleibt nichts scharf: sonst zöge sich eine scharfe Linie um ihn, während die Schärfe wandert
+      'float dm=max(max(TIEFE(w+vec2(tp.x,0.0)),TIEFE(w-vec2(tp.x,0.0))),max(TIEFE(w+vec2(0.0,tp.y)),TIEFE(w-vec2(0.0,tp.y))));' +
+      'float cn=max(0.0,dm-f.x-tz)*f.y;' +
+      'sh=mix(1.0,(1.0-smoothstep(0.7,2.2,coc))*(1.0-cv)*(1.0-smoothstep(1.0,3.0,cn))*sw,f.w);}' +
       'float al=o*(e>0.5?1.0:sh);if(al<0.004)discard;' +
       'vec2 t=(p-k.xy)*kt.xy+kt.zw;vec3 c=KACHEL;' +
-      'if(e>0.5&&sh<0.998){vec3 bl=mix(HOLE(S0,ws).rgb,HOLE(S1,ws).rgb,f.z);c=mix(bl,c,sh);}' +
+      'if(e>0.5&&sh<0.998){vec3 bl=mix(HOLE(S0,w).rgb,HOLE(S1,w).rgb,f.z);c=mix(bl,c,sh);}' +
       'ZIEL=vec4(c*al,al);}';
     // Das einfache Programm: die Kamera ohne Optik. Es ist sehr sparsam und läuft auch dort, wo das große zu schwer ist.
     var vs1 = 'EIN vec2 a;uniform mat3 m;uniform vec4 r;uniform vec4 k;uniform vec4 kt;AUS vec2 v;' +
@@ -580,7 +625,7 @@
     var p = this.p0 = this.s.optik && optikErlaubt() ? programm(vs, fs, true) : null;
     if (p) {
       gl.useProgram(p);
-      var u = this.u = orte(p, ['m', 'r', 'k', 'kt', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'o', 'e', 'lb', 's', 'T', 'Tw', 'S0', 'S1', 'D', 'tz']);
+      var u = this.u = orte(p, ['m', 'r', 'k', 'kt', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'o', 'e', 'lb', 's', 'T', 'Tw', 'S0', 'S1', 'D', 'tz', 'tp', 'sw']);
       gl.uniform1i(u.s, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.S0, 2); gl.uniform1i(u.S1, 3); gl.uniform1i(u.D, 4); gl.uniform1i(u.Tw, 5);
       gl.uniform2f(u.g, this.W, this.H); gl.uniform1f(u.lb, Math.pow(2, -0.3)); gl.uniform2f(u.hc, 0, 0);
       gl.uniform4f(u.f, 0, 0, 0, 0); gl.uniform2f(u.q, 0, 0); gl.uniform1f(u.n, 0);
@@ -619,7 +664,7 @@
       function () { b.optikAus = true; if (aktiv === b) { b.beschrifte(Math.max(0, b.i)); b.lauf(); } });
   };
   P.optikWeg = function () {            // das Gerät schafft die Optik nicht: zurück zur einfachen, scharfen Kamera
-    this.optik = null; this.optikRoh = null; this.optikAus = true; this.fokHand = null; this.schub = null; this.maus = null;
+    this.optik = null; this.optikRoh = null; this.optikAus = true; this.fokHand = null; this.schub = null; this.markeWeg();
     this.gueteFahrt = 0.75; Nah.optikWeg = true;
     this.beschrifte(Math.max(0, this.i));
   };
@@ -632,6 +677,7 @@
         var d = x.getImageData(0, 0, 624, 416).data, fe = this.feld = new Uint8Array(624 * 416);
         for (var i = 0; i < fe.length; i++) fe[i] = d[i * 4];
       } catch (e) { this.feld = null; }
+      tl.tb = r[0].width || 3120; tl.th = r[0].height || 2080;
       tl.tiefe = this.textur(r[0], 'L');
     } else if (j === 1) tl.deck = this.textur(r[1], 'L');
     else if (j === 2) tl.weich = this.textur(r[2], 'L');
@@ -642,7 +688,7 @@
     if (!this.feld) { this.optikAus = true; return; }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tl.tiefe); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tl.deck);
     gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, tl.weich); gl.activeTexture(gl.TEXTURE0);
-    gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h);
+    gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h); gl.uniform2f(this.u.tp, 1.5 / tl.tb, 1.5 / tl.th);
     this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02 };
     this.fok.f = this.schaerfeZiel(jetzt()); this.fokG = {};
     this.optikSeit = this.phase === 'warte' ? -1e9 : jetzt();      // mitten in der Fahrt fertig geworden: weich einblenden, nicht umspringen
@@ -655,12 +701,8 @@
     return (l[3] + l[4] + l[5]) / 765;
   };
   P.schaerfeZiel = function (t) {       // worauf die Kamera jetzt scharf stellt
-    var m = this.maus; this.fokEil = false;
-    // Die Maus zeigt auf etwas: dorthin stellt die Kamera scharf und bleibt dort, bis es weitergeht (nur solange sie sich bewegt, sonst pumpt die Schärfe)
-    if (m && m.fok && m.drin && t - m.t < 260 && !this.flug && (this.phase === 'halt' || this.phase === 'ende') && this.fok.a > 0.5) {
-      var q = this.quelle(this.z, m.x, m.y); if (q && q[0] >= 0 && q[1] >= 0 && q[0] <= this.W && q[1] <= this.H) this.fokHand = this.tiefeBei(q[0], q[1]);
-    }
-    if (this.fokHand != null) { this.fokEil = true; return this.fokHand; }
+    this.fokEil = false;
+    if (this.fokHand != null) { this.fokEil = true; return this.fokHand; }      // der Besucher hat scharf gestellt: das gilt, bis es weitergeht
     var i = klemme(this.i, 0, this.n - 1), a = this.s.stationen[i], p = (this.hoch && a.hoch && a.hoch.scharf) || a.scharf;
     if (!p) return this.tiefeBei(a.x, a.y);
     var f0 = this.tiefeBei(p[0][0], p[0][1]); if (p.length < 2) return f0;
@@ -683,7 +725,6 @@
       if (a && this.gueteFahrt >= 1) s = this.frei ? this.fahrtS : (this.phase === 'halt' ? -1 + 2 * klemme(this.haltZeit / this.haltDauer, 0, 1) : -1);
       this.fahrtS = s;
       zx = ri[0] * op.fahrt * s * mas; zy = ri[1] * op.fahrt * s * mas;
-      var m = this.maus; if (m && m.drin) { zx += klemme(m.x / (this.vw / 2), -1, 1) * 0.018 * mas; zy += klemme(m.y / (this.vh / 2), -1, 1) * 0.011 * mas; }
       var sb = this.schub;            // mit dem Finger gezogen: die Kamera rückt ein Stück mit zur Seite und kommt ruhig zurück
       if (sb) {
         if (!this.zeigerZahl) { var ab = Math.exp(-dt / 0.9); sb.x *= ab; sb.y *= ab; }
@@ -692,29 +733,34 @@
       }
     }
     var fe = Nah.fest; if (fe) { if (fe.f != null) zf = fe.f; if (fe.cx != null) { zx = fe.cx; zy = fe.cy || 0; } if (fe.a != null) auf = fe.a; }
-    if (this.ruhig || fe && fe.hart) { fo.f = zf; fo.cx = zx; fo.cy = zy; }
+    if (this.ruhig || fe && fe.hart) { fo.f = zf; fo.cx = zx; fo.cy = zy; fo.w = 0; }
     else {
       bew = feder(fo, gs, 'f', zf, this.fokEil ? 7 : 3.6, dt, 2e-4);
       bew = feder(fo, gs, 'cx', zx, 3.0, dt, 2e-5) || bew; bew = feder(fo, gs, 'cy', zy, 3.0, dt, 2e-5) || bew;
+      // Solange die Schärfe schnell wandert, zeigt die Seite nur die weich gerechneten Bilder; das gestochen Scharfe kommt, sobald sie ankommt.
+      // So blitzt unterwegs nichts einzeln auf (die geschätzte Tiefe ist an Kanten nie ganz genau), und es wirkt wie eine Kamera, die scharf stellt.
+      var eil = glatt(0.3, 1.0, Math.abs(gs.f || 0)), w0 = fo.w || 0;
+      fo.w = eil >= w0 ? Math.min(eil, w0 + dt / 0.09) : Math.max(eil, w0 - dt / 0.24);
+      if (fo.w > 0.001) bew = 1; else fo.w = 0;
     }
     fo.a = auf;
     return bew || schubLebt ? (Math.abs(fo.f - zf) > 0.004 ? 2 : 1) : 0;
   };
-  P.tipp = function (sx, sy) {          // ins Bild getippt: die Kamera wendet sich dorthin und stellt scharf
-    if (this.flach || !this.optik) { if (sx > -this.vw * 0.14) this.weiter(); else this.zurueck(); return; }
+  P.tipp = function (sx, sy) {          // ins Bild getippt: Die Fahrt hält an. Aus der Nähe stellt die Kamera dort scharf, aus der Ferne geht sie dorthin.
     var q = this.quelle(this.z, sx, sy); if (!q) return;
     q[0] = klemme(q[0], 0, this.W); q[1] = klemme(q[1], 0, this.H);
-    var K = this.K, k = this.sichtKasten(), dx = (q[0] - K.cx) / K.f, dy = (q[1] - K.cy) / K.f;
-    var zNah = this.zielVon(0).z - 0.1, nah = this.z.z >= zNah - 0.3, an = nah ? 0.5 : 1;
-    this.uebernehmen();
-    var st = kopie(this.zielSt);
-    st.y = misch(st.y, Math.atan(dx), an); st.p = misch(st.p, Math.atan(dy / Math.sqrt(1 + dx * dx)), an);
-    st.z = Math.max(st.z, zNah); st.ox = misch(st.ox, k.x, an); st.oy = misch(st.oy, k.y, an);
+    var zNah = this.zielVon(0).z - 0.1, nah = this.z.z >= zNah - 0.3;
+    this.uebernehmen(); this.nurPause = false;
+    if (this.optik) this.fokHand = this.tiefeBei(q[0], q[1]);
+    if (nah) { if (this.optik) this.zeigeMarke(sx, sy); this.lauf(); return; }
+    var K = this.K, k = this.sichtKasten(), dx = (q[0] - K.cx) / K.f, dy = (q[1] - K.cy) / K.f, st = kopie(this.zielSt);
+    st.z = Math.max(st.z, zNah);
+    if (this.flach) { var F = Math.exp(st.z); st.ox = k.x - F * dx; st.oy = k.y - F * dy; }
+    else { st.y = Math.atan(dx); st.p = Math.atan(dy / Math.sqrt(1 + dx * dx)); st.ox = k.x; st.oy = k.y; }
     this.einpassen(st, this.maxNah(1));
-    this.fokHand = this.tiefeBei(q[0], q[1]);
     this.marke = (this.marke || 0) + 1; this.ladeFuer(st, 9);
     if (this.ruhig) { this.zielSt = st; this.z = kopie(st); }
-    else { this.flug = this.planeFlug(this.z, st, nah ? 1.2 : 0, true); if (this.phase === 'halt') this.phase = 'flug'; }
+    else { this.flug = this.planeFlug(this.z, st, 0, true); if (this.phase === 'halt') this.phase = 'flug'; }
     this.lauf();
   };
 
@@ -733,7 +779,7 @@
     var qx = 0, qy = 0, n = 0, ex = 0, einfach = true;
     if (op) {
       qx = K.f * fo.cx * op.dmax; qy = K.f * fo.cy * op.dmax; var ql = Math.sqrt(qx * qx + qy * qy);
-      if (ql > 0.4) { n = klemme(Math.ceil(ql / 6), 3, q >= 1 ? 14 : q >= 0.75 ? 10 : 7); ex = ql + 2; }
+      if (ql > 0.4) { n = 1; ex = ql + 2; }      // Kamera versetzt: Das Foto wird nach der geglätteten Tiefe verschoben
       einfach = fo.a <= 0.002 && n === 0;      // Blende zu, Kamera am Platz: das Foto, wie es ist
     }
     this.einfach = einfach;
@@ -744,7 +790,7 @@
       var fs = op.f, i0 = 0, dk = op.deck; while (i0 < fs.length - 2 && fo.f > fs[i0 + 1]) i0++;
       var mi = klemme((fo.f - fs[i0]) / (fs[i0 + 1] - fs[i0]), 0, 1), i1 = i0 + 1;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, op.st[i0]); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, op.st[i1]); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform4f(u.f, fo.f, op.A / fein, mi, fo.a); gl.uniform1f(u.tz, op.zone);
+      gl.uniform4f(u.f, fo.f, op.A / fein, mi, fo.a); gl.uniform1f(u.tz, op.zone); gl.uniform1f(u.sw, 1 - (fo.w || 0));
       gl.uniform4f(u.d0, (i0 % dk.spalten) / dk.spalten, Math.floor(i0 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
       gl.uniform4f(u.d1, (i1 % dk.spalten) / dk.spalten, Math.floor(i1 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
     }
@@ -842,7 +888,8 @@
     an(this.zu, 'click', function () { b.schliessen(); });
     an(this.vorKnopf, 'click', function () { b.zurueck(); });
     an(this.weiterKnopf, 'click', function () { b.weiter(); });
-    an(this.nochmal, 'click', function () { b.gehe(0); b.weiterKnopf.focus({ preventScroll: true }); });
+    an(this.haltKnopf, 'click', function () { if (b.frei) b.fortsetzen(); else b.anhalten(); });
+    an(this.nochmal, 'click', function () { if (b.i >= b.n && b.frei) { b.gehe(b.n); return; } b.gehe(0); b.weiterKnopf.focus({ preventScroll: true }); });
     if (this.terminLink) an(this.terminLink, 'click', function (e) {
       var h = b.terminLink.getAttribute('href'); if (h.charAt(0) !== '#') return;
       e.preventDefault(); b.nachher = function () { var z = document.querySelector(h); if (z) z.scrollIntoView({ behavior: b.ruhig ? 'auto' : 'smooth', block: 'start' }); };
@@ -851,7 +898,8 @@
     an(window, 'keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); b.schliessen(); return; }
       var imKnopf = e.target && /^(BUTTON|A)$/.test(e.target.tagName);
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !imKnopf)) { e.preventDefault(); b.weiter(); }
+      if (e.key === ' ' && !imKnopf) { e.preventDefault(); if (b.ruhig || b.i >= b.n) b.weiter(); else if (b.frei) b.fortsetzen(); else b.anhalten(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); b.weiter(); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); b.zurueck(); }
       else if (e.key === 'Tab') {      // Fokus bleibt in der Bühne
         var f = Array.prototype.filter.call(d.querySelectorAll('button,a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
@@ -866,14 +914,11 @@
     an(d, 'wheel', function (e) {
       e.preventDefault();
       if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
-      if (e.ctrlKey) { b.handZoom(-e.deltaY * 0.01, e.clientX - b.vw / 2, e.clientY - b.vh / 2); return; }
-      var t = jetzt(); if (t - (b.radZeit || 0) > 260) b.radSumme = 0;
-      b.radZeit = t; if (b.radSperre && t < b.radSperre) return;
-      b.radSumme = (b.radSumme || 0) + e.deltaY * (e.deltaMode === 1 ? 32 : 1);
-      if (Math.abs(b.radSumme) > 50) { if (b.radSumme > 0) b.weiter(); else b.zurueck(); b.radSumme = 0; b.radSperre = t + 900; }
+      if (e.target && e.target.closest && e.target.closest('.nah-schild,.nah-zu')) return;
+      b.handZoom(-e.deltaY * (e.deltaMode === 1 ? 32 : 1) * (e.ctrlKey ? 0.01 : 0.0024), e.clientX - b.vw / 2, e.clientY - b.vh / 2);   // das Rad geht näher heran oder zurück
     }, { passive: false });
 
-    // Finger und Maus: ziehen = sich umsehen, zwei Finger = näher heran, kurzes Tippen = dorthin sehen und scharf stellen
+    // Finger und Maus: ziehen = sich umsehen, zwei Finger oder Rad = näher heran, kurzes Tippen = scharf stellen. Die Maus ohne Taste bewirkt nichts.
     var fl = this.flach ? this.flachBild : this.cv;
     an(fl, 'pointerdown', function (e) {
       if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
@@ -884,13 +929,7 @@
     });
     an(fl, 'pointermove', function (e) {
       var z = b.zeiger[e.pointerId];
-      if (!z) {                        // Maus ohne Taste: der Blick wandert ein wenig mit, und wohin sie zeigt, wird scharf
-        if (e.pointerType !== 'mouse' || b.ruhig || !b.optik) return;
-        var mx = e.clientX - b.vw / 2, my = e.clientY - b.vh / 2, m = b.maus || (b.maus = { x0: mx, y0: my, t: 0 });
-        m.x = mx; m.y = my; m.drin = true;
-        if (Math.abs(mx - m.x0) + Math.abs(my - m.y0) > 14) { m.fok = true; m.t = jetzt(); m.x0 = mx; m.y0 = my; }
-        b.lauf(); return;
-      }
+      if (!z) return;
       var dx = e.clientX - z.x, dy = e.clientY - z.y; z.x = e.clientX; z.y = e.clientY;
       z.weit = Math.max(z.weit, Math.abs(z.x - z.x0) + Math.abs(z.y - z.y0));
       var ids = Object.keys(b.zeiger);
@@ -912,24 +951,23 @@
       if (e.type === 'pointerup' && z.weit <= 8 && jetzt() - z.t0 < 450 && b.zeigerZahl === 0) {
         b.tipp(e.clientX - b.vw / 2, e.clientY - b.vh / 2);
       }
-      b.letzteHand = jetzt(); b.lauf();
+      b.lauf();
     };
     an(fl, 'pointerup', hoch); an(fl, 'pointercancel', hoch);
-    an(fl, 'pointerleave', function () { if (b.maus) { b.maus.drin = false; b.maus.fok = false; b.lauf(); } });
   };
-  P.uebernehmen = function () {        // die Hand führt: Flug anhalten, ab hier gilt die Kamera, wie sie gerade steht
+  P.uebernehmen = function () {        // der Besucher führt: Die Fahrt hält an und bleibt angehalten, bis er sie fortsetzt
     if (this.flug) { this.flug = null; this.zielSt = kopie(this.z); this.ankunft(); }
-    if (this.phase === 'ende') { /* am Ende darf man sich frei umsehen */ }
-    this.frei = true; this.letzteHand = jetzt();
+    var neu = !this.frei; this.frei = true;
+    if (neu) this.zustand();
   };
   P.handZug = function (dx, dy) {
-    this.uebernehmen();
+    this.uebernehmen(); this.nurPause = false; this.markeWeg();
     var st = this.zielSt, F = Math.exp(st.z);
     if (this.flach) { st.ox += dx; st.oy += dy; } else { st.y -= dx / F / Math.max(0.5, Math.cos(st.p)); st.p -= dy / F; }
     this.einpassen(st, this.maxNah(1)); this.lauf();
   };
   P.handZoom = function (dz, sx, sy) {
-    this.uebernehmen();
+    this.uebernehmen(); this.nurPause = false; this.markeWeg();
     var st = this.zielSt, F0 = Math.exp(st.z); st.z += klemme(dz, -0.4, 0.4); this.einpassen(st, this.maxNah(1)); var F1 = Math.exp(st.z);
     if (this.flach) { var m = F1 / F0; st.ox = sx - (sx - st.ox) * m; st.oy = sy - (sy - st.oy) * m; }
     else { st.y += Math.atan((sx - st.ox) / F0) - Math.atan((sx - st.ox) / F1); st.p += Math.atan((sy - st.oy) / F0) - Math.atan((sy - st.oy) / F1); }
