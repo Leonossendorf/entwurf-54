@@ -20,9 +20,9 @@
   background:#fff;color:#111;border:0;border-radius:0;font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer}
 .nah-zu svg{display:block}
 
-.nah-schild{position:absolute;left:var(--rand,24px);bottom:var(--rand,24px);width:400px;max-width:calc(100% - 2*var(--rand,24px));
+.nah-schild{position:absolute;left:var(--rand,24px);bottom:var(--rand,24px);width:440px;max-width:calc(100% - 2*var(--rand,24px));
   box-sizing:border-box;background:#fff;padding:28px 32px 16px;cursor:default}
-.nah-name{margin:0;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-.005em}
+.nah-name{margin:0;font-size:26px;line-height:1.2;font-weight:400;letter-spacing:-.005em;text-wrap:balance}
 .nah-zeile{margin:8px 0 0;font-size:15px;line-height:1.45;color:#6a6a6a;min-height:1.45em}
 .nah-fuss{display:flex;align-items:center;margin-top:18px}
 .nah-gang{flex:1;display:flex;gap:6px;margin-right:12px}
