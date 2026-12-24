@@ -4,7 +4,7 @@ var K = w.Krumme, zurueck = null;
 function start(el) {
 if (zurueck) { zurueck(); }
 var bild = K.qs('#kuechen a[data-kueche="alles-schwarz"] img');
-if (!bild) { return; }
+if (!bild || w.matchMedia('(max-aspect-ratio:2/3)').matches) { return; }
 var liste = [], hoch = K.qs('source', bild.parentNode);
 function setze(ziel, name, wert) {
 liste.push([ziel, name, ziel.getAttribute(name)]);

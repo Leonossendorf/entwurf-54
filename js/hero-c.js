@@ -21,16 +21,7 @@ b.removeAttribute('data-srcset');
 geholt[n] = bild.decode().catch(function () {}).then(function () { bild.setAttribute('data-da', ''); });
 return geholt[n];
 }
-function hintergrund() {
-if (!lebt()) { return; }
-var liste = fronten.map(function (f, i) { return i; }).sort(function (a, b) { return Math.abs(a - offen) - Math.abs(b - offen); });
-var sparen = navigator.connection && navigator.connection.saveData;
-if (sparen) { liste = liste.slice(0, 3); }
-(function weiter() {
-if (!lebt() || !liste.length) { return; }
-hole(liste.shift()).then(function () { (w.requestIdleCallback || w.setTimeout)(weiter, w.requestIdleCallback ? { timeout: 800 } : 60); });
-})();
-}
+function hintergrund() { if (lebt() && !(navigator.connection && navigator.connection.saveData)) { hole((offen + 1) % N); } }
 function ruhe() { if (lebt()) { (w.requestIdleCallback || w.setTimeout)(hintergrund, w.requestIdleCallback ? { timeout: 1500 } : 400); } }
 if (d.readyState === 'complete') { w.setTimeout(ruhe, 700); } else { w.addEventListener('load', function () { w.setTimeout(ruhe, 700); }, hoer); }
 function stelle(n) {
