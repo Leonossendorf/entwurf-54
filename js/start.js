@@ -53,6 +53,18 @@ p = d.createElement('p');
 p.textContent = 'Weitere Seiten';
 block.appendChild(p);
 menue.insertBefore(block, menue.firstChild);
+var seiten = K.qsa('.menue-liste a', menue);
+kapitel.forEach(function (a) {
+var lang = a.getAttribute('data-seite'), name = K.qs('.s-vz-name', a);
+seiten.forEach(function (l) {
+if (!lang || !name || l.children.length || l.textContent.trim() !== name.textContent.trim()) { return; }
+var kurz = d.createElement('span'), ganz = d.createElement('span');
+kurz.className = 'menue-kurz'; kurz.textContent = l.textContent;
+ganz.className = 'menue-lang'; ganz.textContent = lang;
+l.textContent = '';
+l.appendChild(kurz); l.appendChild(ganz);
+});
+});
 }
 var fotos = K.qsa('a[data-ansicht][data-gruppe]', neu), ansicht = d.getElementById('ansicht'), zur = null;
 function an() {
@@ -102,18 +114,18 @@ for (var b = buehne.previousElementSibling; b; b = b.previousElementSibling) { w
 if (Math.abs(weg) > 2) { w.scrollBy({ top: weg, behavior: 'instant' }); }
 }, 0);
 });
-var buehnen = K.qsa('.s-buehne', stapel).map(function (el) { return { el: el, bild: K.qs('figure', el), r: 0, kommt: false }; }), seher = null;
+var buehnen = K.qsa('.s-buehne', stapel).map(function (el) { return { el: el, bild: K.qs('figure', el), r: 0, kommt: false, klebt: false }; }), seher = null;
 function zeige() {
 var da = buehnen.filter(function (b) { return b.el.offsetHeight; });
 da.forEach(function (b, i) {
 b.el.classList.toggle('s-zu', !!da[i + 1] && da[i + 1].r >= 0.02);
-b.el.classList.toggle('s-kommt', b.kommt);
+b.el.classList.toggle('s-kommt', b.kommt && b.klebt);
 });
 }
 function beobachte() {
 if (seher) { seher.disconnect(); seher = null; }
 var s = getComputedStyle(buehnen[0].el), oben = parseFloat(s.top) || 0;
-buehnen.forEach(function (b) { b.r = 0; b.kommt = false; });
+buehnen.forEach(function (b) { b.r = 0; b.kommt = false; b.klebt = getComputedStyle(b.el).position === 'sticky'; });
 zeige();
 if (s.position !== 'sticky' || !w.IntersectionObserver) { return; }
 seher = new w.IntersectionObserver(function (liste) {

@@ -34,7 +34,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261224-191840';
+w.STAND = '20261224-224401';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -136,8 +136,8 @@ e.viewTransition.finished.then(leeren, leeren);
 });
 })(window, document);</script>
 <link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/stil.css?v=20261224-191840">
-<script src="../js/seite.js?v=20261224-191840" defer></script>
+<link rel="stylesheet" href="../css/stil.css?v=20261224-224401">
+<script src="../js/seite.js?v=20261224-224401" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -179,18 +179,18 @@ e.viewTransition.finished.then(leeren, leeren);
 <section class="abschnitt-nah" id="geschaeftsfuehrung" aria-labelledby="g-leitung">
 <h2 class="unsichtbar" id="g-leitung">Geschäftsführung</h2>
 <ul class="leitung r12">
-<li class="mensch" style="--c:2/span 5">
+<li class="mensch" id="julia-krumme" style="--c:2/span 5">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-julia-1200.webp?v=dde528c6" srcset="../img/m-julia-480.webp?v=a7f51f3b 480w, ../img/m-julia-800.webp?v=e68d79d4 800w, ../img/m-julia-1200.webp?v=dde528c6 1200w, ../img/m-julia-1600.webp?v=9ba633cd 1600w, ../img/m-julia-2000.webp?v=ca6970ca 2000w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="2000" height="2400" alt="Julia Krumme" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Julia Krumme</h3>
 <p class="klein grau">Geschäftsführerin, Küchendesignerin</p>
 <p class="mensch-text">Staatlich geprüfte Betriebswirtin. Seit 2012 im Küchenhaus, nach dem Studium an der Möbelfachschule in Köln.</p>
 <p class="klein mensch-tel"><a href="tel:+492563932019">02563 932019</a></p>
 </li>
-<li class="mensch" style="--c:7/span 5">
+<li class="mensch" id="hermann-krumme" style="--c:7/span 5">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-hermann-1200.webp?v=70007755" srcset="../img/m-hermann-480.webp?v=cdec156b 480w, ../img/m-hermann-800.webp?v=dc51e99f 800w, ../img/m-hermann-1200.webp?v=70007755 1200w, ../img/m-hermann-1600.webp?v=e80cef31 1600w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="1600" height="1921" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Hermann Krumme jun.</h3>
 <p class="klein grau">Geschäftsführer, Küchendesigner</p>
-<p class="mensch-text">Tischlermeister. Hat 1990 die Leitung der eigenen Tischlerei übernommen.</p>
+<p class="mensch-text">Tischlermeister. Übernahm 1990 die Leitung der Schreinerei. Heute führt er das Küchenhaus gemeinsam mit Julia Krumme.</p>
 <p class="klein mensch-tel"><a href="tel:+492563932018">02563 932018</a></p>
 </li>
 </ul>
@@ -199,13 +199,13 @@ e.viewTransition.finished.then(leeren, leeren);
 <section class="gruppe r12" id="planung" aria-labelledby="g-planung">
 <h2 class="zwischen" id="g-planung" style="--c:1/span 3">Planung und Beratung</h2>
 <ul class="menschen" style="--c:4/-1">
-<li class="mensch">
+<li class="mensch" id="guido-schwarzer">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-guido-1200.webp?v=24e9492d" srcset="../img/m-guido-480.webp?v=a9f48475 480w, ../img/m-guido-800.webp?v=bfbb0cbd 800w, ../img/m-guido-1200.webp?v=24e9492d 1200w, ../img/m-guido-1600.webp?v=6cc8b82d 1600w, ../img/m-guido-2000.webp?v=169ee413 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Guido Schwarzer</h3>
 <p class="klein grau">Küchendesigner, Tischlergeselle</p>
 <p class="klein mensch-tel"><a href="tel:+492563932016">02563 932016</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="manfred-eilhardt">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-manfred-1200.webp?v=b1db766d" srcset="../img/m-manfred-480.webp?v=32a2b9ae 480w, ../img/m-manfred-800.webp?v=af1ea785 800w, ../img/m-manfred-1200.webp?v=b1db766d 1200w, ../img/m-manfred-1600.webp?v=d3e0a137 1600w, ../img/m-manfred-2000.webp?v=9d145cf9 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Manfred Eilhardt</h3>
 <p class="klein grau">Küchendesigner</p>
@@ -216,31 +216,31 @@ e.viewTransition.finished.then(leeren, leeren);
 <section class="gruppe r12" id="werkstatt" aria-labelledby="g-werkstatt">
 <h2 class="zwischen" id="g-werkstatt" style="--c:1/span 3">Schreinerei, Einbau, Kundendienst</h2>
 <ul class="menschen" style="--c:4/-1">
-<li class="mensch">
+<li class="mensch" id="andre-hericks">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-andre-480.webp?v=b9ffa84e" srcset="../img/m-andre-480.webp?v=b9ffa84e 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="André Hericks" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">André Hericks</h3>
 <p class="klein grau">Leitung Schreinerei</p>
 <p class="klein mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="ludger-hoffmann">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-ludger-700.webp?v=ea27f9fa" srcset="../img/m-ludger-480.webp?v=084d6f1f 480w, ../img/m-ludger-700.webp?v=ea27f9fa 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Ludger Hoffmann" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Ludger Hoffmann</h3>
 <p class="klein grau">Sonderbau, Montage</p>
 <p class="klein mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="christian-lammers">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-lammers-480.webp?v=1fe5de81" srcset="../img/m-lammers-480.webp?v=1fe5de81 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="Christian Lammers" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Christian Lammers</h3>
 <p class="klein grau">Sonderbau, Montage</p>
 <p class="klein mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="christian-schlamann">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-schlamann-700.webp?v=1e1a2f8c" srcset="../img/m-schlamann-480.webp?v=4e6bf002 480w, ../img/m-schlamann-700.webp?v=1e1a2f8c 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Christian Schlamann" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Christian Schlamann</h3>
 <p class="klein grau">Kundendienst, Montage</p>
 <p class="klein mensch-tel"><a href="tel:+492563932013">02563 932013</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="alois-wiesmann">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-alois-700.webp?v=0bf497b7" srcset="../img/m-alois-480.webp?v=3b370806 480w, ../img/m-alois-700.webp?v=0bf497b7 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Alois Wiesmann" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Alois Wiesmann</h3>
 <p class="klein grau">Montage</p>
@@ -250,13 +250,13 @@ e.viewTransition.finished.then(leeren, leeren);
 <section class="gruppe r12" id="buero" aria-labelledby="g-buero">
 <h2 class="zwischen" id="g-buero" style="--c:1/span 3">Büro</h2>
 <ul class="menschen" style="--c:4/-1">
-<li class="mensch">
+<li class="mensch" id="andrea-claushues">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-andrea-700.webp?v=c6344935" srcset="../img/m-andrea-480.webp?v=08aee5d8 480w, ../img/m-andrea-700.webp?v=c6344935 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Andrea Claushues" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Andrea Claushues</h3>
 <p class="klein grau">Verwaltung, Buchhaltung</p>
 <p class="klein mensch-tel"><a href="tel:+492563932010">02563 932010</a></p>
 </li>
-<li class="mensch">
+<li class="mensch" id="sarah-tenbusch">
 <div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-sarah-480.webp?v=2037b526" srcset="../img/m-sarah-480.webp?v=2037b526 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="Sarah Tenbusch" loading="lazy" decoding="async"></picture></div>
 <h3 class="zwischen">Sarah Tenbusch</h3>
 <p class="klein grau">Sachbearbeitung</p>
@@ -306,7 +306,7 @@ Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
 <ul class="fuss-teil fuss-kontakt">
 <li><a href="tel:+492563932013">02563 932013</a></li>
 <li><a href="mailto:kuechen@krusta.de">kuechen@krusta.de</a></li>
-<li><a href="https://www.instagram.com/kuechenkrumme/" rel="noopener">Instagram</a></li>
+<li><a href="https://www.instagram.com/kuechenkrumme/" target="_blank" rel="noopener">Instagram</a></li>
 </ul>
 <nav class="fuss-teil fuss-links" aria-label="Alle Seiten">
 <ul>
