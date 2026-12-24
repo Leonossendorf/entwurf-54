@@ -5,7 +5,7 @@ function start(el, info) {
 ab = new AbortController();
 var hoer = { signal: ab.signal }, lebt = function () { return !hoer.signal.aborted; };
 var wand = K.qs('.hc-wand', el), leiste = K.qs('.hc-leiste', el), sag = K.qs('[data-hc-sag]', el);
-var fronten = K.qsa('.hc-front', el), kleine = K.qsa('button', leiste), N = fronten.length;
+var fronten = K.qsa('.hc-front', el), kleine = K.qsa('button', leiste), texte = K.qsa('.hc-text', el), zahl = K.qs('[data-hc-zahl]', el), N = fronten.length;
 var stapel = w.matchMedia('(max-aspect-ratio:1/1)');   // Hochformat: eine Kueche fuellt die Breite
 var offen = Math.max(0, fronten.findIndex(function (f) { return f.hasAttribute('data-offen'); }));
 var nr = 0, uhr = 0;
@@ -41,19 +41,24 @@ neu.setAttribute('data-offen', '');
 K.qs('.hc-link', neu).tabIndex = 0;
 kleine[offen].removeAttribute('aria-current');
 kleine[n].setAttribute('aria-current', 'true');
+texte[offen].removeAttribute('data-offen');
+texte[n].setAttribute('data-offen', '');
+zahl.textContent = n + 1;
 el.style.setProperty('--o', n);
 offen = n;
 if (drin) { K.qs('.hc-link', neu).focus({ preventScroll: true }); }
-sag.textContent = K.qs('.hc-name', neu).textContent + ', ' + K.qs('.hc-zahl', neu).textContent;
+sag.textContent = texte[n].getAttribute('data-hc-name') + ', ' + (n + 1) + ' von ' + N;
 try { sessionStorage.setItem('krumme-hc', n); } catch (e) {}
 }
 function dabei(liste) {
 fronten.forEach(function (f, i) { f.toggleAttribute('data-dabei', liste.indexOf(i) > -1); });
 }
 function fahrt() {
+el.removeAttribute('data-hc-wart');
+el.removeAttribute('data-hc-los');
 el.setAttribute('data-faehrt', '');
 w.clearTimeout(uhr);
-uhr = w.setTimeout(function () { el.removeAttribute('data-faehrt'); dabei([]); }, 820);
+uhr = w.setTimeout(function () { el.removeAttribute('data-faehrt'); dabei([]); }, 1000);
 }
 function fahre(n) {
 if (K.ruhig()) {
@@ -77,6 +82,11 @@ Promise.race([hole(n), warte]).then(function () { if (lebt() && meine === nr) { 
 hole((n + 1) % N);
 }
 el.addEventListener('click', function (e) {
+if (e.target.closest('.hc-text') && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+e.preventDefault();
+K.qs('.hc-link', fronten[offen]).click();
+return;
+}
 var b = e.target.closest('[data-hc-auf],[data-hc-schritt]');
 if (!b) { return; }
 if (b.hasAttribute('data-hc-schritt')) { oeffne(offen + (+b.getAttribute('data-hc-schritt'))); } else { oeffne(+b.getAttribute('data-hc-auf')); }
@@ -95,7 +105,7 @@ function lage(dx) {
 var b = wand.clientWidth, vor = fronten[offen + 1], zurueck = fronten[offen - 1];
 if ((dx < 0 && !vor) || (dx > 0 && !zurueck)) { dx = dx * 0.25; }     // am Ende der Reihe: schwer, aber nicht starr
 fronten[offen].style.transform = 'translateX(' + (dx > 0 && zurueck ? dx : dx * 0.3) + 'px)';
-if (vor) { vor.style.transform = dx < 0 ? 'translateX(' + (b + 4 + dx) + 'px)' : ''; }
+if (vor) { vor.style.transform = dx < 0 ? 'translateX(' + (b + 3 + dx) + 'px)' : ''; }
 if (zurueck) { zurueck.style.transform = dx > 0 ? 'translateX(' + (-0.3 * b + 0.3 * dx) + 'px)' : ''; }
 }
 function los() { fronten.forEach(function (f) { f.style.transform = ''; }); }
