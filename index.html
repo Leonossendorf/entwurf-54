@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-w="" data-buehne="echt" class="seite-start hat-abschluss">
+<html lang="de" data-w="" data-buehne="echt" class="seite-start hat-abschluss" data-kopf="weiss" data-kopf-hoch="weiss">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,35 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>(function (w, d) {
+var h = d.documentElement, H = {"a":{"kopf":"weiss","hoch":"weiss","js":"js/hero-a.js?v=20261223-211342","vorab":"<link rel=\"preload\" as=\"script\" href=\"js/hero-a.js?v=20261223-211342\">"},"b":{"kopf":"weiss","hoch":"dunkel","js":"js/hero-b.js?v=20261223-211342","vorab":"<link rel=\"preload\" as=\"image\" media=\"(max-aspect-ratio: 1/1)\" imagesrcset=\"hero/b/schwarz-hoch-1000.webp?v=46f90d64 1000w, hero/b/schwarz-hoch-1414.webp?v=1764f750 1414w, hero/b/schwarz-hoch-1800.webp?v=8b8abfac 1800w\" imagesizes=\"(max-aspect-ratio: 2/3) 160vw, 100vw\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"image\" media=\"not all and (max-aspect-ratio: 1/1)\" imagesrcset=\"hero/b/schwarz-quer-1000.webp?v=3572f1a1 1000w, hero/b/schwarz-quer-1414.webp?v=8fcecd11 1414w, hero/b/schwarz-quer-1920.webp?v=dc3b7b2b 1920w, hero/b/schwarz-quer-2560.webp?v=89e21602 2560w\" imagesizes=\"100vw\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"script\" href=\"js/hero-b.js?v=20261223-211342\">"},"c":{"kopf":"hell","hoch":"hell","js":"js/hero-c.js?v=20261223-211342","vorab":"<link rel=\"preload\" as=\"image\" media=\"(max-aspect-ratio: 2/3)\" imagesrcset=\"hero/c/alles-schwarz-hoch-780.webp?v=7befb4cd 780w, hero/c/alles-schwarz-hoch-1170.webp?v=2d396c35 1170w\" imagesizes=\"max(100vw, 415px)\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"image\" media=\"not all and (max-aspect-ratio: 2/3)\" imagesrcset=\"hero/c/alles-schwarz-gross-1100.webp?v=a539572f 1100w, hero/c/alles-schwarz-gross-1418.webp?v=781472bb 1418w\" imagesizes=\"max(56vw, calc((100vh - 200px) * 1.096))\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"script\" href=\"js/hero-c.js?v=20261223-211342\">"},"alt":{"kopf":"weiss","hoch":"weiss","js":"js/hinein.js?v=20261223-211342","vorab":"<link rel=\"preload\" as=\"image\" media=\"(max-aspect-ratio: 2/3)\" imagesrcset=\"img/hang-gang-45-480.webp?v=2ab32f75 480w, img/hang-gang-45-800.webp?v=78073604 800w, img/hang-gang-45-1174.webp?v=13e2fd8e 1174w\" imagesizes=\"100vw\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"image\" media=\"not all and (max-aspect-ratio: 2/3)\" imagesrcset=\"img/hang-gang-480.webp?v=8e3e0db2 480w, img/hang-gang-800.webp?v=09654581 800w, img/hang-gang-1200.webp?v=ca93192c 1200w, img/hang-gang-1600.webp?v=37ee9681 1600w, img/hang-gang-2000.webp?v=cadcfb35 2000w\" imagesizes=\"(max-aspect-ratio: 2000/1334) 150vh, 100vw\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"script\" href=\"js/hinein.js?v=20261223-211342\">"}}, l = w.location, NAME = 'krumme-hero', platz = null;
+var m = /[?&]hero=([a-z]+)/.exec(l.search), wahl = m && H[m[1]] ? m[1] : '';
+if (!wahl) { try { wahl = sessionStorage.getItem(NAME) || ''; } catch (e) {} }
+if (!H[wahl]) { wahl = 'a'; }
+function merke(x) {
+try { sessionStorage.setItem(NAME, x); } catch (e) {}
+var q = l.search.replace(/^\?/, '').split('&').filter(function (t) { return t && !/^hero=/.test(t); });
+q.push('hero=' + x);
+var neu = l.pathname + '?' + q.join('&') + l.hash;
+if (neu !== l.pathname + l.search + l.hash) { try { w.history.replaceState(w.history.state, '', neu); } catch (e) {} }
+}
+function zeig(x) {
+h.setAttribute('data-hero', x);
+h.setAttribute('data-kopf', H[x].kopf);
+h.setAttribute('data-kopf-hoch', H[x].hoch);
+}
+function bau(x) {
+return d.importNode(d.querySelector('template[data-hero-vorlage="' + x + '"]').content, true).firstElementChild;
+}
+zeig(wahl);
+if (m || wahl !== 'a') { merke(wahl); }
+d.head.insertAdjacentHTML('beforeend', H[wahl].vorab);
+w.krummeHero = {
+wahl: wahl, daten: H, hinein: H.alt.js, merke: merke, zeig: zeig, bau: bau,
+setze: function () { platz = d.currentScript; this.rein(bau(wahl)); },
+rein: function (el) { platz.parentNode.insertBefore(el, platz.nextSibling); this.el = el; }
+};
+})(window, document);</script>
 <script>(function (w, d) {
 var h = d.documentElement, s = {}, k = ' js';
 try { s = JSON.parse(localStorage.getItem('krumme-anzeige') || '{}') || {}; } catch (e) {}
@@ -30,11 +59,11 @@ try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
 }
 return g === '1';
 };
-var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-hero') || 'alt') === 'alt' && w.krummeBuehne();
 if (buehne) { k += ' mit-buehne'; }
-if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261223-175934';
+w.STAND = '20261223-211342';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -135,18 +164,19 @@ h.style.setProperty('--vt-b', getComputedStyle(b).getPropertyValue('--b') || '50
 e.viewTransition.finished.then(leeren, leeren);
 });
 })(window, document);</script>
+<noscript></noscript>
 <link rel="preload" href="fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" media="(max-aspect-ratio: 2/3)" imagesrcset="img/hang-gang-45-480.webp?v=2ab32f75 480w, img/hang-gang-45-800.webp?v=78073604 800w, img/hang-gang-45-1174.webp?v=13e2fd8e 1174w" imagesizes="100vw" fetchpriority="high">
-<link rel="preload" as="image" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="img/hang-gang-480.webp?v=8e3e0db2 480w, img/hang-gang-800.webp?v=09654581 800w, img/hang-gang-1200.webp?v=ca93192c 1200w, img/hang-gang-1600.webp?v=37ee9681 1600w, img/hang-gang-2000.webp?v=cadcfb35 2000w" imagesizes="(max-aspect-ratio: 2000/1334) 150vh, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="css/stil.css?v=20261223-175934">
-<script src="js/hinein.js?v=20261223-175934" defer></script>
-<script src="js/seite.js?v=20261223-175934" defer></script>
+<link rel="stylesheet" href="css/stil.css?v=20261223-211342">
+<link rel="stylesheet" href="css/hero.css?v=20261223-211342">
+<link rel="expect" href="#haltung" blocking="render">
+<script src="js/seite.js?v=20261223-211342" defer></script>
+<script src="js/umschalter.js?v=20261223-211342" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 <header class="kopf" id="kopf">
-<a class="logo" href="./" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
+<a class="logo" href="./" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""><img class="logo-weiss" src="marke/logo-weiss.png?v=30b4997a" width="324" height="159" alt=""></a>
 <nav class="menue" id="menue" aria-label="Hauptmenü">
 <ul class="menue-liste">
 <li><a href="kuechen/">Küchen</a></li>
@@ -176,6 +206,252 @@ e.viewTransition.finished.then(leeren, leeren);
 </div>
 </header>
 <main id="inhalt">
+<template data-hero-vorlage="a">
+<section class="held held-a" id="start" aria-labelledby="start-titel" data-kopf="weiss" data-kopf-hoch="weiss"
+data-karte="hero/a/karte.webp?v=cc9d0e2b" data-hahn="hero/a/hahn.webp?v=bae9e788" data-dahinter="hero/a/dahinter.webp?v=67eb1f7e"
+data-links-1440="hero/a/links-1440.webp?v=28630723" data-rechts-1440="hero/a/rechts-1440.webp?v=c5093135" data-links-2080="hero/a/links-2080.webp?v=782bcad7" data-rechts-2080="hero/a/rechts-2080.webp?v=d075071f"
+data-links-1440-avif="hero/a/links-1440.avif?v=030760b5" data-rechts-1440-avif="hero/a/rechts-1440.avif?v=a5949882" data-links-2080-avif="hero/a/links-2080.avif?v=682dea7c" data-rechts-2080-avif="hero/a/rechts-2080.avif?v=9ed1e88b">
+<div class="ha-band">
+<img class="ha-mini" src="data:image/webp;base64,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" alt="" width="192" height="128" decoding="sync">
+<picture>
+<source media="(max-aspect-ratio: 1/1) and (max-width: 599px)" type="image/avif" sizes="max(61.2vh, 530px)" srcset="hero/a/mitte-1440.avif?v=8812597a 732w, hero/a/mitte-1920.avif?v=31c01de8 980w, hero/a/mitte-2480.avif?v=c767c16c 1264w, hero/a/mitte-3120.avif?v=4e7d78ea 1592w">
+<source media="(max-aspect-ratio: 1/1) and (max-width: 599px)" type="image/webp" sizes="max(61.2vh, 530px)" srcset="hero/a/mitte-1440.webp?v=5ba48cfd 732w, hero/a/mitte-1920.webp?v=0d04b0ce 980w, hero/a/mitte-2480.webp?v=c985f0b1 1264w, hero/a/mitte-3120.webp?v=3a1928a9 1592w">
+<source type="image/avif" sizes="(max-aspect-ratio: 1/1) max(180vh, 1560px), max(110vw, 165vh)" srcset="hero/a/quer-1280.avif?v=f683f478 1280w, hero/a/quer-1920.avif?v=0a5348fa 1920w, hero/a/quer-2560.avif?v=7149b302 2560w, hero/a/quer-3200.avif?v=591c1ea3 3200w">
+<img class="ha-foto" src="hero/a/quer-1920.webp?v=2517615a" sizes="(max-aspect-ratio: 1/1) max(180vh, 1560px), max(110vw, 165vh)" srcset="hero/a/quer-1280.webp?v=95c979e0 1280w, hero/a/quer-1920.webp?v=2517615a 1920w, hero/a/quer-2560.webp?v=181aaadc 2560w, hero/a/quer-3200.webp?v=e9986512 3200w" width="1560" height="1040" alt="Lange schwarze Kücheninsel mit Becken in der Stirnseite aus Marmor, darüber ein Regal mit Pflanzen, rechts Nischen aus Eiche" fetchpriority="high" draggable="false">
+</picture>
+</div>
+<div class="ha-text ha-hell">
+<div class="ha-block">
+<h1 id="start-titel">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</h1>
+<span class="knopf ha-platz" aria-hidden="true">Küchen ansehen</span>
+</div>
+<p class="ha-satz">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<div class="ha-text ha-dunkel" aria-hidden="true">
+<div class="ha-block">
+<p class="ha-titel">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</p>
+<span class="knopf ha-platz" aria-hidden="true">Küchen ansehen</span>
+</div>
+<p class="ha-satz">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<div class="ha-text ha-fest">
+<div class="ha-block">
+<p class="ha-titel ha-platz" aria-hidden="true">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</p>
+<a class="knopf" href="#kuechen">Küchen ansehen</a>
+</div>
+<p class="ha-satz ha-platz" aria-hidden="true">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<p class="ha-wink"><span>Ziehen: umsehen.</span> <span class="ha-scharf"><span class="ha-finger">Tippen: scharf stellen.</span><span class="ha-maus">Klicken: scharf stellen.</span></span></p>
+<svg class="ha-marke" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M1 15V1h14M49 1h14v14M63 49v14H49M15 63H1V49"/></svg>
+</section>
+</template>
+<template data-hero-vorlage="b">
+<section class="held held-b" id="start" aria-labelledby="start-titel" data-kopf="weiss" data-kopf-hoch="dunkel">
+<div class="hb-buehne">
+<picture class="hb-bild" style="--vh:url(data:image/webp;base64,UklGRp4BAABXRUJQVlA4IJIBAAAQCgCdASooADkAPl0mj0UjoiGWqzdsOAXEsYBfeiGkYBUPJhERs8kjerzxPby5AIFy3u1XpIqYHrmWhgAYtzQ6u2d1iKR0vd/4s7UjcDAt/A6TYZAvC5iJgAD+yZT8cigU3AH7Il7cauJ0a2riosMPSzlS7Kwr/ZaVU2mu9irmL/6yQvBgVD76eVDH+SuSELwvG2hxERWj4eMNu69gvVTZo6d5cy0ZSYKcMIaaefcYltTMOkxSHXAzr/017hERBfA+YBAoIgORIKr+sfoSGhnQWTD1kCeroXb8Fog4Wh0xTqgWlyupwOS5v6acL7pJyW4in0qKZieK7meLVRBIluz8+wVnmYuir9XBvK0rDpf1Y+ESxrE0k4JJJjfkvQKzBzKXxx/XBN6CH5nbFb6SIKSB3hMcCDhJ3MGPxKCL+byfDSYTudNlWZozZRokSFqY6r5UIE9NdBdQqh2GkirUX0i5ZDlotci2slqRpqA8dt6ZvUVjHouBSmGk79332GPozA+SgJ6vyGfUsVdlOPfZRdyAAAA=);--vq:url(data:image/webp;base64,UklGRo4BAABXRUJQVlA4IIIBAACQCQCdASooAC4APmEskEYkIqGhJy2wgAwJZQC+aSB1eBKk0ILdb95MTz16gX96i4FrTNZIUjvl3jqig+RYoctR4rxXPc8Lp0tgWzl+1aWdNIqb3hAAAP7JlPp6azoGa0LfP+ZN1f16wpWnx5gfrZNtOsVyDVsEldImUnRcRGghvj/C4xbopVrWzz9XJ2eu9iM39lT0k0u3qxmDz98JmJaJFainQ+j89v3F9K2bB09L6FQnfwx+mBiB1hz4522yA695yPVc4szDSZlHpDxAX3Re4bVr32jguTlvvCuAdQHOI6aWsPajhsyKkeac9DBp5diO8jlWj2iryk4qFMmCP+XUGJ5Jnoi4riXJ5OMng4AUFVcmEPpBN366Dn9ya5rXM8Y/9R9GGoLqawdft5dc0+Y5pMqbjs9rQF8168/yC4wIt0mm0S6HzOjb4J/aQE8xdqME0ma4HXVQJNWZg6z1ivVj4yjNWcRBCXUaMgpcr5jYE5jGfQt0clxMeFciKPOeoETAAA==)">
+<source media="(max-aspect-ratio: 1/1)" srcset="hero/b/schwarz-hoch-1000.webp?v=46f90d64 1000w, hero/b/schwarz-hoch-1414.webp?v=1764f750 1414w, hero/b/schwarz-hoch-1800.webp?v=8b8abfac 1800w" sizes="(max-aspect-ratio: 2/3) 160vw, 100vw" width="1414" height="2023">
+<img src="hero/b/schwarz-quer-1414.webp?v=8fcecd11" srcset="hero/b/schwarz-quer-1000.webp?v=3572f1a1 1000w, hero/b/schwarz-quer-1414.webp?v=8fcecd11 1414w, hero/b/schwarz-quer-1920.webp?v=dc3b7b2b 1920w, hero/b/schwarz-quer-2560.webp?v=89e21602 2560w" sizes="100vw" width="1414" height="1620" alt="Hoher Raum mit schwarzer Küche: raumhohe schwarze Schrankwand ohne Griffe, davor die lange Insel mit fünf Hockern, rechts die Glasfront zum Garten mit einer Kiefer" fetchpriority="high" decoding="async"
+onload="this.closest('.hb-buehne').classList.add('da')" onerror="this.closest('.hb-buehne').classList.add('da')">
+</picture>
+<div class="hb-satz">
+<h1 class="hb-titel" id="start-titel"><span class="hb-zeile hb-1">Der schönste </span><span class="hb-zeile hb-2">Grund, zuhause </span><span class="hb-zeile hb-3">zu sein.</span></h1>
+<div class="hb-unter">
+<p>Küchen von Krumme. <br class="hb-h">Stadtlohn, seit 1969.</p>
+<a class="link" href="#kuechen">Küchen ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a>
+</div>
+</div>
+</div>
+</section>
+</template>
+<template data-hero-vorlage="c">
+<section class="held held-c" id="start" aria-labelledby="start-titel" data-kopf="hell" data-kopf-hoch="hell" style="--n:9;--o:0">
+<div class="hc-kopf">
+<h1 id="start-titel">Küchen, die es nur einmal gibt.</h1>
+<div class="hc-weiter">
+<a class="hc-alle" href="kuechen/">Alle Küchen ansehen</a>
+<button class="hc-pfeil" type="button" data-hc-schritt="-1" aria-label="Vorige Küche"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></button>
+<button class="hc-pfeil" type="button" data-hc-schritt="1" aria-label="Nächste Küche"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<div class="hc-wand">
+<figure class="hc-front" data-offen style="--i:0;--ag:1.0958;--ah:0.7658;--gx:0.5;--gy:0.6;--hx:0.45;--hy:0.62;--s0:0.35402;--sb:0.18265;--sm:0.44535">
+<a class="hc-link" href="kuechen/alles-schwarz/" data-kueche="alles-schwarz" draggable="false" aria-label="Alles schwarz, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:50% 60%">
+<source media="(max-aspect-ratio: 2/3)" srcset="hero/c/alles-schwarz-hoch-780.webp?v=7befb4cd 780w, hero/c/alles-schwarz-hoch-1170.webp?v=2d396c35 1170w" sizes="max(100vw, 415px)"><img class="hc-gross" src="hero/c/alles-schwarz-gross-1100.webp?v=a539572f" srcset="hero/c/alles-schwarz-gross-1100.webp?v=a539572f 1100w, hero/c/alles-schwarz-gross-1418.webp?v=781472bb 1418w" sizes="max(56vw, calc((100vh - 200px) * 1.096))" alt="Hoher Blick in die schwarze Küche: Lichtlinie an der Decke, raumhohe Schrankwand, Insel mit fünf Hockern, heller Boden" fetchpriority="high" decoding="sync" draggable="false" data-da>
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/alles-schwarz-streif.webp?v=638b4ac5" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">1 von 9</span>
+<span class="hc-name">Alles schwarz</span>
+<span class="hc-zeile">Ausgezeichnet: Küchenplaner des Jahres 2023.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="0" aria-label="Alles schwarz öffnen"><span>Alles schwarz</span></button>
+</figure>
+<figure class="hc-front" style="--i:1;--ag:1.5;--ah:0.7005;--gx:0.5;--gy:0.5;--hx:0.5;--hy:0.8;--s0:0.5883;--sb:0.13333;--sm:0.65497">
+<a class="hc-link" href="kuechen/showkueche-kortmann/" data-kueche="showkueche-kortmann" draggable="false" aria-label="Showküche für Kortmann Beton, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:50% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/showkueche-kortmann-hoch-780.webp?v=09cf5740 780w, hero/c/showkueche-kortmann-hoch-1170.webp?v=ec248e6e 1170w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/showkueche-kortmann-gross-1100.webp?v=d62a311b 1100w, hero/c/showkueche-kortmann-gross-1600.webp?v=b7fe243e 1600w, hero/c/showkueche-kortmann-gross-2200.webp?v=a31055f0 2200w" sizes="max(56vw, calc((100vh - 200px) * 1.500))" alt="Lange schwarze Kücheninsel mit Becken in der Stirnseite aus Marmor, darüber ein Regal mit Pflanzen, rechts Nischen aus Eiche" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/showkueche-kortmann-streif.webp?v=b0d5c9a8" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">2 von 9</span>
+<span class="hc-name">Showküche für Kortmann Beton</span>
+<span class="hc-zeile">Der Treffpunkt in einem Firmensitz.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="1" aria-label="Showküche für Kortmann Beton öffnen"><span>Showküche für Kortmann Beton</span></button>
+</figure>
+<figure class="hc-front" style="--i:2;--ag:1.5;--ah:0.7006;--gx:0.12;--gy:0.5;--hx:0.3;--hy:0.7;--s0:0.23333;--sb:0.13333;--sm:0.3">
+<a class="hc-link" href="kuechen/schwarz-und-messing/" data-kueche="schwarz-und-messing" draggable="false" aria-label="Schwarz und Messing, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:12% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/schwarz-und-messing-hoch-780.webp?v=5c11cf9e 780w, hero/c/schwarz-und-messing-hoch-1121.webp?v=bd5bf041 1121w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/schwarz-und-messing-gross-1100.webp?v=7101eaa5 1100w, hero/c/schwarz-und-messing-gross-1600.webp?v=c0ad268b 1600w, hero/c/schwarz-und-messing-gross-2200.webp?v=237ec20c 2200w" sizes="max(56vw, calc((100vh - 200px) * 1.500))" alt="Links die Spüleninsel mit weißer Platte und messingfarbener Armatur, rechts der schwarze Gasherd, hinten der Essplatz" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/schwarz-und-messing-streif.webp?v=4a89def3" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">3 von 9</span>
+<span class="hc-name">Schwarz und Messing</span>
+<span class="hc-zeile">Rahmenfronten in Schwarz, Griffe messingfarben.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="2" aria-label="Schwarz und Messing öffnen"><span>Schwarz und Messing</span></button>
+</figure>
+<figure class="hc-front" style="--i:3;--ag:1.4997;--ah:0.7001;--gx:0.5;--gy:0.5;--hx:0.5;--hy:0.6;--s0:0.20364;--sb:0.13318;--sm:0.27023">
+<a class="hc-link" href="kuechen/haus-am-hang/" data-kueche="haus-am-hang" draggable="false" aria-label="Haus am Hang, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:50% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/haus-am-hang-hoch-780.webp?v=b12cc425 780w, hero/c/haus-am-hang-hoch-1027.webp?v=ea93607e 1027w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/haus-am-hang-gross-1100.webp?v=5c2aa02c 1100w, hero/c/haus-am-hang-gross-1600.webp?v=358bd883 1600w, hero/c/haus-am-hang-gross-2200.webp?v=09ca7f92 2200w" sizes="max(56vw, calc((100vh - 200px) * 1.500))" alt="Blick durch die Küche in den Garten: links die weiße Zeile mit Spüle unter dem Fenster, rechts die Insel mit dunkler Platte und zwei Barhockern" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/haus-am-hang-streif.webp?v=ef3a067b" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">4 von 9</span>
+<span class="hc-name">Haus am Hang</span>
+<span class="hc-zeile">Eine Insel, ein Gang, am Ende der Garten.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="3" aria-label="Haus am Hang öffnen"><span>Haus am Hang</span></button>
+</figure>
+<figure class="hc-front" style="--i:4;--ag:1.3361;--ah:0.7073;--gx:0.5;--gy:0.5;--hx:0.4;--hy:0.6;--s0:0.10517;--sb:0.14987;--sm:0.18011">
+<a class="hc-link" href="kuechen/schwarz-mit-fensterband/" data-kueche="schwarz-mit-fensterband" draggable="false" aria-label="Schwarz mit Fensterband, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:50% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/schwarz-mit-fensterband-hoch-604.webp?v=3d4b26f4 604w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/schwarz-mit-fensterband-gross-1100.webp?v=4fbc6ea2 1100w" sizes="max(56vw, calc((100vh - 200px) * 1.336))" alt="Schwarze Küche am Abend: Insel mit zwei Hockern, dahinter Fensterband und Leuchten" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/schwarz-mit-fensterband-streif.webp?v=91d76ea2" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">5 von 9</span>
+<span class="hc-name">Schwarz mit Fensterband</span>
+<span class="hc-zeile">Dunkle Fronten, Tageslicht auf der Arbeitsplatte.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="4" aria-label="Schwarz mit Fensterband öffnen"><span>Schwarz mit Fensterband</span></button>
+</figure>
+<figure class="hc-front" style="--i:5;--ag:1.4995;--ah:0.7001;--gx:0.74;--gy:0.5;--hx:0.2;--hy:0.6;--s0:0.21375;--sb:0.13312;--sm:0.28031">
+<a class="hc-link" href="kuechen/vreden/" data-kueche="vreden" draggable="false" aria-label="Sichtachsen in Vreden, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:74% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/vreden-hoch-747.webp?v=005f3054 747w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/vreden-gross-1100.webp?v=b1d22b9b 1100w, hero/c/vreden-gross-1600.webp?v=b73517d7 1600w" sizes="max(56vw, calc((100vh - 200px) * 1.500))" alt="Lavaschwarze Kücheninsel mit Spüle und Theke aus Nussbaum, dahinter Esstisch, Schiebetür zum Garten und eine große helle Federleuchte" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/vreden-streif.webp?v=27beb6de" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">6 von 9</span>
+<span class="hc-name">Sichtachsen in Vreden</span>
+<span class="hc-zeile">Lavaschwarz und Nussbaum, mit Blick in den Garten.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="5" aria-label="Sichtachsen in Vreden öffnen"><span>Sichtachsen in Vreden</span></button>
+</figure>
+<figure class="hc-front" style="--i:6;--ag:1.0274;--ah:0.7007;--gx:0.5;--gy:0.4;--hx:0.4;--hy:0.5;--s0:0.1275;--sb:0.195;--sm:0.225">
+<a class="hc-link" href="kuechen/brown-powder/" data-kueche="brown-powder" draggable="false" aria-label="Brown Powder und Yoko Silk, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:50% 40%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/brown-powder-hoch-780.webp?v=215413ae 780w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/brown-powder-gross-1100.webp?v=58bbee20 1100w" sizes="max(56vw, calc((100vh - 200px) * 1.027))" alt="Dunkelbraune Schrankwand mit beleuchteter Nische und Weinschrank, davor eine helle Insel mit zwei Hockern auf Fischgrätparkett" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/brown-powder-streif.webp?v=7c6cfd96" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">7 von 9</span>
+<span class="hc-name">Brown Powder und Yoko Silk</span>
+<span class="hc-zeile">Dunkles Braun, helle Insel, Fischgrät.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="6" aria-label="Brown Powder und Yoko Silk öffnen"><span>Brown Powder und Yoko Silk</span></button>
+</figure>
+<figure class="hc-front" style="--i:7;--ag:1.501;--ah:0.701;--gx:0.8;--gy:0.5;--hx:0.5;--hy:0.6;--s0:0.59832;--sb:0.13325;--sm:0.66494">
+<a class="hc-link" href="kuechen/insel-unter-kupferringen/" data-kueche="insel-unter-kupferringen" draggable="false" aria-label="Insel unter Kupferringen, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:80% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/insel-unter-kupferringen-hoch-722.webp?v=107dbd93 722w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/insel-unter-kupferringen-gross-1100.webp?v=44429425 1100w, hero/c/insel-unter-kupferringen-gross-1546.webp?v=9a5d510a 1546w" sizes="max(56vw, calc((100vh - 200px) * 1.501))" alt="Schwarze Kücheninsel mit Becken und hoher Armatur unter drei kupferfarbenen Ringleuchten, links die weiße Schrankzeile, hinten der Garten" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/insel-unter-kupferringen-streif.webp?v=86d07780" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">8 von 9</span>
+<span class="hc-name">Insel unter Kupferringen</span>
+<span class="hc-zeile">Schwarze Insel, weiße Zeile, viel Garten.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="7" aria-label="Insel unter Kupferringen öffnen"><span>Insel unter Kupferringen</span></button>
+</figure>
+<figure class="hc-front" style="--i:8;--ag:1.4393;--ah:0.6998;--gx:0.35;--gy:0.5;--hx:0.4;--hy:0.5;--s0:0.41043;--sb:0.13913;--sm:0.48">
+<a class="hc-link" href="kuechen/greige-und-eiche/" data-kueche="greige-und-eiche" draggable="false" aria-label="Greige, Calacatta und Eiche, Küche ansehen">
+<span class="hc-innen">
+<picture class="hc-bild" style="--b:35% 50%">
+<source media="(max-aspect-ratio: 2/3)" data-srcset="hero/c/greige-und-eiche-hoch-592.webp?v=127e183f 592w" sizes="max(100vw, 415px)"><img class="hc-gross" data-srcset="hero/c/greige-und-eiche-gross-1100.webp?v=9d920a72 1100w" sizes="max(56vw, calc((100vh - 200px) * 1.439))" alt="Greigefarbene Schrankwand mit einer Nische im Eichenrahmen, davor die Insel mit heller Platte und Theke aus Eiche" decoding="async" draggable="false">
+</picture>
+<picture class="hc-streif"><source media="(max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/greige-und-eiche-streif.webp?v=bb928260" alt="" decoding="async" draggable="false"></picture>
+</span>
+<span class="hc-schild">
+<span class="hc-zahl">9 von 9</span>
+<span class="hc-name">Greige, Calacatta und Eiche</span>
+<span class="hc-zeile">Drei Materialien, ein ruhiges Bild.</span>
+<span class="hc-ansehen">Küche ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span>
+</span>
+</a>
+<button class="hc-auf" type="button" data-hc-auf="8" aria-label="Greige, Calacatta und Eiche öffnen"><span>Greige, Calacatta und Eiche</span></button>
+</figure>
+</div>
+<div class="hc-leiste" role="group" aria-label="Küche wählen">
+<button type="button" data-hc-auf="0" aria-label="Alles schwarz" aria-current="true" style="--i:0"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/alles-schwarz-mini.webp?v=cb736349" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="1" aria-label="Showküche für Kortmann Beton" style="--i:1"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/showkueche-kortmann-mini.webp?v=3aa45d33" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="2" aria-label="Schwarz und Messing" style="--i:2"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/schwarz-und-messing-mini.webp?v=d4325134" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="3" aria-label="Haus am Hang" style="--i:3"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/haus-am-hang-mini.webp?v=5b9e39be" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="4" aria-label="Schwarz mit Fensterband" style="--i:4"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/schwarz-mit-fensterband-mini.webp?v=6af6248d" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="5" aria-label="Sichtachsen in Vreden" style="--i:5"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/vreden-mini.webp?v=9802193b" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="6" aria-label="Brown Powder und Yoko Silk" style="--i:6"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/brown-powder-mini.webp?v=9f6700fa" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="7" aria-label="Insel unter Kupferringen" style="--i:7"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/insel-unter-kupferringen-mini.webp?v=da561fc1" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button><button type="button" data-hc-auf="8" aria-label="Greige, Calacatta und Eiche" style="--i:8"><picture><source media="not all and (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="hero/c/greige-und-eiche-mini.webp?v=33d946ca" alt="" width="186" height="300" decoding="async" draggable="false"></picture></button>
+<noscript><a href="kuechen/showkueche-kortmann/" aria-label="Showküche für Kortmann Beton"><picture><img src="hero/c/showkueche-kortmann-mini.webp?v=3aa45d33" alt="" width="186" height="300"></picture></a><a href="kuechen/schwarz-und-messing/" aria-label="Schwarz und Messing"><picture><img src="hero/c/schwarz-und-messing-mini.webp?v=d4325134" alt="" width="186" height="300"></picture></a><a href="kuechen/haus-am-hang/" aria-label="Haus am Hang"><picture><img src="hero/c/haus-am-hang-mini.webp?v=5b9e39be" alt="" width="186" height="300"></picture></a><a href="kuechen/schwarz-mit-fensterband/" aria-label="Schwarz mit Fensterband"><picture><img src="hero/c/schwarz-mit-fensterband-mini.webp?v=6af6248d" alt="" width="186" height="300"></picture></a><a href="kuechen/vreden/" aria-label="Sichtachsen in Vreden"><picture><img src="hero/c/vreden-mini.webp?v=9802193b" alt="" width="186" height="300"></picture></a><a href="kuechen/brown-powder/" aria-label="Brown Powder und Yoko Silk"><picture><img src="hero/c/brown-powder-mini.webp?v=9f6700fa" alt="" width="186" height="300"></picture></a><a href="kuechen/insel-unter-kupferringen/" aria-label="Insel unter Kupferringen"><picture><img src="hero/c/insel-unter-kupferringen-mini.webp?v=da561fc1" alt="" width="186" height="300"></picture></a><a href="kuechen/greige-und-eiche/" aria-label="Greige, Calacatta und Eiche"><picture><img src="hero/c/greige-und-eiche-mini.webp?v=33d946ca" alt="" width="186" height="300"></picture></a></noscript>
+</div>
+<p class="unsichtbar" aria-live="polite" data-hc-sag></p>
+<script>(function (el) {
+// Mit der Zurück-Taste von einer Projektseite: Die Küche von vorhin ist wieder offen, bevor das erste Bild steht
+var n = 0;
+try {
+var nav = performance.getEntriesByType('navigation')[0], z = JSON.parse(sessionStorage.getItem('krumme-zurueck'));
+if ((nav && nav.type === 'back_forward' && !window.krummeHcWar) || (z && Date.now() - z.t < 6000)) { n = +sessionStorage.getItem('krumme-hc') || 0; el.setAttribute('data-hc-still', ''); }
+} catch (e) {}
+window.krummeHcWar = true;
+var f = el.querySelectorAll('.hc-front'), m = el.querySelectorAll('.hc-leiste button');
+if (!(n > 0 && n < f.length)) { return; }
+f[0].removeAttribute('data-offen'); f[0].querySelector('a').tabIndex = -1; m[0].removeAttribute('aria-current');
+f[n].setAttribute('data-offen', ''); f[n].querySelector('a').tabIndex = 0; m[n].setAttribute('aria-current', 'true');
+el.style.setProperty('--o', n);
+Array.prototype.forEach.call(f[n].querySelectorAll('[data-srcset]'), function (b) { b.srcset = b.getAttribute('data-srcset'); b.removeAttribute('data-srcset'); });
+f[n].querySelector('.hc-gross').setAttribute('data-da', '');
+})(document.currentScript.parentNode)</script>
+</section>
+</template>
+<template data-hero-vorlage="alt">
 <section class="hero" id="start" aria-labelledby="start-titel" data-weg style="--wq:1.5;--wh:1.2">
 <div class="hero-kopf">
 <h1 class="gross" id="start-titel">Küchen, die es nur einmal gibt.</h1>
@@ -198,6 +474,47 @@ e.viewTransition.finished.then(leeren, leeren);
 </div>
 </div>
 </section>
+</template>
+<noscript>
+<section class="held held-a" id="start" aria-labelledby="start-titel" data-kopf="weiss" data-kopf-hoch="weiss"
+data-karte="hero/a/karte.webp?v=cc9d0e2b" data-hahn="hero/a/hahn.webp?v=bae9e788" data-dahinter="hero/a/dahinter.webp?v=67eb1f7e"
+data-links-1440="hero/a/links-1440.webp?v=28630723" data-rechts-1440="hero/a/rechts-1440.webp?v=c5093135" data-links-2080="hero/a/links-2080.webp?v=782bcad7" data-rechts-2080="hero/a/rechts-2080.webp?v=d075071f"
+data-links-1440-avif="hero/a/links-1440.avif?v=030760b5" data-rechts-1440-avif="hero/a/rechts-1440.avif?v=a5949882" data-links-2080-avif="hero/a/links-2080.avif?v=682dea7c" data-rechts-2080-avif="hero/a/rechts-2080.avif?v=9ed1e88b">
+<div class="ha-band">
+<img class="ha-mini" src="data:image/webp;base64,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" alt="" width="192" height="128" decoding="sync">
+<picture>
+<source media="(max-aspect-ratio: 1/1) and (max-width: 599px)" type="image/avif" sizes="max(61.2vh, 530px)" srcset="hero/a/mitte-1440.avif?v=8812597a 732w, hero/a/mitte-1920.avif?v=31c01de8 980w, hero/a/mitte-2480.avif?v=c767c16c 1264w, hero/a/mitte-3120.avif?v=4e7d78ea 1592w">
+<source media="(max-aspect-ratio: 1/1) and (max-width: 599px)" type="image/webp" sizes="max(61.2vh, 530px)" srcset="hero/a/mitte-1440.webp?v=5ba48cfd 732w, hero/a/mitte-1920.webp?v=0d04b0ce 980w, hero/a/mitte-2480.webp?v=c985f0b1 1264w, hero/a/mitte-3120.webp?v=3a1928a9 1592w">
+<source type="image/avif" sizes="(max-aspect-ratio: 1/1) max(180vh, 1560px), max(110vw, 165vh)" srcset="hero/a/quer-1280.avif?v=f683f478 1280w, hero/a/quer-1920.avif?v=0a5348fa 1920w, hero/a/quer-2560.avif?v=7149b302 2560w, hero/a/quer-3200.avif?v=591c1ea3 3200w">
+<img class="ha-foto" src="hero/a/quer-1920.webp?v=2517615a" sizes="(max-aspect-ratio: 1/1) max(180vh, 1560px), max(110vw, 165vh)" srcset="hero/a/quer-1280.webp?v=95c979e0 1280w, hero/a/quer-1920.webp?v=2517615a 1920w, hero/a/quer-2560.webp?v=181aaadc 2560w, hero/a/quer-3200.webp?v=e9986512 3200w" width="1560" height="1040" alt="Lange schwarze Kücheninsel mit Becken in der Stirnseite aus Marmor, darüber ein Regal mit Pflanzen, rechts Nischen aus Eiche" fetchpriority="high" draggable="false">
+</picture>
+</div>
+<div class="ha-text ha-hell">
+<div class="ha-block">
+<h1 id="start-titel">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</h1>
+<span class="knopf ha-platz" aria-hidden="true">Küchen ansehen</span>
+</div>
+<p class="ha-satz">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<div class="ha-text ha-dunkel" aria-hidden="true">
+<div class="ha-block">
+<p class="ha-titel">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</p>
+<span class="knopf ha-platz" aria-hidden="true">Küchen ansehen</span>
+</div>
+<p class="ha-satz">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<div class="ha-text ha-fest">
+<div class="ha-block">
+<p class="ha-titel ha-platz" aria-hidden="true">Küchen,<br class="ha-bq"> die es<br class="ha-bh"> nur<br class="ha-bq"> einmal gibt.</p>
+<a class="knopf" href="#kuechen">Küchen ansehen</a>
+</div>
+<p class="ha-satz ha-platz" aria-hidden="true">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+</div>
+<p class="ha-wink"><span>Ziehen: umsehen.</span> <span class="ha-scharf"><span class="ha-finger">Tippen: scharf stellen.</span><span class="ha-maus">Klicken: scharf stellen.</span></span></p>
+<svg class="ha-marke" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M1 15V1h14M49 1h14v14M63 49v14H49M15 63H1V49"/></svg>
+</section>
+</noscript>
+<script>krummeHero.setze()</script>
 <section class="abschnitt" id="haltung" aria-labelledby="haltung-titel">
 <h2 class="unsichtbar" id="haltung-titel">Wer wir sind</h2>
 <div class="r12">
@@ -375,6 +692,16 @@ Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
 <a class="knopf" href="kontakt/#termin">Mit zum Termin nehmen</a>
 </div>
 </dialog>
+<div class="umschalter" id="umschalter" role="group" aria-label="Werkzeug des Entwurfs: Startbild wechseln" hidden>
+<div class="um-wahl" id="um-wahl">
+<p class="um-titel">Startbild</p>
+<button type="button" data-hero-wahl="a" aria-pressed="false" aria-label="Startbild A"><span>A</span></button>
+<button type="button" data-hero-wahl="b" aria-pressed="false" aria-label="Startbild B"><span>B</span></button>
+<button type="button" data-hero-wahl="c" aria-pressed="false" aria-label="Startbild C"><span>C</span></button>
+<button type="button" data-hero-wahl="alt" aria-pressed="false" aria-label="Bisheriges Startbild"><span>Bisher</span></button>
+</div>
+<button class="um-griff" type="button" aria-expanded="false" aria-controls="um-wahl"><span class="um-wort">Startbild <b data-um-jetzt>A</b></span><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
+</div>
 <script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8"}}</script>
 </body>
 </html>

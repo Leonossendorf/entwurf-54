@@ -30,11 +30,11 @@ try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
 }
 return g === '1';
 };
-var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-hero') || 'alt') === 'alt' && w.krummeBuehne();
 if (buehne) { k += ' mit-buehne'; }
-if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261223-175934';
+w.STAND = '20261223-211342';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -138,8 +138,8 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" imagesrcset="../img/m-schlamann-480.webp?v=4e6bf002 480w, ../img/m-schlamann-700.webp?v=1e1a2f8c 700w" imagesizes="(min-width: 900px) 23vw, 45vw" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="../img/m-alois-480.webp?v=3b370806 480w, ../img/m-alois-700.webp?v=0bf497b7 700w" imagesizes="(min-width: 900px) 23vw, 45vw" fetchpriority="high">
-<link rel="stylesheet" href="../css/stil.css?v=20261223-175934">
-<script src="../js/seite.js?v=20261223-175934" defer></script>
+<link rel="stylesheet" href="../css/stil.css?v=20261223-211342">
+<script src="../js/seite.js?v=20261223-211342" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>

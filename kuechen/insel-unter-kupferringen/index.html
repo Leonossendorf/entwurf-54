@@ -30,11 +30,11 @@ try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
 }
 return g === '1';
 };
-var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-hero') || 'alt') === 'alt' && w.krummeBuehne();
 if (buehne) { k += ' mit-buehne'; }
-if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261223-175934';
+w.STAND = '20261223-211342';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -138,9 +138,9 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-width: 699px)" imagesrcset="../../img/kupfer-insel-45-480.webp?v=fc418dc6 480w, ../../img/kupfer-insel-45-800.webp?v=6cc081fe 800w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-width: 699px)" imagesrcset="../../img/kupfer-insel-480.webp?v=38ee4452 480w, ../../img/kupfer-insel-800.webp?v=38147181 800w, ../../img/kupfer-insel-1200.webp?v=33c08619 1200w, ../../img/kupfer-insel-1546.webp?v=77291eed 1546w" imagesizes="(min-width: 900px) 64vw, (min-width: 700px) calc(100vw - 80px), 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20261223-175934">
+<link rel="stylesheet" href="../../css/stil.css?v=20261223-211342">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/seite.js?v=20261223-175934" defer></script>
+<script src="../../js/seite.js?v=20261223-211342" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>

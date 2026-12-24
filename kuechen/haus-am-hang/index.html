@@ -30,11 +30,11 @@ try { sessionStorage.setItem('krumme-gl', g); } catch (e) {}
 }
 return g === '1';
 };
-var buehne = !ruhig && h.hasAttribute('data-buehne') && w.krummeBuehne();
+var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-hero') || 'alt') === 'alt' && w.krummeBuehne();
 if (buehne) { k += ' mit-buehne'; }
-if (h.className.indexOf('hat-raum') > -1) { k += ' kopf-weg'; }
+if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261223-175934';
+w.STAND = '20261223-211342';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -138,10 +138,10 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-45-480.webp?v=2ab32f75 480w, ../../img/hang-gang-45-800.webp?v=78073604 800w, ../../img/hang-gang-45-1174.webp?v=13e2fd8e 1174w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-480.webp?v=8e3e0db2 480w, ../../img/hang-gang-800.webp?v=09654581 800w, ../../img/hang-gang-1200.webp?v=ca93192c 1200w, ../../img/hang-gang-1600.webp?v=37ee9681 1600w, ../../img/hang-gang-2000.webp?v=cadcfb35 2000w" imagesizes="(max-aspect-ratio: 2000/1334) 150vh, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20261223-175934">
+<link rel="stylesheet" href="../../css/stil.css?v=20261223-211342">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/hinein.js?v=20261223-175934" defer></script>
-<script src="../../js/seite.js?v=20261223-175934" defer></script>
+<script src="../../js/hinein.js?v=20261223-211342" defer></script>
+<script src="../../js/seite.js?v=20261223-211342" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -188,6 +188,7 @@ e.viewTransition.finished.then(leeren, leeren);
 <a class="schild buehne-logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><img src="../../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
 <div class="buehne-oben">
 <a class="schild" href="../../kuechen/#haus-am-hang" data-zurueck>Alle Küchen</a>
+<button class="schild buehne-merk merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-zahl" data-merk-zahl></span></button>
 <button class="schild" type="button" data-menue-auf>Menü</button>
 </div>
 <div class="buehne-unten">

@@ -61,7 +61,8 @@ var schon = '';
 try { schon = sessionStorage.getItem('krumme-stand') || ''; } catch (e) {}
 if (/^\d{8}-\d{6}$/.test(t) && t !== w.STAND && t !== schon) {
 try { sessionStorage.setItem('krumme-stand', t); } catch (e) { return; }
-w.location.replace(w.location.pathname + '?s=' + t + w.location.hash);
+var hero = /[?&]hero=[a-z]+/.exec(w.location.search);
+w.location.replace(w.location.pathname + '?s=' + t + (hero ? '&' + hero[0].slice(1) : '') + w.location.hash);
 }
 }).catch(function () {});
 }
@@ -71,12 +72,15 @@ w.location.replace(w.location.pathname + '?s=' + t + w.location.hash);
 var K = w.Krumme, html = K.html;
 var kopf = K.qs('#kopf'), menue = K.qs('#menue'), knopf = K.qs('.menue-knopf');
 if (!kopf) { return; }
-var raum = K.qs('.raum'), bahn = K.qs('.bahn'), vorspann = K.qs('.hero-kopf'), abschluss = K.qs('.abschluss');
+var raum = K.qs('.raum'), bahn = null, vorspann = null, abschluss = K.qs('.abschluss');
 var offen = false, erzwungen = false, yAlt = w.pageYOffset, raumEnde = 0, bahnEnde = 0, imFeld = false;
 var heroAb = 0, heroEnde = 0, abschlussOben = 0, merkZeit = 0;
 var rahmen = w.matchMedia ? w.matchMedia('(max-aspect-ratio:2/3)') : null;
+var breit = w.matchMedia ? w.matchMedia('(min-width:1100px)') : null;
+if (yAlt > 8) { K.klasse('kopf-fest', true); }
 function messen() {
 var y = w.pageYOffset;
+bahn = K.qs('.bahn'); vorspann = K.qs('.hero-kopf');
 raumEnde = raum ? raum.getBoundingClientRect().bottom + y - kopf.offsetHeight - 8 : 0;
 bahnEnde = bahn ? bahn.getBoundingClientRect().bottom + y : 0;
 heroAb = vorspann ? vorspann.getBoundingClientRect().bottom + y - kopf.offsetHeight : 0;
@@ -115,10 +119,11 @@ erzwungen = true;
 K.klasse('kopf-weg', false);
 if (knopf && knopf.offsetParent) { setze(true, e.detail === 0); } else { var l = K.qs('a', menue); if (l && e.detail === 0) { l.focus(); } }
 });
-kopf.addEventListener('focusin', function () { erzwungen = true; K.klasse('kopf-weg', false); });
+kopf.addEventListener('focusin', function () { erzwungen = true; if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); } K.klasse('kopf-weg', false); });
 K.auf('gemerkt', function () {
 if (!merkZeit && !html.classList.contains('kopf-weg')) { return; }
 erzwungen = true;
+if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); }
 K.klasse('kopf-weg', false);
 w.clearTimeout(merkZeit);
 merkZeit = w.setTimeout(function () {
@@ -131,14 +136,14 @@ K.klasse('kopf-weg', true);
 d.addEventListener('focusin', function (e) { imFeld = !!(e.target.closest && e.target.closest('input,textarea')); K.takt.stoss(); });
 d.addEventListener('focusout', function () { imFeld = false; K.takt.stoss(); });
 K.takt.an(function (z) {
-var y = z.y, weg = y - yAlt, sichtbar = !html.classList.contains('kopf-weg');
+var y = z.y, weg = y - yAlt, sichtbar = !html.classList.contains('kopf-weg'), war = sichtbar;
 K.klasse('gescrollt', y > 4);
 if (merkZeit && Math.abs(weg) > 6) { w.clearTimeout(merkZeit); merkZeit = 0; }
 if (offen) {
 sichtbar = true;
 } else if (vorspann && rahmen && rahmen.matches && y < heroEnde && html.classList.contains('mit-buehne')) {
 sichtbar = true; erzwungen = false;
-} else if ((raum && y < raumEnde) || (vorspann && y > heroAb && y < heroEnde && html.classList.contains('mit-buehne'))) {
+} else if ((raum && y < raumEnde && !(breit && breit.matches)) || (vorspann && y > heroAb && y < heroEnde && html.classList.contains('mit-buehne'))) {
 if (erzwungen && weg > 6) { erzwungen = false; }
 sichtbar = erzwungen;
 } else {
@@ -148,6 +153,7 @@ else if (weg < -6) { sichtbar = true; }
 }
 if (Math.abs(weg) > 6) { yAlt = y; }
 if (!sichtbar && offen) { setze(false); }
+if (y <= 8) { K.klasse('kopf-fest', false); } else if (sichtbar && !war) { K.klasse('kopf-fest', true); }
 K.klasse('kopf-weg', !sichtbar);
 var inBuehne = html.classList.contains('mit-buehne') && bahn && y < bahnEnde - z.vh * 0.45;
 var imAbschluss = abschluss && y + z.vh > abschlussOben + 64;
@@ -520,17 +526,18 @@ stelle(sx, 0);
 flaeche.addEventListener('pointerup', ende);
 flaeche.addEventListener('pointercancel', ende);
 })(window, document);
-(function (w, d) {
+(function lauf(w, d) {
 'use strict';
 var K = w.Krumme, html = K.html;
 var bahn = K.qs('.bahn[data-hinein]');
-if (!bahn) { return; }
+if (!bahn) { K.hineinEin = function () { lauf(w, d); }; return; }
 var buehne = K.qs('.buehne', bahn), fenster = K.qs('.buehne-fenster', bahn);
 var foto = K.qs('img', fenster), flaeche = K.qs('canvas', fenster);
 var schild = K.qs('.buehne-schild', bahn), zeilen = K.qsa('.schild-zeilen span', bahn);
 var abschnitt = bahn.closest('section'), vorspann = K.qs('.hero-kopf', abschnitt);
 var alsFenster = bahn.getAttribute('data-art') === 'fenster';
-var platzhalter = !!(w.Hinein && w.Hinein.platzhalter);
+var platzhalter = html.getAttribute('data-buehne') === 'platzhalter';
+var gesperrt = false, holtDatei = false;   // gesperrt: Der Umschalter zeigt ein anderes Startbild
 var TAU = 110;          // Daempfung der Fahrt in Millisekunden
 var TAU_ZEIGER = 220;   // Daempfung des Zeigers
 var NEIG = 9;           // Neigen am Handy: so viele Grad aus der Haltung heraus sind der volle Ausschlag
@@ -721,8 +728,18 @@ K.takt.stoss();
 } catch (e) { ab('fehler'); }
 }
 function auf() {
-if (an || !html.classList.contains('mit-buehne')) { return; }
-if (!w.Hinein || !w.Hinein.create) { ab('fehlt'); return; }
+if (an || gesperrt || !html.classList.contains('mit-buehne')) { return; }
+if (!w.Hinein || !w.Hinein.create) {
+var quelle = w.krummeHero && w.krummeHero.hinein;
+if (!quelle || holtDatei === 'da') { ab('fehlt'); return; }
+if (holtDatei) { return; }
+holtDatei = true;
+var sk = d.createElement('script');
+sk.src = quelle;
+sk.onload = sk.onerror = function () { holtDatei = 'da'; auf(); };
+d.head.appendChild(sk);
+return;
+}
 an = true;
 messen();
 if ((foto.complete && foto.naturalWidth) || html.classList.contains('ende-bild')) { starte(); }
@@ -788,6 +805,7 @@ else { sessionStorage.removeItem(name); }
 });
 K.auf('mass', messen);
 K.auf('ruhig', function (ruhig) {
+if (gesperrt) { return; }
 if (ruhig) { ab('ruhig'); }
 else if (w.krummeBuehne && w.krummeBuehne()) { html.classList.add('mit-buehne'); auf(); K.sag('mass'); }
 });
@@ -848,6 +866,8 @@ schild.addEventListener('focusin', function () {
 if (an && p < 0.99 && !hochkant.matches) { w.scrollTo(0, Math.ceil(m.oben + m.h0 + m.weg)); frisch = true; K.takt.stoss(); }
 });
 }
+K.hineinAus = function () { gesperrt = true; ab('wechsel'); };
+K.hineinEin = function () { gesperrt = false; auf(); };
 auf();
 })(window, document);
 (function (w, d) {
