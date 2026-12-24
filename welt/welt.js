@@ -83,7 +83,7 @@ void main(){
     if(uGlasAn>.5){s=texture(uGlas,gl_FragCoord.xy/uGr).rgb;s*=s*6.;}else
 #endif
     s=misch(glanz(m==5u?2:3,reflect(-V,n)))*.9;
-    if(m==6u)s*=.5;
+    if(m==6u)s*=.17;
     c=c*.4+s*fg;
     if(m==5u){float g=texture(uGeraet,vec2((2.46-P.z)/2.4,(1.554-P.y)/.603)).r;c+=g*g*vec3(.30,.31,.33)*(.05*uLicht.x*.25+.10*uLicht.z+.02);}
     else{float r=length(P.xz-vec2(3.396,1.553));c+=vec3(.05)*smoothstep(.0025,.0,abs(r-.155))*.0;}
@@ -95,7 +95,7 @@ void main(){
 #else
     vec4 s=vec4(.25,.05,.05,.02)*(g==4?1.6:1.);
 #endif
-    float k=m==8u?.75:m==10u||m==21u?.4:1.;c+=misch(s)*fs*k*(1.+ka*.5)*(1.+st*(m==4u?.2:.2));
+    float k=m==8u?.75:m==10u||m==21u?.4:m==23u?.12:1.;if(m==4u&&P.y<.95&&P.y>.7)k=.1; /* im Becken sieht man keinen Himmel */c+=misch(s)*fs*k*(1.+ka*.5)*(1.+st*(m==4u?.2:.2));
     if(m==19u)c+=misch(s)*.02;
   }
   c*=1.-fu*.86;
