@@ -514,6 +514,7 @@ var dw = +a.getAttribute('data-w') || 3, dh = +a.getAttribute('data-h') || 2;
 if (typ === 'nichts') { hh = Math.min(fh, Math.round(dh * 1.2)); }
 bw = Math.round(hh * dw / dh);
 }
+var war = schwenk;
 schwenk = bw > fw + 8;
 flaeche.classList.toggle('schwenk', schwenk);
 zeigWink(schwenk);
@@ -522,7 +523,7 @@ sMin = Math.min(0, fw - bw);
 img.style.width = bw + 'px';
 img.style.top = img.style.bottom = Math.round((fh - hh) / 2) + 'px';
 img.sizes = bw + 'px';
-if (neu) {
+if (neu || !war) {
 var bx = parseFloat(a.getAttribute('data-anfang') || (klein ? getComputedStyle(klein).objectPosition : 50));
 sx = sMin * (isNaN(bx) ? 50 : bx) / 100;
 }
@@ -575,6 +576,10 @@ pruefe();
 var start = null, dx = 0, dy = 0, quer = null;
 flaeche.addEventListener('pointerdown', function (e) {
 if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+if (!e.isPrimary) {
+if (start) { sx = start.sx; start = null; ueber = 0; img.classList.add('zurueck'); stelle(sx, 0); }
+return;
+}
 start = { x: e.clientX, y: e.clientY, sx: sx, t: e.timeStamp, vx: e.clientX, vt: e.timeStamp, nx: e.clientX, nt: e.timeStamp };
 dx = dy = ueber = 0; quer = null;
 img.classList.remove('zurueck');
@@ -582,7 +587,7 @@ try { flaeche.setPointerCapture(e.pointerId); } catch (x) {}
 });
 flaeche.addEventListener('touchstart', function (e) { if (e.cancelable) { e.preventDefault(); } }, { passive: false });
 flaeche.addEventListener('pointermove', function (e) {
-if (!start) { return; }
+if (!start || !e.isPrimary) { return; }
 dx = e.clientX - start.x; dy = e.clientY - start.y;
 if (e.timeStamp - start.nt > 40) { start.vx = start.nx; start.vt = start.nt; start.nx = e.clientX; start.nt = e.timeStamp; }
 if (quer === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { quer = Math.abs(dx) > Math.abs(dy); }
@@ -599,7 +604,7 @@ if (K.ruhig()) { return; }
 stelle(sx + (quer ? dx : 0), quer ? 0 : Math.max(0, dy));
 });
 function ende(e) {
-if (!start) { return; }
+if (!start || !e.isPrimary) { return; }
 var s0 = start.sx, zeit = e.timeStamp - start.t, vdx = e.clientX - start.vx;
 var kurz = zeit < 240 || (zeit < 600 && Math.abs(dx) > 0.45 * zeit) || (vdx * dx > 0 && Math.abs(vdx) > 0.4 * Math.max(1, e.timeStamp - start.vt));
 start = null;
@@ -613,6 +618,7 @@ return;
 var weit = schwenk ? ueber : dx;
 if (schwenk && kurz && e.type === 'pointerup' && Math.abs(dx) > 64) { weit = dx; }
 else if (schwenk && !(weit < 0 ? s0 <= sMin + 2 : s0 >= -2)) { weit = 0; }
+if (vdx * dx < 0 && Math.abs(vdx) > 12) { weit = 0; }
 if (quer === true && Math.abs(weit) > 56) { zeige(nr + (weit < 0 ? 1 : -1)); return; }
 if (quer === false && dy > 80) { stelle(sx, 0); zu(); return; }
 img.classList.add('zurueck');
