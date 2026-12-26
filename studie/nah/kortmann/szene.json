@@ -167,7 +167,7 @@
       32,
       32
      ],
-     "tiefe": 0.7622
+     "tiefe": 0.7467
     },
     {
      "name": "Wasserhahn hinten an der Insel",
@@ -181,9 +181,10 @@
       590,
       32
      ],
-     "tiefe": 0.3556
+     "tiefe": 0.3355
     }
-   ]
+   ],
+   "platte": "dinge-p.webp"
   }
  }
 }
