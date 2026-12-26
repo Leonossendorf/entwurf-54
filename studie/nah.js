@@ -60,7 +60,7 @@
     var k = 's|' + url;
     if (!lager[k]) {
       lager[k] = fetch(url + (v ? '?v=' + v : '')).then(function (r) { if (!r.ok) throw new Error('Szene ' + r.status); return r.json(); })
-        .then(function (s) { s._basis = url.replace(/[^\/]*$/, ''); return s; });
+        .then(function (s) { s._basis = url.replace(/[^\/]*$/, ''); s._kb = s._basis + (s.kacheln || ''); return s; });      // kacheln: Ordner der Bildkacheln, wenn sie woanders liegen (ein zweiter Entwurf desselben Fotos)
       lager[k].catch(function () { delete lager[k]; });
     }
     return lager[k];
@@ -93,13 +93,13 @@
     if (o._vor) return; o._vor = 1;
     var v = o.v ? '?v=' + o.v : '';
     holeSzene(o.szene, o.v).then(function (s) {
-      holeBild(s._basis + 'z2.webp' + v);
+      holeBild(s._kb + 'z2.webp' + v);
       if (Nah.ohneGL) return;
-      for (var y = 0; y < 2; y++) for (var x = 0; x < 3; x++) merkeBlob(s._basis + 'z1-' + x + '-' + y + '.webp' + v);
+      for (var y = 0; y < 2; y++) for (var x = 0; x < 3; x++) merkeBlob(s._kb + 'z1-' + x + '-' + y + '.webp' + v);
       if (s.optik && optikErlaubt()) {
         merkeBlob(s._basis + tiefeName(s.optik) + v); merkeBlob(s._basis + s.optik.deck.datei + v); merkeBlob(s._basis + s.optik.weich + v);
         for (var i = 0; i < s.optik.f.length; i++) merkeBlob(s._basis + stapelName(i) + v);
-        if (s.optik.dinge) { merkeBlob(s._basis + s.optik.dinge.farbe + v); merkeBlob(s._basis + s.optik.dinge.deck + v); }
+        if (s.optik.dinge) { merkeBlob(s._basis + s.optik.dinge.farbe + v); merkeBlob(s._basis + s.optik.dinge.deck + v); if (s.optik.dinge.platte) merkeBlob(s._basis + s.optik.dinge.platte + v); }
       }
     }).catch(function () { o._vor = 0; });
   };
@@ -179,10 +179,10 @@
     this.startKacheln = [];
     if (this.flach) {
       var los = function () { b.los(); };
-      this.flachBild.src = basis + 'z1.webp' + this.v;
+      this.flachBild.src = s._kb + 'z1.webp' + this.v;
       if (this.flachBild.decode) this.flachBild.decode().then(los, los); else this.flachBild.onload = los;
     } else {
-      var gUrl = basis + 'z2.webp' + this.v;
+      var gUrl = s._kb + 'z2.webp' + this.v;
       holeBild(gUrl).then(function (bild) {
         delete lager[gUrl]; if (aktiv !== b) return;
         b.grund = b.textur(bild); b.frist = jetzt() + 1500; b.lauf();
@@ -395,6 +395,7 @@
   /* ----- Ablauf ----- */
   P.gehe = function (i, erster) {
     i = klemme(i, 0, this.n);
+    this.fokVon = this.optik && this.offen ? this.fok.f : null;      // von hier wandert die Schärfe unterwegs zum nächsten Motiv (aus der Totale: gleich dorthin, da ist ohnehin alles scharf)
     this.i = i; this.frei = false; this.nurPause = false; this.fokHand = null; this.markeWeg();
     this.beschrifte(i); this.messen();
     var ziel = this.zielVon(i);
@@ -606,7 +607,7 @@
     // Die Tiefenkarte hat drei Werte: Rot = Tiefe des Hintergrunds, Grün = dieselbe, Nahes etwas verbreitert (direkt an der Kante von etwas Unscharfem
     // davor bleibt nichts scharf, sonst zöge sich eine scharfe Linie darum), Blau = hier steht ein freigestellter Gegenstand (eine Armatur).
     // Wo so ein Gegenstand steht, zeigt das scharfe Foto ihn nur, solange er selbst in der Schärfe liegt (ob); sonst kommt er als eigene Ebene darüber.
-    var kern = 'float fuss;float scharf(vec2 w,float px){vec3 td=TIEFE(w);fuss=td.b;float coc=max(0.0,abs(td.r-f.x)-tz)*f.y;vec2 wc=clamp(w,hc,1.0-hc);' +
+    var kern = 'float fuss=0.0;float scharf(vec2 w,float px){vec3 td=TIEFE(w);fuss=td.b;float coc=max(0.0,abs(td.r-f.x)-tz)*f.y;vec2 wc=clamp(w,hc,1.0-hc);' +
       'float cv=mix(HOLE(D,d0.xy+wc*d0.zw).r,HOLE(D,d1.xy+wc*d1.zw).r,f.z);' +
       'float cn=max(0.0,td.g-f.x-tz)*f.y;' +
       'float so=mix(1.0,px<ob.x?ob.y:ob.z,td.b);' +
@@ -616,9 +617,9 @@
       'uniform float n;uniform float o;uniform float e;uniform float lb;EIN vec2 v;FARBE HELFER' + kern +
       'void main(){' + versatz +
       'if(p.x<k.x-0.5||p.y<k.y-0.5||p.x>k.z+0.5||p.y>k.w+0.5)discard;' +
-      'vec2 w=p/g;float sh=1.0;' +
-      'if(f.w>0.002){sh=mix(1.0,scharf(w,p.x),f.w);}' +
-      'float al=o*(e>0.5?1.0:sh);if(al<0.004)discard;' +
+      'vec2 w=p/g;float sh=1.0;float sr=1.0;' +
+      'if(f.w>0.002){sr=scharf(w,p.x);sh=mix(1.0,sr,f.w);}' +
+      'float al=o*(e>0.5?1.0:sh);if(e<-0.5)al=o*f.w*sr*fuss;if(al<0.004)discard;' +      // e<0: das Bild hinter einer Armatur, nur wo sie steht und der Raum dahinter scharf ist
       'vec2 t=(p-k.xy)*kt.xy+kt.zw;vec3 c=KACHEL;' +
       'if(e>0.5&&sh<0.998){vec3 bl=mix(HOLE(S0,w).rgb,HOLE(S1,w).rgb,f.z);c=mix(bl,c,sh);}' +
       'ZIEL=vec4(c*al,al);}';
@@ -716,7 +717,7 @@
     var hol = function (name) { return holeBlob(basis + name + v).then(alsBild); };
     teile.push(hol(tiefeName(o))); teile.push(hol(o.deck.datei)); teile.push(hol(o.weich));
     for (i = 0; i < o.f.length; i++) teile.push(hol(stapelName(i)));
-    if (o.dinge) { teile.push(hol(o.dinge.farbe)); teile.push(hol(o.dinge.deck)); }
+    if (o.dinge) { teile.push(hol(o.dinge.farbe)); teile.push(hol(o.dinge.deck)); if (o.dinge.platte) teile.push(hol(o.dinge.platte)); }
     Promise.all(teile).then(function (r) { if (aktiv !== b || !b.gl) return; b.optikRoh = r; b.optikTeil = { st: [] }; b.lauf(); },
       function () { b.optikAus = true; if (aktiv === b) { b.beschrifte(Math.max(0, b.i)); b.lauf(); } });
   };
@@ -740,6 +741,7 @@
     else if (j === 2) tl.weich = this.textur(r[2], 'L');
     else if (j < 3 + o.f.length) tl.st.push(this.textur(r[j], 'glatt'));
     else if (j === 3 + o.f.length) tl.dingF = this.textur(r[j], 'stufen');
+    else if (j === 5 + o.f.length) tl.dingP = this.textur(r[j], 'stufen');      // der Raum hinter den Armaturen in voller Auflösung
     else {
       try {                             // die Deckkraft der Armaturen auch im Speicher: So weiß die Kamera, ob der Zeiger auf einer steht
         var c2 = document.createElement('canvas'); c2.width = o.dinge.b; c2.height = o.dinge.h;
@@ -759,7 +761,7 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h);
     if (o.dinge) { gl.useProgram(this.p2); gl.uniform2f(this.u2.hc, 0.5 / o.deck.b, 0.5 / o.deck.h); }
-    this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02, dinge: o.dinge || null };
+    this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02, dinge: o.dinge || null, platte: tl.dingP || null };
     if (o.dinge) {                      // Grenze zwischen den Armaturen (von links nach rechts): Links und rechts davon gilt je eine
       var tt = o.dinge.teile.slice().sort(function (p, q) { return p.kasten[0] - q.kasten[0]; });
       this.optik.links = tt[0]; this.optik.rechts = tt[1] || tt[0];
@@ -796,12 +798,11 @@
     if (this.fokHand != null) { this.fokEil = true; return this.fokHand; }      // der Besucher hat scharf gestellt: das gilt, bis es weitergeht
     var b = this, i = klemme(this.i, 0, this.n - 1), a = this.s.stationen[i], p = (this.hoch && a.hoch && a.hoch.scharf) || a.scharf;
     var wert = function (e) { return typeof e === 'number' ? e : b.schaerfeBei(e[0], e[1]); };      // ein Ort im Foto oder gleich eine Tiefe
-    if (!p) return this.schaerfeBei(a.x, a.y);
-    var f0 = wert(p[0]); if (p.length < 2) return f0;
-    var f1 = wert(p[1]); if (this.i >= this.n) return f1;
-    var zg = a.zug || [0.6, Math.max(0.6, this.haltDauer * 0.62)];      // wann die Schärfe wandert: Beginn und Dauer in Sekunden nach der Ankunft
-    var e = this.ruhig ? 1 : this.phase === 'halt' ? weich((this.haltZeit - zg[0]) / zg[1]) : (this.flug || this.phase === 'auf' ? 0 : 1);      // ruhige Fassung: gleich auf dem Motiv
-    return misch(f0, f1, e);
+    var f1 = p ? wert(p[p.length - 1]) : this.schaerfeBei(a.x, a.y);      // das Motiv der Station
+    // Die Schärfe eilt der Kamera voraus: Sie wandert schon unterwegs zum nächsten Motiv und steht dort, bevor die Kamera ankommt.
+    var fl = this.flug;
+    if (fl && !this.ruhig && this.fokVon != null && this.i < this.n) { this.fokEil = true; return misch(this.fokVon, f1, glatt(0.08, 0.5, fl.t / fl.T)); }
+    return f1;
   };
   P.optikSchritt = function (st, dt, t) {
     var op = this.optik, fo = this.fok, gs = this.fokG;
@@ -930,6 +931,22 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }
+    // Hinter einer unscharfen Armatur: der Raum in voller Auflösung (das Foto ohne Armatur). Ohne dieses Bild käme er dort aus dem
+    // kleineren Schärfebild und wäre rund um die Armatur eine Spur weicher als daneben.
+    if (!einfach && op.dinge && op.platte && fo.a > 0.002) {
+      var dp = op.dinge;
+      gl.bindTexture(gl.TEXTURE_2D, op.platte); gl.uniform1f(u.e, -1); gl.uniform3f(u.ob, 0, 1, 1);
+      gl.uniform4f(u.kt, 1 / dp.b, 1 / dp.h, 0, 0);
+      for (var pi = 0; pi < dp.teile.length; pi++) {
+        var tp = dp.teile[pi], kp = tp.kasten, weg = 1 - (tp === op.links ? ob[1] : ob[2]);
+        if (weg < 0.004 || kp[2] < r.x0 - ex || kp[0] > r.x1 + ex || kp[3] < r.y0 - ex || kp[1] > r.y1 + ex) continue;
+        gl.uniform4f(u.r, kp[0] - ex, kp[1] - ex, kp[2] + ex, kp[3] + ex); gl.uniform4f(u.k, kp[0], kp[1], kp[2], kp[3]);
+        gl.uniform4f(u.kt, 1 / dp.b, 1 / dp.h, tp.ort[0] / dp.b, tp.ort[1] / dp.h);
+        gl.uniform1f(u.o, weg);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.uniform1f(u.e, 0); gl.uniform3f(u.ob, ob[0], ob[1], ob[2]);
+    }
     // Die Armaturen als eigene Ebene darüber: scharf mit weicher, genauer Kante, sonst so unscharf, wie es ihr Abstand zur Schärfeebene verlangt
     if (!einfach && op.dinge && fo.a > 0.002) {
       var u2 = this.u2, dg = op.dinge, lam = Math.log(fein) / Math.LN2;
@@ -981,7 +998,7 @@
       var ka = this.warteschlange.pop(); if (ka.zustand !== 0) continue;
       ka.zustand = 1; this.laedt++;
       (function (ka) {
-        var url = b.s._basis + 'z' + ka.id + '.webp' + b.v;
+        var url = b.s._kb + 'z' + ka.id + '.webp' + b.v;
         holeBlob(url).then(function (bl) { return window.createImageBitmap ? createImageBitmap(bl).catch(function () { return alsImg(bl); }) : alsImg(bl); })
           .then(function (bild) { b.laedt--; if (aktiv !== b) return; ka.bild = bild; b.fertig.push(ka); b.lauf(); },
             function () { b.laedt--; ka.fehl = (ka.fehl || 0) + 1; ka.zustand = ka.fehl > 1 ? 3 : 0; ka.rang = -1; });

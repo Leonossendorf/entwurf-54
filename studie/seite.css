@@ -1,6 +1,6 @@
 /* Studie „Aus der Nähe“: Ausschnitt einer Projektseite im Gestaltungsplan der Website
    (Weiß, Tinte, eine Schrift, scharfe Ecken, Text nur auf weißen Schildern über Fotos). */
-@font-face{font-family:"Albert Sans";src:url(fonts/albert-sans.woff2?v=1226-1413) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Albert Sans";src:url(fonts/albert-sans.woff2?v=1226-2053) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root{--tinte:#111;--grau:#6a6a6a;--hell:#f3f3f1;--linie:#dcdcdc;--rand:20px}
 @media (min-width:700px){:root{--rand:40px}}
 @media (min-width:1100px){:root{--rand:56px}}
@@ -86,7 +86,7 @@ h1,h2,p,dl,dd{margin:0}
 .fuss{border-top:1px solid var(--linie);padding-top:32px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.45;color:var(--grau)}
 @media (min-width:760px){.abschluss + .fuss,.fuss{margin-top:0}.fuss{font-size:15px}}
 .fuss a{text-decoration:none}
-.entwurf{margin-top:8px}
+.entwurf{margin-top:8px}.entwurf a{text-decoration:underline;text-underline-offset:3px}
 
 /* Handy quer: wenig Höhe, also kleinere Schilder (steht am Ende, damit es gilt) */
 @media (max-height:520px) and (orientation:landscape){
