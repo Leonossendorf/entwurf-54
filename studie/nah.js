@@ -4,8 +4,10 @@
    Optik: Aus einer Tiefenkarte des Fotos entsteht geringe Schärfentiefe wie bei einem lichtstarken Objektiv
    (die Schärfe wandert, der Rest wird weich) und ein kleiner seitlicher Versatz der Kamera (Raumtiefe).
    Nichts wird ins Bild gemalt: unscharfe Stellen sind Mischungen echter Nachbarpunkte des Fotos.
-   Führung: Die Fahrt läuft von selbst. Wer ins Bild tippt, zieht oder näher herangeht, hält sie an und führt selbst,
-   bis er sie fortsetzt. Was gerade gilt, steht im Schild. Die Maus allein bewirkt nichts: scharf gestellt wird nur per Tipp oder Klick.
+   Armaturen sind freigestellt und liegen als eigene Ebene über dem Hintergrund: scharf mit weicher, genauer Kante, sonst stufenlos unscharf.
+   Führung: Die Fahrt läuft von selbst und stellt selbst scharf; die Maus bewirkt dabei nichts. Wer ins Bild tippt, zieht oder näher
+   herangeht, hält sie an und erkundet selbst, bis er sie fortsetzt. Nur dann stellt die Maus scharf (dort, wo der Zeiger steht; am Handy
+   ein Tipp), und ein Rahmen am Zeiger zeigt es. Was gerade gilt, steht im Schild.
    Eigenes Skript ohne Bibliothek. Aufruf: Nah.verbinden() oder Nah.oeffnen({...}). */
 (function () {
   'use strict';
@@ -97,6 +99,7 @@
       if (s.optik && optikErlaubt()) {
         merkeBlob(s._basis + tiefeName(s.optik) + v); merkeBlob(s._basis + s.optik.deck.datei + v); merkeBlob(s._basis + s.optik.weich + v);
         for (var i = 0; i < s.optik.f.length; i++) merkeBlob(s._basis + stapelName(i) + v);
+        if (s.optik.dinge) { merkeBlob(s._basis + s.optik.dinge.farbe + v); merkeBlob(s._basis + s.optik.dinge.deck + v); }
       }
     }).catch(function () { o._vor = 0; });
   };
@@ -333,7 +336,7 @@
     return r;
   };
   // Kamera so nachführen, dass die sichtbare Fläche ganz im Foto liegt (nie ein leerer Rand)
-  P.maxNah = function (hand) { return this.dpr >= 1.5 ? (hand ? 2.2 : 1.6) : (hand ? 1.6 : 1.25); };   // Gerätepixel je Bildpunkt des Fotos
+  P.maxNah = function (hand) { return this.dpr >= 1.5 ? (hand ? 1.9 : 1.6) : (hand ? 1.3 : 1.25); };   // Gerätepixel je Bildpunkt des Fotos: nie so nah, dass das Korn des Fotos groß wird
   P.einpassen = function (st, grenze) {
     var K = this.K, W = this.W, H = this.H, k = this.sichtKasten(), m = 1, F, t;
     var maxZ = Math.log(K.f * (grenze || this.maxNah()) / this.dpr);   // nur wenig über die echten Bildpunkte hinaus
@@ -425,13 +428,14 @@
   P.zustand = function () {
     var ende = this.i >= this.n, selbst = !!this.frei, optik = !!this.optik || (!this.optikAus && !this.flach && !!this.s.optik);
     var maus = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    var offen = optik && this.offen !== false;      // in der Totale ist alles scharf, da gibt es nichts zu stellen
     var scharf = optik ? (maus ? 'Klicken: scharf stellen. ' : 'Tippen: scharf stellen. ') : '';
-    var tun = scharf + 'Ziehen: umsehen. ' + (maus ? 'Mausrad: näher heran.' : 'Zwei Finger: näher heran.');
+    var tun = (offen ? (maus && !this.ruhig ? 'Die Maus stellt scharf. ' : scharf) : '') + 'Ziehen: umsehen. ' + (maus ? 'Mausrad: näher heran.' : 'Zwei Finger: näher heran.');
     var lage = '', rest = '', e = this.s.ende || {};
     if (ende) rest = selbst ? tun : ((maus && e.hinweisMaus) || e.hinweis || '');
     else if (this.ruhig) rest = 'Weiter mit dem Pfeil. ' + scharf;
     else if (selbst) { lage = 'Angehalten.'; rest = tun; }
-    else { lage = 'Die Fahrt läuft von selbst.'; rest = maus ? 'Ins Bild klicken hält sie an.' : 'Ins Bild tippen hält sie an.'; }
+    else { lage = 'Die Fahrt läuft von selbst.'; rest = maus ? 'Ins Bild klicken hält sie an.' + (optik ? ' Dann stellt die Maus scharf.' : '') : 'Ins Bild tippen hält sie an.'; }
     if (lage + '|' + rest !== this.hinweisText) {
       this.hinweisText = lage + '|' + rest; this.hinweisEl.textContent = '';
       if (lage) { this.hinweisEl.appendChild(el('span', 'nah-lage', lage)); this.hinweisEl.appendChild(document.createTextNode(' ')); }
@@ -447,14 +451,34 @@
   };
   P.fortsetzen = function () {
     if (this.phase === 'zu' || this.phase === 'warte' || !this.frei) return;
-    if (this.nurPause && !this.flug && this.i < this.n) { this.frei = false; this.nurPause = false; this.zustand(); this.lauf(); return; }   // nur angehalten, nichts verstellt: genau dort weiter
+    if (this.nurPause && !this.flug && this.i < this.n) { this.frei = false; this.nurPause = false; this.fokHand = null; this.markeWeg(); this.zustand(); this.lauf(); return; }   // nur angehalten, nichts verstellt: genau dort weiter (die Schärfe stellt wieder die Fahrt)
     this.gehe(this.i);                // sonst zurück zur Station (am Ende: zum ganzen Bild), von dort läuft es weiter
   };
   P.zeigeMarke = function (sx, sy) {    // kurzes Zeichen an der Stelle, auf die die Kamera scharf stellt
     var m = this.scharfEl; m.style.left = (this.vw / 2 + sx) + 'px'; m.style.top = (this.vh / 2 + sy) + 'px';
+    m.classList.remove('nah-scharf-folgt'); m.classList.remove('nah-scharf-sucht'); this.dom.classList.remove('nah-folgt'); this.folgt = false;
     m.classList.remove('nah-scharf-an'); m.offsetWidth; m.classList.add('nah-scharf-an');
   };
-  P.markeWeg = function () { if (this.scharfEl) this.scharfEl.classList.remove('nah-scharf-an'); };
+  P.markeWeg = function () {
+    if (!this.scharfEl) return;
+    this.scharfEl.classList.remove('nah-scharf-an'); this.scharfEl.classList.remove('nah-scharf-folgt'); this.scharfEl.classList.remove('nah-scharf-sucht');
+    this.dom.classList.remove('nah-folgt'); this.folgt = false;
+  };
+  // Erkunden mit der Maus: Die Kamera stellt dorthin scharf, wo der Zeiger steht, und ein Rahmen am Zeiger zeigt es.
+  // Während die Fahrt läuft, bewirkt die Maus nichts: Dann stellt die Fahrt selbst scharf.
+  P.schwebe = function (sx, sy) {
+    if (!this.frei || !this.optik || this.ruhig || this.phase === 'zu' || this.auf < 1 || this.zeigerZahl > 0) return;
+    this.maus = { x: sx, y: sy };
+    if (this.fok.a < 0.25) { this.markeWeg(); this.lauf(); return; }      // in der Totale ist alles scharf: nichts zu stellen
+    var m = this.scharfEl; m.style.left = (this.vw / 2 + sx) + 'px'; m.style.top = (this.vh / 2 + sy) + 'px';
+    if (!this.folgt) { m.classList.remove('nah-scharf-an'); m.classList.add('nah-scharf-folgt'); this.dom.classList.add('nah-folgt'); this.folgt = true; }
+    this.lauf();
+  };
+  P.mausSchaerfe = function (st) {      // je Bild: Wohin zeigt die Maus gerade im Foto? (Die Kamera kann sich unter ihr bewegen.)
+    if (!this.folgt || !this.maus || this.zeigerZahl > 0) return;
+    var q = this.quelle(st, this.maus.x, this.maus.y); if (!q) return;
+    this.fokHand = this.schaerfeBei(klemme(q[0], 0, this.W), klemme(q[1], 0, this.H), 9 * K0(this, st) * this.dpr);
+  };
 
   P.haelt = function () { return this.phase === 'flug' || this.phase === 'halt' || this.phase === 'ende'; };
 
@@ -566,47 +590,67 @@
   P.glStart = function () {
     var opt = { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'default' };
     var gl = null, zwei = true, cv = this.cv, b = this;
-    try { if (Nah.ohneGL) throw 0; gl = cv.getContext('webgl2', opt); if (!gl) { zwei = false; gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt); } } catch (e) { gl = null; }
+    try { if (Nah.ohneGL) throw 0; gl = Nah.ohneZwei ? null : cv.getContext('webgl2', opt); if (!gl) { zwei = false; gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt); } } catch (e) { gl = null; }
     var ohne = function () { b.gl = null; b.dom.insertBefore(b.flachBild, b.cv); b.cv.style.display = 'none'; return false; };
     if (!gl) return ohne();
     this.gl = gl; this.zwei = zwei;
     // Ecke eines Rechtecks im Foto -> Bildschirm; v = Ort im Foto (Bildpunkte), wie ihn die unbewegte Kamera sieht
     var vs = 'EIN vec2 a;uniform mat3 m;uniform vec4 r;AUS vec2 v;' +
       'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=p;gl_Position=vec4(c.xy,0.0,c.z);}';
-    var fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
-      'uniform sampler2D s;uniform sampler2D T;uniform sampler2D Tw;uniform sampler2D S0;uniform sampler2D S1;uniform sampler2D D;' +
-      'uniform vec4 k;uniform vec4 kt;uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform vec2 tp;uniform float tz;uniform float sw;' +
-      'uniform float n;uniform float o;uniform float e;uniform float lb;EIN vec2 v;FARBE' +
-      'void main(){vec2 p=v;' +
-      // Raumtiefe: Die Kamera ist ein Stück versetzt, Nahes wandert dabei weiter als Fernes. Der Versatz folgt einer geglätteten Tiefe,
-      // in der jeder Gegenstand samt einem Saum um ihn herum eine Tiefe hat: Er bleibt starr, und an seinen Kanten reißt nichts auf.
-      // Der Hintergrund dicht neben ihm wird dafür ein wenig gedehnt. Gesucht ist die Stelle im Foto, die nach dem Versatz hier landet.
-      'if(n>0.5){float hs=HOLE(Tw,clamp(v/g,0.0,1.0)).r;for(int l=0;l<4;l++){hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;}p=clamp(v+hs*q,vec2(0.5),g-0.5);}' +
+    var kopf = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+    // Raumtiefe: Die Kamera ist ein Stück versetzt, Nahes wandert dabei weiter als Fernes. Der Versatz folgt einer geglätteten Tiefe,
+    // in der jeder Gegenstand samt einem Saum um ihn herum eine Tiefe hat: Er bleibt starr, und an seinen Kanten reißt nichts auf.
+    // Der Hintergrund dicht neben ihm wird dafür ein wenig gedehnt. Gesucht ist die Stelle im Foto, die nach dem Versatz hier landet.
+    var versatz = 'vec2 p=v;if(n>0.5){float hs=HOLE(Tw,clamp(v/g,0.0,1.0)).r;for(int l=0;l<4;l++){hs=HOLE(Tw,clamp((v+hs*q)/g,0.0,1.0)).r;}p=clamp(v+hs*q,vec2(0.5),g-0.5);}';
+    // Schärfe: Wie groß ist der Unschärfekreis an dieser Stelle? Scharf bleibt nur, was in der Schärfeebene liegt und nicht von Unscharfem davor überdeckt wird.
+    // Die Tiefenkarte hat drei Werte: Rot = Tiefe des Hintergrunds, Grün = dieselbe, Nahes etwas verbreitert (direkt an der Kante von etwas Unscharfem
+    // davor bleibt nichts scharf, sonst zöge sich eine scharfe Linie darum), Blau = hier steht ein freigestellter Gegenstand (eine Armatur).
+    // Wo so ein Gegenstand steht, zeigt das scharfe Foto ihn nur, solange er selbst in der Schärfe liegt (ob); sonst kommt er als eigene Ebene darüber.
+    var kern = 'float fuss;float scharf(vec2 w,float px){vec3 td=TIEFE(w);fuss=td.b;float coc=max(0.0,abs(td.r-f.x)-tz)*f.y;vec2 wc=clamp(w,hc,1.0-hc);' +
+      'float cv=mix(HOLE(D,d0.xy+wc*d0.zw).r,HOLE(D,d1.xy+wc*d1.zw).r,f.z);' +
+      'float cn=max(0.0,td.g-f.x-tz)*f.y;' +
+      'float so=mix(1.0,px<ob.x?ob.y:ob.z,td.b);' +
+      'return (1.0-smoothstep(0.7,2.2,coc))*(1.0-cv)*(1.0-smoothstep(1.0,3.0,cn))*sw*so;}';
+    var fs = kopf + 'uniform sampler2D s;uniform sampler2D T;uniform sampler2D Tw;uniform sampler2D S0;uniform sampler2D S1;uniform sampler2D D;' +
+      'uniform vec4 k;uniform vec4 kt;uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform vec3 ob;uniform float tz;uniform float sw;' +
+      'uniform float n;uniform float o;uniform float e;uniform float lb;EIN vec2 v;FARBE HELFER' + kern +
+      'void main(){' + versatz +
       'if(p.x<k.x-0.5||p.y<k.y-0.5||p.x>k.z+0.5||p.y>k.w+0.5)discard;' +
       'vec2 w=p/g;float sh=1.0;' +
-      // Schärfe: Wie groß ist der Unschärfekreis an dieser Stelle? Scharf bleibt nur, was in der Schärfeebene liegt und nicht von Unscharfem davor überdeckt wird.
-      'if(f.w>0.002){float dn=TIEFE(w);float coc=max(0.0,abs(dn-f.x)-tz)*f.y;vec2 wc=clamp(w,hc,1.0-hc);' +
-      'float cv=mix(HOLE(D,d0.xy+wc*d0.zw).r,HOLE(D,d1.xy+wc*d1.zw).r,f.z);' +
-      // Direkt an der Kante eines unscharfen Gegenstands davor bleibt nichts scharf: sonst zöge sich eine scharfe Linie um ihn, während die Schärfe wandert
-      'float dm=max(max(TIEFE(w+vec2(tp.x,0.0)),TIEFE(w-vec2(tp.x,0.0))),max(TIEFE(w+vec2(0.0,tp.y)),TIEFE(w-vec2(0.0,tp.y))));' +
-      'float cn=max(0.0,dm-f.x-tz)*f.y;' +
-      'sh=mix(1.0,(1.0-smoothstep(0.7,2.2,coc))*(1.0-cv)*(1.0-smoothstep(1.0,3.0,cn))*sw,f.w);}' +
+      'if(f.w>0.002){sh=mix(1.0,scharf(w,p.x),f.w);}' +
       'float al=o*(e>0.5?1.0:sh);if(al<0.004)discard;' +
       'vec2 t=(p-k.xy)*kt.xy+kt.zw;vec3 c=KACHEL;' +
       'if(e>0.5&&sh<0.998){vec3 bl=mix(HOLE(S0,w).rgb,HOLE(S1,w).rgb,f.z);c=mix(bl,c,sh);}' +
       'ZIEL=vec4(c*al,al);}';
+    // Die freigestellten Gegenstände (Armaturen) als eigene Ebene über dem Hintergrund: Eigenfarbe F und Deckkraft A in voller Auflösung.
+    // Unscharf wird die Ebene hier selbst gerechnet, stufenlos nach ihrem Abstand zur Schärfeebene: 16 Proben auf einer Kreisscheibe.
+    // Gemischt wird im Licht (nicht in den gespeicherten Farbwerten), damit eine dunkle Armatur vor hellem Grund so schmal bleibt wie im Foto.
+    // bg ist der Hintergrund an dieser Stelle (aus dem Schärfestapel); ausgegeben wird, was darüber gelegt genau das gemischte Bild ergibt.
+    var fd = kopf + 'uniform sampler2D T;uniform sampler2D Tw;uniform sampler2D S0;uniform sampler2D S1;uniform sampler2D D;uniform sampler2D F;uniform sampler2D A;' +
+      'uniform vec4 f;uniform vec4 d0;uniform vec4 d1;uniform vec2 g;uniform vec2 q;uniform vec2 hc;uniform vec3 ob;uniform float tz;uniform float sw;uniform float n;' +
+      'uniform vec4 oa;uniform vec2 ou;EIN vec2 v;FARBE HELFER' + kern +
+      'void main(){' + versatz +
+      'vec2 uv=(p-oa.xy)*oa.zw;vec3 cs=vec3(0.0);float da=0.0;' +
+      'if(ou.x<0.3){vec3 c=NIMM(F,uv,ou.y).rgb;da=NIMM(A,uv,ou.y).r;cs=c*c*da;}' +
+      'else{for(int i=0;i<16;i++){float fi=float(i);float rr=sqrt((fi+0.5)/16.0)*ou.x;float th=fi*2.3999632;vec2 t=uv+vec2(cos(th),sin(th))*rr*oa.zw;' +
+      'vec3 c=NIMM(F,t,ou.y).rgb;float al=NIMM(A,t,ou.y).r;cs+=c*c*al;da+=al;}cs*=0.0625;da*=0.0625;}' +
+      'if(da<0.003)discard;' +
+      'vec2 w=p/g;float s1=scharf(w,p.x);float wg=f.w*(1.0-s1*fuss);' +
+      'vec3 bg=mix(HOLE(S0,w).rgb,HOLE(S1,w).rgb,f.z);' +
+      'vec3 og=sqrt(bg*bg*(1.0-da)+cs);' +
+      'ZIEL=vec4((og-bg*(1.0-da))*wg,da*wg);}';
     // Das einfache Programm: die Kamera ohne Optik. Es ist sehr sparsam und läuft auch dort, wo das große zu schwer ist.
     var vs1 = 'EIN vec2 a;uniform mat3 m;uniform vec4 r;uniform vec4 k;uniform vec4 kt;AUS vec2 v;' +
       'void main(){vec2 p=mix(r.xy,r.zw,a);vec3 c=m*vec3(p,1.0);v=(p-k.xy)*kt.xy+kt.zw;gl_Position=vec4(c.xy,0.0,c.z);}';
-    var fs1 = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+    var fs1 = kopf +
       'uniform sampler2D s;uniform float o;uniform float bi;EIN vec2 v;FARBE void main(){vec3 c=NIMM(s,v,bi).rgb;ZIEL=vec4(c*o,o);}';
     function fuer(q, frag, helfer) {
       if (zwei) return '#version 300 es\n' + q.replace(/EIN/g, 'in').replace(/AUS/g, 'out').replace('FARBE', 'out vec4 farbe;').replace('ZIEL', 'farbe')
-        .replace(/TIEFE\(/g, 'tiefe(').replace(/HOLE\(/g, 'hole(').replace('NIMM(', 'texture(')
-        .replace('void main', frag && helfer ? 'float tiefe(vec2 x){return textureLod(T,x,0.0).r;}vec4 hole(sampler2D x,vec2 y){return textureLod(x,y,0.0);}void main' : 'void main')
+        .replace(/TIEFE\(/g, 'tiefe(').replace(/HOLE\(/g, 'hole(').replace(/NIMM\(/g, 'texture(')
+        .replace('HELFER', frag && helfer ? 'vec3 tiefe(vec2 x){return textureLod(T,x,0.0).rgb;}vec4 hole(sampler2D x,vec2 y){return textureLod(x,y,0.0);}' : '')
         .replace('KACHEL', 'textureGrad(s,t,dFdx(v)*kt.xy*lb,dFdy(v)*kt.xy*lb).rgb');
       return q.replace(/EIN/g, frag ? 'varying' : 'attribute').replace(/AUS/g, 'varying').replace('FARBE', '').replace('ZIEL', 'gl_FragColor')
-        .replace(/TIEFE\(/g, 'tiefe(').replace('NIMM(', 'texture2D(').replace('void main', frag && helfer ? 'float tiefe(vec2 x){return texture2D(T,x).r;}void main' : 'void main')
+        .replace(/TIEFE\(/g, 'tiefe(').replace(/NIMM\(/g, 'texture2D(').replace('HELFER', frag && helfer ? 'vec3 tiefe(vec2 x){return texture2D(T,x).rgb;}' : '')
         .replace(/HOLE\(/g, 'texture2D(').replace('KACHEL', 'texture2D(s,t).rgb');
     }
     var fehl = '';
@@ -625,10 +669,20 @@
     var p = this.p0 = this.s.optik && optikErlaubt() ? programm(vs, fs, true) : null;
     if (p) {
       gl.useProgram(p);
-      var u = this.u = orte(p, ['m', 'r', 'k', 'kt', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'o', 'e', 'lb', 's', 'T', 'Tw', 'S0', 'S1', 'D', 'tz', 'tp', 'sw']);
+      var u = this.u = orte(p, ['m', 'r', 'k', 'kt', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'o', 'e', 'lb', 's', 'T', 'Tw', 'S0', 'S1', 'D', 'tz', 'ob', 'sw']);
       gl.uniform1i(u.s, 0); gl.uniform1i(u.T, 1); gl.uniform1i(u.S0, 2); gl.uniform1i(u.S1, 3); gl.uniform1i(u.D, 4); gl.uniform1i(u.Tw, 5);
       gl.uniform2f(u.g, this.W, this.H); gl.uniform1f(u.lb, Math.pow(2, -0.3)); gl.uniform2f(u.hc, 0, 0);
-      gl.uniform4f(u.f, 0, 0, 0, 0); gl.uniform2f(u.q, 0, 0); gl.uniform1f(u.n, 0);
+      gl.uniform4f(u.f, 0, 0, 0, 0); gl.uniform2f(u.q, 0, 0); gl.uniform1f(u.n, 0); gl.uniform3f(u.ob, 0, 1, 1);
+      if (this.s.optik.dinge) {       // das Programm für die Armaturen; baut es ein Gerät nicht, bleibt es bei der einfachen Kamera
+        var p2 = this.p2 = programm(vs, fd, true);
+        if (!p2) p = this.p0 = null;
+        else {
+          gl.useProgram(p2);
+          var u2 = this.u2 = orte(p2, ['m', 'r', 'f', 'd0', 'd1', 'g', 'q', 'hc', 'n', 'T', 'Tw', 'S0', 'S1', 'D', 'F', 'A', 'tz', 'ob', 'sw', 'oa', 'ou']);
+          gl.uniform1i(u2.T, 1); gl.uniform1i(u2.S0, 2); gl.uniform1i(u2.S1, 3); gl.uniform1i(u2.D, 4); gl.uniform1i(u2.Tw, 5); gl.uniform1i(u2.F, 6); gl.uniform1i(u2.A, 7);
+          gl.uniform2f(u2.g, this.W, this.H); gl.uniform2f(u2.hc, 0, 0);
+        }
+      }
     }
     var puf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, puf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -640,15 +694,17 @@
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); b.schliessen(true); });
     return true;
   };
-  P.textur = function (bild, art) {     // art: 'L' = Graustufen (Tiefe, Deckung), 'glatt' = ohne Verkleinerungsstufen
-    var gl = this.gl, t = gl.createTexture(), fm = art === 'L' ? gl.LUMINANCE : gl.RGBA;
+  // art: 'L' = Graustufen (Deckung), 'RGB' = drei Werte (Tiefe), 'glatt' = ohne Verkleinerungsstufen,
+  // 'stufen' und 'Lstufen' = immer mit Verkleinerungsstufen (das Bild hat dafür Kantenlängen aus Zweierpotenzen)
+  P.textur = function (bild, art) {
+    var gl = this.gl, t = gl.createTexture(), fm = art === 'L' || art === 'Lstufen' ? gl.LUMINANCE : art === 'RGB' ? gl.RGB : gl.RGBA;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, fm, fm, gl.UNSIGNED_BYTE, bild);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (this.zwei && !art) {
+    if (art === 'stufen' || art === 'Lstufen' || (this.zwei && !art)) {
       gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      if (this.aniso && !art) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     if (bild.close) try { bild.close(); } catch (e) {}
     return t;
@@ -660,6 +716,7 @@
     var hol = function (name) { return holeBlob(basis + name + v).then(alsBild); };
     teile.push(hol(tiefeName(o))); teile.push(hol(o.deck.datei)); teile.push(hol(o.weich));
     for (i = 0; i < o.f.length; i++) teile.push(hol(stapelName(i)));
+    if (o.dinge) { teile.push(hol(o.dinge.farbe)); teile.push(hol(o.dinge.deck)); }
     Promise.all(teile).then(function (r) { if (aktiv !== b || !b.gl) return; b.optikRoh = r; b.optikTeil = { st: [] }; b.lauf(); },
       function () { b.optikAus = true; if (aktiv === b) { b.beschrifte(Math.max(0, b.i)); b.lauf(); } });
   };
@@ -678,18 +735,36 @@
         for (var i = 0; i < fe.length; i++) fe[i] = d[i * 4];
       } catch (e) { this.feld = null; }
       tl.tb = r[0].width || 3120; tl.th = r[0].height || 2080;
-      tl.tiefe = this.textur(r[0], 'L');
+      tl.tiefe = this.textur(r[0], 'RGB');
     } else if (j === 1) tl.deck = this.textur(r[1], 'L');
     else if (j === 2) tl.weich = this.textur(r[2], 'L');
-    else tl.st.push(this.textur(r[j], 'glatt'));
+    else if (j < 3 + o.f.length) tl.st.push(this.textur(r[j], 'glatt'));
+    else if (j === 3 + o.f.length) tl.dingF = this.textur(r[j], 'stufen');
+    else {
+      try {                             // die Deckkraft der Armaturen auch im Speicher: So weiß die Kamera, ob der Zeiger auf einer steht
+        var c2 = document.createElement('canvas'); c2.width = o.dinge.b; c2.height = o.dinge.h;
+        var x2 = c2.getContext('2d', { willReadFrequently: true }); x2.drawImage(r[j], 0, 0);
+        var d2 = x2.getImageData(0, 0, o.dinge.b, o.dinge.h).data, f2 = this.dingFeld = new Uint8Array(o.dinge.b * o.dinge.h);
+        for (var i2 = 0; i2 < f2.length; i2++) f2[i2] = d2[i2 * 4];
+      } catch (e) { this.dingFeld = null; }
+      tl.dingA = this.textur(r[j], 'Lstufen');
+    }
     tl.j = j + 1;
     if (tl.j < r.length) return;
     this.optikRoh = null;
-    if (!this.feld) { this.optikAus = true; return; }
+    if (!this.feld || (o.dinge && !this.p2)) { this.optikAus = true; return; }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tl.tiefe); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tl.deck);
-    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, tl.weich); gl.activeTexture(gl.TEXTURE0);
-    gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h); gl.uniform2f(this.u.tp, 1.5 / tl.tb, 1.5 / tl.th);
-    this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02 };
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, tl.weich);
+    if (o.dinge) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tl.dingF); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tl.dingA); }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(this.p0); gl.uniform2f(this.u.hc, 0.5 / o.deck.b, 0.5 / o.deck.h);
+    if (o.dinge) { gl.useProgram(this.p2); gl.uniform2f(this.u2.hc, 0.5 / o.deck.b, 0.5 / o.deck.h); }
+    this.optik = { st: tl.st, f: o.f, A: o.A, dmax: o.dmax, deck: o.deck, zone: o.zone || 0, fahrt: o.fahrt || 0.02, dinge: o.dinge || null };
+    if (o.dinge) {                      // Grenze zwischen den Armaturen (von links nach rechts): Links und rechts davon gilt je eine
+      var tt = o.dinge.teile.slice().sort(function (p, q) { return p.kasten[0] - q.kasten[0]; });
+      this.optik.links = tt[0]; this.optik.rechts = tt[1] || tt[0];
+      this.optik.grenze = tt[1] ? (tt[0].kasten[2] + tt[1].kasten[0]) / 2 : 1e9;
+    }
     this.fok.f = this.schaerfeZiel(jetzt()); this.fokG = {};
     this.optikSeit = this.phase === 'warte' ? -1e9 : jetzt();      // mitten in der Fahrt fertig geworden: weich einblenden, nicht umspringen
   };
@@ -700,14 +775,32 @@
     l.sort(function (a, c) { return a - c; });
     return (l[3] + l[4] + l[5]) / 765;
   };
+  P.dingBei = function (qx, qy, tol) {  // steht an diesem Ort im Foto eine freigestellte Armatur? tol: so weit daneben zählt noch (Bildpunkte des Fotos)
+    var dg = this.optik && this.optik.dinge, fe = this.dingFeld; if (!dg || !fe) return null;
+    for (var i = 0; i < dg.teile.length; i++) {
+      var t = dg.teile[i], k = t.kasten; if (qx < k[0] - tol || qy < k[1] - tol || qx > k[2] + tol || qy > k[3] + tol) continue;
+      for (var j = 0; j < 17; j++) {
+        var rr = j === 0 ? 0 : j < 9 ? tol / 2 : tol, x = Math.round(qx + Math.cos(j * 0.7854) * rr), y = Math.round(qy + Math.sin(j * 0.7854) * rr);
+        if (x < k[0] || y < k[1] || x >= k[2] || y >= k[3]) continue;
+        if (fe[(y - k[1] + t.ort[1]) * dg.b + (x - k[0] + t.ort[0])] > 127) return t;
+        if (!tol) break;
+      }
+    }
+    return null;
+  };
+  P.schaerfeBei = function (qx, qy, tol) {   // Tiefe, auf die die Kamera scharf stellt, wenn sie auf diesen Ort im Foto zielt
+    var d = this.dingBei(qx, qy, tol || 0); return d ? d.tiefe : this.tiefeBei(qx, qy);
+  };
   P.schaerfeZiel = function (t) {       // worauf die Kamera jetzt scharf stellt
     this.fokEil = false;
     if (this.fokHand != null) { this.fokEil = true; return this.fokHand; }      // der Besucher hat scharf gestellt: das gilt, bis es weitergeht
-    var i = klemme(this.i, 0, this.n - 1), a = this.s.stationen[i], p = (this.hoch && a.hoch && a.hoch.scharf) || a.scharf;
-    if (!p) return this.tiefeBei(a.x, a.y);
-    var f0 = this.tiefeBei(p[0][0], p[0][1]); if (p.length < 2) return f0;
-    var f1 = this.tiefeBei(p[1][0], p[1][1]); if (this.i >= this.n) return f1;
-    var e = this.phase === 'halt' ? weich((this.haltZeit - 0.6) / Math.max(0.6, this.haltDauer * 0.62)) : (this.flug || this.phase === 'auf' ? 0 : 1);
+    var b = this, i = klemme(this.i, 0, this.n - 1), a = this.s.stationen[i], p = (this.hoch && a.hoch && a.hoch.scharf) || a.scharf;
+    var wert = function (e) { return typeof e === 'number' ? e : b.schaerfeBei(e[0], e[1]); };      // ein Ort im Foto oder gleich eine Tiefe
+    if (!p) return this.schaerfeBei(a.x, a.y);
+    var f0 = wert(p[0]); if (p.length < 2) return f0;
+    var f1 = wert(p[1]); if (this.i >= this.n) return f1;
+    var zg = a.zug || [0.6, Math.max(0.6, this.haltDauer * 0.62)];      // wann die Schärfe wandert: Beginn und Dauer in Sekunden nach der Ankunft
+    var e = this.ruhig ? 1 : this.phase === 'halt' ? weich((this.haltZeit - zg[0]) / zg[1]) : (this.flug || this.phase === 'auf' ? 0 : 1);      // ruhige Fassung: gleich auf dem Motiv
     return misch(f0, f1, e);
   };
   P.optikSchritt = function (st, dt, t) {
@@ -718,6 +811,8 @@
     if (this.blendeFuer !== sl) { for (j = 0; j < this.n; j++) zn = Math.min(zn, this.zielVon(j).z); this.blendeFuer = sl; this.blendeZ = zn; this.blendeZ0 = Math.max(minZ, this.zielVon(this.n).z); }
     var z0 = this.blendeZ0, auf = glatt(0.12, 0.85, (st.z - z0) / Math.max(0.25, this.blendeZ - z0));   // 0 im Ruhebild (Anfang und Schluss), 1 an den Stationen
     var ein = this.ruhig ? 1 : weich((t - this.optikSeit) / 900); auf *= ein; if (ein < 1) schubLebt = 1;
+    var offen = auf > 0.25; if (offen !== this.offen) { this.offen = offen; this.zustand(); if (!offen && this.folgt) this.markeWeg(); }
+    if (this.frei) this.mausSchaerfe(st);
     var zf = this.schaerfeZiel(t), zx = 0, zy = 0, bew = 0;
     if (!this.ruhig && this.phase !== 'zu') {
       var mas = 0.3 + 0.7 * auf, i = this.i, a = i >= 0 && i < this.n ? this.s.stationen[i] : null, s = 0;
@@ -744,15 +839,21 @@
       if (fo.w > 0.001) bew = 1; else fo.w = 0;
     }
     fo.a = auf;
+    var sucht = !!this.folgt && Math.abs(fo.f - zf) > 0.02;      // der Rahmen am Zeiger ist etwas weiter, solange die Kamera noch scharf stellt
+    if (sucht !== this.sucht) { this.sucht = sucht; this.scharfEl.classList.toggle('nah-scharf-sucht', sucht); }
     return bew || schubLebt ? (Math.abs(fo.f - zf) > 0.004 ? 2 : 1) : 0;
   };
-  P.tipp = function (sx, sy) {          // ins Bild getippt: Die Fahrt hält an. Aus der Nähe stellt die Kamera dort scharf, aus der Ferne geht sie dorthin.
+  P.tipp = function (sx, sy, finger) {  // ins Bild getippt: Die Fahrt hält an. Aus der Nähe stellt die Kamera dort scharf, aus der Ferne geht sie dorthin.
     var q = this.quelle(this.z, sx, sy); if (!q) return;
     q[0] = klemme(q[0], 0, this.W); q[1] = klemme(q[1], 0, this.H);
     var zNah = this.zielVon(0).z - 0.1, nah = this.z.z >= zNah - 0.3;
     this.uebernehmen(); this.nurPause = false;
-    if (this.optik) this.fokHand = this.tiefeBei(q[0], q[1]);
-    if (nah) { if (this.optik) this.zeigeMarke(sx, sy); this.lauf(); return; }
+    if (this.optik) this.fokHand = this.schaerfeBei(q[0], q[1], (finger ? 15 : 9) * K0(this, this.z) * this.dpr);      // eine schmale Armatur trifft man auch knapp daneben
+    if (nah) {
+      if (this.optik && !finger && !this.ruhig) { this.schwebe(sx, sy); if (!this.folgt) this.zeigeMarke(sx, sy); }      // Maus: der Rahmen bleibt am Zeiger
+      else if (this.optik) this.zeigeMarke(sx, sy);                                                                        // Finger: kurzes Zeichen an der Stelle
+      this.lauf(); return;
+    }
     var K = this.K, k = this.sichtKasten(), dx = (q[0] - K.cx) / K.f, dy = (q[1] - K.cy) / K.f, st = kopie(this.zielSt);
     st.z = Math.max(st.z, zNah);
     if (this.flach) { var F = Math.exp(st.z); st.ox = k.x - F * dx; st.oy = k.y - F * dy; }
@@ -790,9 +891,16 @@
       var fs = op.f, i0 = 0, dk = op.deck; while (i0 < fs.length - 2 && fo.f > fs[i0 + 1]) i0++;
       var mi = klemme((fo.f - fs[i0]) / (fs[i0 + 1] - fs[i0]), 0, 1), i1 = i0 + 1;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, op.st[i0]); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, op.st[i1]); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform4f(u.f, fo.f, op.A / fein, mi, fo.a); gl.uniform1f(u.tz, op.zone); gl.uniform1f(u.sw, 1 - (fo.w || 0));
-      gl.uniform4f(u.d0, (i0 % dk.spalten) / dk.spalten, Math.floor(i0 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
-      gl.uniform4f(u.d1, (i1 % dk.spalten) / dk.spalten, Math.floor(i1 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen);
+      var D0 = [(i0 % dk.spalten) / dk.spalten, Math.floor(i0 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen];
+      var D1 = [(i1 % dk.spalten) / dk.spalten, Math.floor(i1 / dk.spalten) / dk.zeilen, 1 / dk.spalten, 1 / dk.zeilen];
+      // Armaturen: Unschärfekreis jeder Armatur (Bildpunkte des Fotos) und wie weit das scharfe Foto sie noch selbst zeigt
+      var ob = [0, 1, 1], kreis = function (tl) { return op.A * Math.max(0, Math.abs(tl.tiefe - fo.f) - op.zone); };
+      if (op.dinge) ob = [op.grenze, 1 - glatt(0.7, 2.2, kreis(op.links) / fein), 1 - glatt(0.7, 2.2, kreis(op.rechts) / fein)];
+      var setze = function (u) {
+        gl.uniform4f(u.f, fo.f, op.A / fein, mi, fo.a); gl.uniform1f(u.tz, op.zone); gl.uniform1f(u.sw, 1 - (fo.w || 0));
+        gl.uniform4f(u.d0, D0[0], D0[1], D0[2], D0[3]); gl.uniform4f(u.d1, D1[0], D1[1], D1[2], D1[3]); gl.uniform3f(u.ob, ob[0], ob[1], ob[2]);
+      };
+      setze(u);
     }
     gl.uniform2f(u.q, qx, qy); gl.uniform1f(u.n, n); this.schritte = n;
     // Stufe 2: das ganze Foto (und, wo unscharf, der Schärfestapel)
@@ -819,6 +927,22 @@
         gl.bindTexture(gl.TEXTURE_2D, ka.tex);
         gl.uniform4f(u.r, x * kq - ex, y * kq - ex, (x + 1) * kq + ex, (y + 1) * kq + ex); gl.uniform4f(u.k, x * kq, y * kq, (x + 1) * kq, (y + 1) * kq);
         gl.uniform1f(u.o, o * deck);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+    // Die Armaturen als eigene Ebene darüber: scharf mit weicher, genauer Kante, sonst so unscharf, wie es ihr Abstand zur Schärfeebene verlangt
+    if (!einfach && op.dinge && fo.a > 0.002) {
+      var u2 = this.u2, dg = op.dinge, lam = Math.log(fein) / Math.LN2;
+      gl.useProgram(this.p2); gl.uniformMatrix3fv(u2.m, false, this.matrix(st)); setze(u2);
+      gl.uniform2f(u2.q, qx, qy); gl.uniform1f(u2.n, n);
+      for (var di = 0; di < dg.teile.length; di++) {
+        var tl = dg.teile[di], kk = tl.kasten, rk = kreis(tl), rd2 = rk * 1.1 + ex + 2;
+        if (kk[2] + rd2 < r.x0 - ex || kk[0] - rd2 > r.x1 + ex || kk[3] + rd2 < r.y0 - ex || kk[1] - rd2 > r.y1 + ex) continue;      // nicht im Bild
+        // Verkleinerungsstufe: Jede der 16 Proben soll etwa ein Viertel der Scheibe abdecken, dann wird die Unschärfe glatt
+        var stufe = rk < 0.3 ? -0.3 : Math.max(0, Math.log(Math.max(1, 0.5 * rk)) / Math.LN2 - lam);
+        gl.uniform4f(u2.r, kk[0] - rd2, kk[1] - rd2, kk[2] + rd2, kk[3] + rd2);
+        gl.uniform4f(u2.oa, kk[0] - tl.ort[0], kk[1] - tl.ort[1], 1 / dg.b, 1 / dg.h);
+        gl.uniform2f(u2.ou, rk * 0.93, stufe);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }
@@ -916,20 +1040,24 @@
       if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
       if (e.target && e.target.closest && e.target.closest('.nah-schild,.nah-zu')) return;
       b.handZoom(-e.deltaY * (e.deltaMode === 1 ? 32 : 1) * (e.ctrlKey ? 0.01 : 0.0024), e.clientX - b.vw / 2, e.clientY - b.vh / 2);   // das Rad geht näher heran oder zurück
+      if (b.mausDa) b.schwebe(e.clientX - b.vw / 2, e.clientY - b.vh / 2);
     }, { passive: false });
 
-    // Finger und Maus: ziehen = sich umsehen, zwei Finger oder Rad = näher heran, kurzes Tippen = scharf stellen. Die Maus ohne Taste bewirkt nichts.
+    // Finger und Maus: ziehen = sich umsehen, zwei Finger oder Rad = näher heran, kurzes Tippen = scharf stellen.
+    // Die Maus ohne Taste: Während die Fahrt läuft, bewirkt sie nichts. Wer angehalten hat und erkundet, stellt mit ihr scharf.
     var fl = this.flach ? this.flachBild : this.cv;
     an(fl, 'pointerdown', function (e) {
       if (b.phase === 'zu' || b.phase === 'warte' || b.auf < 1) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       try { fl.setPointerCapture(e.pointerId); } catch (x) {}
       b.zeiger[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: jetzt(), weit: 0 };
-      b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0; b.lauf();
+      b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0; if (b.folgt && e.pointerType !== 'mouse') b.markeWeg(); b.lauf();      // Maus: der Rahmen bleibt beim Klick stehen und geht erst beim Ziehen weg
     });
+    an(fl, 'pointerleave', function (e) { if (e.pointerType === 'mouse') { b.mausDa = false; if (b.folgt && !b.zeiger[e.pointerId]) b.markeWeg(); } });
     an(fl, 'pointermove', function (e) {
       var z = b.zeiger[e.pointerId];
-      if (!z) return;
+      if (e.pointerType === 'mouse') b.mausDa = true;
+      if (!z) { if (e.pointerType === 'mouse') b.schwebe(e.clientX - b.vw / 2, e.clientY - b.vh / 2); return; }
       var dx = e.clientX - z.x, dy = e.clientY - z.y; z.x = e.clientX; z.y = e.clientY;
       z.weit = Math.max(z.weit, Math.abs(z.x - z.x0) + Math.abs(z.y - z.y0));
       var ids = Object.keys(b.zeiger);
@@ -949,8 +1077,9 @@
       var z = b.zeiger[e.pointerId]; if (!z) return;
       delete b.zeiger[e.pointerId]; b.zeigerZahl = Object.keys(b.zeiger).length; b.abstand = 0;
       if (e.type === 'pointerup' && z.weit <= 8 && jetzt() - z.t0 < 450 && b.zeigerZahl === 0) {
-        b.tipp(e.clientX - b.vw / 2, e.clientY - b.vh / 2);
+        b.tipp(e.clientX - b.vw / 2, e.clientY - b.vh / 2, e.pointerType !== 'mouse');
       }
+      else if (e.type === 'pointerup' && e.pointerType === 'mouse' && b.zeigerZahl === 0) b.schwebe(e.clientX - b.vw / 2, e.clientY - b.vh / 2);
       b.lauf();
     };
     an(fl, 'pointerup', hoch); an(fl, 'pointercancel', hoch);

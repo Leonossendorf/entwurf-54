@@ -25,6 +25,11 @@
 .nah-scharf-an{animation:nah-scharf 1s cubic-bezier(.2,.7,.2,1) both}
 .nah-ruhig .nah-scharf-an{animation-name:nah-scharf-ruhig}
 .nah-geht .nah-scharf{display:none}
+/* Erkunden mit der Maus: Der Rahmen folgt dem Zeiger und zeigt, wohin die Kamera scharf stellt. Solange sie noch stellt, ist er etwas weiter. */
+.nah-scharf-folgt{opacity:.95;width:46px;height:46px;margin:-23px 0 0 -23px;transition:transform .22s cubic-bezier(.2,.7,.2,1),opacity .22s}
+.nah-scharf-folgt::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#fff}
+.nah-scharf-folgt.nah-scharf-sucht{transform:scale(1.24);opacity:.6}
+.nah.nah-folgt .nah-bild{cursor:none}
 @keyframes nah-scharf{0%{opacity:0;transform:scale(1.4)}20%{opacity:1;transform:scale(1)}68%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @keyframes nah-scharf-ruhig{0%{opacity:1}68%{opacity:1}100%{opacity:0}}
 
