@@ -1,19 +1,18 @@
 (function (w, d) {
 'use strict';
 var K = w.Krumme;
-var B = 1560, H = 1040, D0 = 0.3;                               // D0: diese Tiefe bleibt beim Seitblick stehen (Regal, Geraetewand)
-var Q = 55, QHOCH = 80, DMAX = 0.99;                            // groesster Seitblick in u (Rechner, hochkant), groesste Tiefe im Bild
+var B = 1560, H = 1040, D0 = 0.3;                               // D0: diese Tiefe bleibt beim Seitblick stehen (Geraetewand, Tisch)
+var Q = 50, QHOCH = 66, DMAX = 0.99;                            // groesster Seitblick in u (Rechner, hochkant), groesste Tiefe im Bild
 var WINK = 2.2, FLUG = 1.5;                                     // Dauer des Auftakts und des Wegs in eine Nahsicht (s)
-var HAHN = [963, 448, 124, 220];                                // Kasten der Armatur in u: links, oben, breit, hoch
+var HAHN = [963, 448, 124, 220], HAHN2 = [396, 482, 56, 76], D2 = 0.328;   // Kaesten der grossen und der kleinen Armatur in u (links, oben, breit, hoch), Tiefe der kleinen
+var SCHICHT = [null, [733, 543, 1084, 585], [281, 528, 1216, 1040], [346, 0, 1047, 436]];
 var HOCH = '(max-aspect-ratio: 1/1)';
-var REGAL = [-10, 414.3, 353, 414.3, 366, 415.4, 425.4, 418.6, 425.6, 415.6, 520, 399.4, 545.4, 400.2, 545.8, 394.6, 628, 384.4, 634.4, 386.2, 635.4, 380.6, 737, 364.2, 761.2, 366, 761.5, 359.6, 928, 331.8, 949.6, 336.9, 950.8, 328.9, 1023, 316.2, 1032, 314.6, 1570, 314.6];
-var INSEL = [-20, 535.3, 281, 535.3, 300, 533, 415, 530.6, 480, 531, 640, 547, 760, 558, 800, 562.4, 860, 567.8, 900, 571.3, 985, 579.8, 1040, 585.6, 1100, 591.8, 1135, 594.6, 1180, 598.7, 1212, 602.2, 1600, 602.2];
 var BP = [876.5, 635.8, 1038.5, 589.5, 1178.5, 602.5, 1056.5, 666.3], BD = [0.7536, 0.5268, 0.5905];
 var DF = BD[0] + (BD[1] - BD[0]) * (996 - BP[0]) / (BP[2] - BP[0]);   // Tiefe der Armatur = Beckenboden an ihrem Fuss
 var NAH = {
-becken: { c: [1030, 584], m: [360, 240], k: [700, 380, 740, 420], weg: [70, 64], q: 32, feld: [850, 450, 1225, 900] },
-regal: { c: [790, 236], m: [560, 330], k: [300, 0, 880, 450], weg: [130, 100], q: 46, feld: [350, 40, 1085, 425] },
-geraete: { c: [372, 476], m: [400, 236], k: [40, 280, 680, 420], weg: [70, 90], q: 46, feld: [0, 330, 480, 625] }
+becken: { c: [1030, 584], m: [360, 240], k: [700, 380, 740, 420], weg: [70, 64], q: 32 },
+regal: { c: [790, 236], m: [560, 330], k: [300, 0, 880, 450], weg: [130, 100], q: 40 },
+geraete: { c: [372, 476], m: [400, 236], k: [40, 280, 680, 420], weg: [70, 90], q: 46 }
 };
 var jetzt = null;
 var ECK = '#version 300 es\nuniform vec4 feld;void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(feld.xy,feld.zw,k),0.,1.);}';
@@ -24,21 +23,21 @@ var l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, ny = -(b[0
 if (nx * (g[0] - a[0]) + ny * (g[1] - a[1]) > 0) { nx = -nx; ny = -ny; }
 return 'vec3(' + nx.toFixed(6) + ',' + ny.toFixed(6) + ',' + (nx * a[0] + ny * a[1]).toFixed(4) + ')';
 }
-var FOTO = GEMEIN + 'uniform sampler2D foto,tiefe,linie,nah0,nah1;uniform vec4 kachel0,kachel1;uniform vec4 korn;uniform vec2 da;\n' +
+var FOTO = GEMEIN + 'uniform sampler2D foto,tiefe,nah0,nah1,maske,fuell;uniform vec4 kachel0,kachel1;uniform vec4 korn;uniform vec2 da;uniform int schicht;\n' +
 'const vec2 G=vec2(1560.,1040.);const vec3 E[4]=vec3[4](' + [0, 1, 2, 3].map(kante).join(',') + ');\n' +
-'vec2 linbei(float x){x=clamp(x,0.,1559.);int i=int(x);return mix(texelFetch(linie,ivec2(i,0),0).rg,texelFetch(linie,ivec2(i+1,0),0).rg,fract(x));}\n' +
 'vec3 nah(sampler2D s,vec4 k,float l,float a,vec2 q,vec3 c){vec2 t=(q-k.xy)/k.zw,r=min(t,1.-t)*k.zw;a*=clamp(min(r.x,r.y)/12.,0.,1.);return a>0.?mix(c,textureLod(s,t,l).rgb,a):c;}\n' +
 'vec3 hol(vec2 q){vec3 c=textureLod(foto,q/G,korn.x).rgb;if(da.x>0.)c=nah(nah0,kachel0,korn.y,da.x,q,c);if(da.y>0.)c=nah(nah1,kachel1,korn.z,da.y,q,c);return c;}\n' +
+'float tief(vec2 q){return textureLod(tiefe,vec2((clamp(q.x,1.,1559.)/1560.+float(schicht))*.25,q.y/1040.),0.).r;}\n' +
 'float boden(float x){return x<' + BP[2].toFixed(1) + '?mix(' + BD[0] + ',' + BD[1] + ',clamp((x-' + BP[0].toFixed(1) + ')/' + (BP[2] - BP[0]).toFixed(1) + ',0.,1.)):mix(' + BD[1] + ',' + BD[2] + ',clamp((x-' + BP[2].toFixed(1) + ')/' + (BP[4] - BP[2]).toFixed(1) + ',0.,1.));}\n' +
-'void main(){vec2 p=vec2(blick.x+gl_FragCoord.x*blick.z,blick.y+(blick.w-gl_FragCoord.y)*blick.z),q=p,h=p;\n' +
-'for(int i=0;i<4;i++){q.x=p.x-(textureLod(tiefe,vec2(clamp(q.x,.5,1559.5)/3120.,q.y/1040.),0.).r-D0)*seit;}\n' +
-'vec2 l=linbei(q.x);float v=clamp(max(l.x-p.y,p.y-l.y)/blick.z+.5,0.,1.);\n' +
-'if(v<1.){for(int i=0;i<4;i++){h.x=p.x-(textureLod(tiefe,vec2(.5+clamp(h.x,.5,1559.5)/3120.,h.y/1040.),0.).r-D0)*seit;}}\n' +
-'vec3 c=vec3(0.);if(v>0.)c+=hol(q)*v;if(v<1.)c+=hol(h)*(1.-v);\n' +
-'float inn=1e9;for(int i=0;i<4;i++)inn=min(inn,E[i].z-dot(E[i].xy,q));float bk=clamp((inn-.4)/blick.z+.5,0.,1.);\n' +
+'void main(){vec2 p=vec2(blick.x+gl_FragCoord.x*blick.z,blick.y+(blick.w-gl_FragCoord.y)*blick.z),q=p;\n' +
+'for(int i=0;i<5;i++){q.x=p.x-(tief(q)-D0)*seit;}\n' +
+'float a=1.;vec4 f=textureLod(fuell,q/G,korn.w);vec3 m=textureLod(maske,q/G,korn.w).rgb;\n' +
+'if(schicht>0){a=schicht==1?m.r:(schicht==2?m.g:m.b);if(a<.003)discard;}\n' +
+'vec3 c=hol(q);if(schicht==0)c=c*(1.-f.a)+f.rgb;\n' +
+'if(schicht==2){float inn=1e9;for(int i=0;i<4;i++)inn=min(inn,E[i].z-dot(E[i].xy,q));float bk=clamp((inn-.4)/blick.z+.5,0.,1.);\n' +
 'if(bk>0.){vec2 b=p;for(int i=0;i<4;i++){b.x=p.x-(boden(b.x)-D0)*seit;}\n' +
-'for(int i=3;i>1;i--){float sd=dot(E[i].xy,b)-E[i].z+2.5;if(sd>0.)b-=2.*sd*E[i].xy;}c=mix(c,hol(b),bk);}\n' +
-'aus=vec4(c,1.);}';
+'for(int i=3;i>1;i--){float sd=dot(E[i].xy,b)-E[i].z+2.5;if(sd>0.)b-=2.*sd*E[i].xy;}c=mix(c,hol(b),bk);}}\n' +
+'aus=vec4(c*a,a);}';
 var HAHNF = GEMEIN + 'uniform sampler2D hahn;uniform vec4 kasten;uniform float tief,korn;\n' +
 'void main(){vec2 q=vec2(blick.x+gl_FragCoord.x*blick.z-(tief-D0)*seit,blick.y+(blick.w-gl_FragCoord.y)*blick.z);\n' +
 'if(q.x<kasten.x||q.y<kasten.y||q.x>kasten.x+kasten.z||q.y>kasten.y+kasten.w)discard;\n' +
@@ -124,27 +123,36 @@ return t;
 function ganzes(gl, quelle, flicken) {
 var t = textur(gl, quelle, true), k = quelle.naturalWidth / B, kh = quelle.naturalHeight / H, max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
 if (quelle.naturalWidth > max || quelle.naturalHeight > max) { throw new Error('Foto zu gross'); }
-var x0 = HAHN[0] * k, y0 = HAHN[1] * kh, x1 = x0 + HAHN[2] * k, y1 = y0 + HAHN[3] * kh, ix = Math.ceil(x0), iy = Math.ceil(y0);
+flicken.forEach(function (f) {
+var x0 = f[0][0] * k, y0 = f[0][1] * kh, x1 = x0 + f[0][2] * k, y1 = y0 + f[0][3] * kh, ix = Math.ceil(x0), iy = Math.ceil(y0);
 var c = d.createElement('canvas');
 c.width = Math.floor(x1) - ix;
 c.height = Math.floor(y1) - iy;
 var z = c.getContext('2d');
 z.imageSmoothingQuality = 'high';
-z.drawImage(flicken, x0 - ix, y0 - iy, x1 - x0, y1 - y0);
+z.drawImage(f[1], x0 - ix, y0 - iy, x1 - x0, y1 - y0);
 gl.texSubImage2D(gl.TEXTURE_2D, 0, ix, iy, gl.RGBA, gl.UNSIGNED_BYTE, c);
 c.width = c.height = 0;
+});
 gl.generateMipmap(gl.TEXTURE_2D);
 return { t: t, k: k };
 }
-function linien() {
-var a = new Float32Array(2 * (B + 1));
-[REGAL, INSEL].forEach(function (l, n) {
-for (var x = 0, i = 0; x <= B; x++) {
-while (i < l.length - 4 && l[i + 2] < x) { i += 2; }
-a[2 * x + n] = l[i + 1] + (l[i + 3] - l[i + 1]) * K.grenze((x - l[i]) / (l[i + 2] - l[i]), 0, 1);
+function flaechig(gl, bild, halb) {
+var q = bild, c = null;
+if (halb || bild.naturalWidth > gl.getParameter(gl.MAX_TEXTURE_SIZE)) {
+c = d.createElement('canvas');
+c.width = bild.naturalWidth >> 1;
+c.height = bild.naturalHeight >> 1;
+var z = c.getContext('2d');
+z.imageSmoothingQuality = 'high';
+z.drawImage(bild, 0, 0, c.width, c.height);
+q = c;
 }
-});
-return a;
+var t = textur(gl, q, true);
+gl.generateMipmap(gl.TEXTURE_2D);
+var k = (c ? c.width : bild.naturalWidth) / B;
+if (c) { c.width = c.height = 0; }
+return { t: t, k: k };
 }
 function tiefen(gl, karte) {
 var c = d.createElement('canvas'), b = karte.naturalWidth, h = karte.naturalHeight;
@@ -153,14 +161,14 @@ c.height = h;
 var z = c.getContext('2d', { willReadFrequently: true });
 z.drawImage(karte, 0, 0);
 var roh = z.getImageData(0, 0, b, h).data, a = new Float32Array(b * h);
-for (var i = 0, j = 0; i < a.length; i++, j += 4) { a[i] = (roh[j] * 256 + roh[j + 1]) / 65535; }
+for (var i = 0, j = 0; i < a.length; i++, j += 4) { a[i] = (roh[j] * 256 + roh[j + 1]) / 65535 * 1.2; }
 c.width = c.height = 0;
 var t = textur(gl, null, false);
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, b, h, 0, gl.RED, gl.FLOAT, a);
 return t;
 }
-function richteEin(karte, hahn, dahinter, ganz) {
+function richteEin(karte, hahn, dahinter, ganz, masken, fuell, hahn2, dahinter2) {
 var flaeche = d.createElement('canvas');
 flaeche.setAttribute('aria-hidden', 'true');
 var gl = flaeche.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -169,15 +177,15 @@ gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
 var o = { gl: gl, flaeche: flaeche, f: programm(gl, FOTO), h: programm(gl, HAHNF) };
 gl.bindVertexArray(gl.createVertexArray());
 o.quelle = ganz.src;
-o.foto = ganzes(gl, ganz, dahinter);
-o.linie = gl.createTexture();
-gl.bindTexture(gl.TEXTURE_2D, o.linie);
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, B + 1, 1, 0, gl.RG, gl.FLOAT, linien());
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+var halb = Math.max(w.screen.width, w.screen.height) < 1000 || (navigator.deviceMemory && navigator.deviceMemory < 4);
+o.foto = ganzes(gl, ganz, [[HAHN, dahinter], [HAHN2, dahinter2]]);
 o.tiefe = tiefen(gl, karte);
+o.maske = flaechig(gl, masken, halb);
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+o.fuell = flaechig(gl, fuell, halb);
 o.hahn = textur(gl, hahn, true);
+gl.generateMipmap(gl.TEXTURE_2D);
+o.hahn2 = textur(gl, hahn2, true);
 gl.generateMipmap(gl.TEXTURE_2D);
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 if (gl.getError()) { return false; }
@@ -204,40 +212,61 @@ gl.uniform4f(p.o.blick, links, oben, je, h);
 gl.uniform1f(p.o.seit, s.s);
 }
 gl.viewport(0, 0, b, h);
-gl.disable(gl.BLEND);
 gemein(g.f);
 gl.uniform1i(g.f.o.foto, 0);
 gl.uniform1i(g.f.o.tiefe, 1);
-gl.uniform1i(g.f.o.linie, 2);
+gl.uniform1i(g.f.o.maske, 2);
 gl.uniform1i(g.f.o.nah0, 3);
 gl.uniform1i(g.f.o.nah1, 4);
-var korn = [fein(g.foto.k, je), 0, 0];
+gl.uniform1i(g.f.o.fuell, 5);
+var korn = [fein(g.foto.k, je), 0, 0, fein(g.maske.k, je)];
 platz.forEach(function (k, i) {
 gl.activeTexture(gl.TEXTURE3 + i);
 gl.bindTexture(gl.TEXTURE_2D, k ? k.t : g.foto.t);
 if (k) { gl.uniform4f(g.f.o['kachel' + i], k.k[0], k.k[1], k.k[2], k.k[3]); korn[i + 1] = fein(k.korn, je); }
 });
 gl.uniform2f(g.f.o.da, platz[0] ? klar[0].x : 0, platz[1] ? klar[1].x : 0);
-gl.uniform4f(g.f.o.korn, korn[0], korn[1], korn[2], 0);
+gl.uniform4f(g.f.o.korn, korn[0], korn[1], korn[2], korn[3]);
+gl.activeTexture(gl.TEXTURE5);
+gl.bindTexture(gl.TEXTURE_2D, g.fuell.t);
 gl.activeTexture(gl.TEXTURE2);
-gl.bindTexture(gl.TEXTURE_2D, g.linie);
+gl.bindTexture(gl.TEXTURE_2D, g.maske.t);
 gl.activeTexture(gl.TEXTURE1);
 gl.bindTexture(gl.TEXTURE_2D, g.tiefe);
 gl.activeTexture(gl.TEXTURE0);
 gl.bindTexture(gl.TEXTURE_2D, g.foto.t);
-gl.uniform4f(g.f.o.feld, -1, -1, 1, 1);
-gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-var hx = HAHN[0] + (DF - D0) * s.s;
+function feld(p, x0, y0, x1, y1) {
+var a = Math.max(-1, (x0 - links) / je / b * 2 - 1), e = Math.min(1, (x1 - links) / je / b * 2 - 1), u = Math.max(-1, 1 - (y1 - oben) / je / h * 2), o = Math.min(1, 1 - (y0 - oben) / je / h * 2);
+if (a >= e || u >= o) { return false; }
+gl.uniform4f(p.o.feld, a, u, e, o);
+return true;
+}
+function schicht(i) {
+var k = SCHICHT[i], r = Math.abs(s.s) + 3;
+gl.uniform1i(g.f.o.schicht, i);
+if (k ? feld(g.f, k[0] - r, k[1], k[2] + r, k[3]) : feld(g.f, -1e5, -1e5, 1e5, 1e5)) { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+}
+function armatur(tex, kasten, tief) {
+var x = kasten[0] + (tief - D0) * s.s;
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.uniform1f(g.h.o.tief, tief);
+gl.uniform4f(g.h.o.kasten, kasten[0], kasten[1], kasten[2], kasten[3]);
+if (feld(g.h, x, kasten[1], x + kasten[2], kasten[1] + kasten[3])) { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+}
+gl.disable(gl.BLEND);
+schicht(0);
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+schicht(1);
+schicht(2);
 gemein(g.h);
 gl.uniform1i(g.h.o.hahn, 0);
-gl.bindTexture(gl.TEXTURE_2D, g.hahn);
-gl.uniform1f(g.h.o.tief, DF);
-gl.uniform4f(g.h.o.kasten, HAHN[0], HAHN[1], HAHN[2], HAHN[3]);
 gl.uniform1f(g.h.o.korn, fein(4, je));
-gl.uniform4f(g.h.o.feld, (hx - links) / je / b * 2 - 1, 1 - (HAHN[1] + HAHN[3] - oben) / je / h * 2, (hx + HAHN[2] - links) / je / b * 2 - 1, 1 - (HAHN[1] - oben) / je / h * 2);
-gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+armatur(g.hahn2, HAHN2, D2);
+armatur(g.hahn, HAHN, DF);
+gemein(g.f);
+gl.bindTexture(gl.TEXTURE_2D, g.foto.t);
+schicht(3);
 }
 function hole(id) {
 if (kacheln[id] || !g) { return; }
@@ -345,7 +374,7 @@ if (modus) { modus = ''; zeige(); }
 seit.x = seitZiel = 0;
 kacheln = {};
 platz = [null, null];
-el.classList.remove('ha-gl', 'ha-lupe');
+el.classList.remove('ha-gl');
 alt.flaeche.remove();
 loese(alt);
 }
@@ -399,13 +428,6 @@ function zeige() {
 el.classList.toggle('ha-nahsicht', !!modus);
 heim.hidden = !modus;
 knoepfe.forEach(function (k) { k.setAttribute('aria-pressed', k.getAttribute('data-nah') === modus ? 'true' : 'false'); });
-if (!modus) { el.classList.remove('ha-lupe'); }
-}
-function stelle(e) {
-if (!g || modus || flug) { return ''; }
-var r = buehne.getBoundingClientRect(), x = m.links + (e.clientX - r.left) / m.e, y = m.oben + (e.clientY - r.top) / m.e, id;
-for (id in NAH) { if (x >= NAH[id].feld[0] && y >= NAH[id].feld[1] && x <= NAH[id].feld[2] && y <= NAH[id].feld[3]) { return id; } }
-return '';
 }
 function erstes() {
 if (benutzt) { return; }
@@ -434,7 +456,7 @@ return x < 0 ? -a : a;
 function hand() {
 buehne.addEventListener('pointerdown', function (e) {
 if (zug || !m || !g || flug || e.button > 0 || !e.isPrimary) { return; }
-zug = { id: e.pointerId, x: e.clientX, y: e.clientY, los: false, maus: e.pointerType !== 'touch', stelle: stelle(e) };
+zug = { id: e.pointerId, x: e.clientX, y: e.clientY, los: false, maus: e.pointerType !== 'touch' };
 if (wink) { wink = null; seitZiel = seit.x; omega = 5; weiter(); }
 }, sig);
 w.addEventListener('pointermove', function (e) {
@@ -463,23 +485,14 @@ weiter();
 }, sig);
 function los(e) {
 if (!zug || e.pointerId !== zug.id) { return; }
-var z = zug;
 zug = null;
 el.classList.remove('ha-zieht');
 omega = 5.2;
-if (!z.los && e.type === 'pointerup' && z.stelle && z.stelle === stelle(e)) { gehe(z.stelle); }
 weiter();
 }
 w.addEventListener('pointerup', los, sig);
 w.addEventListener('pointercancel', los, sig);
 buehne.addEventListener('dragstart', function (e) { e.preventDefault(); }, sig);
-buehne.addEventListener('pointermove', function (e) {
-if (e.pointerType !== 'mouse' || zug) { return; }
-var s = stelle(e);
-el.classList.toggle('ha-lupe', !!s);
-if (s) { hole(s); }
-}, sig);
-buehne.addEventListener('pointerleave', function () { el.classList.remove('ha-lupe'); }, sig);
 knoepfe.forEach(function (k) {
 var id = k.getAttribute('data-nah');
 k.addEventListener('click', function () { gehe(modus === id && !flug ? '' : id); }, sig);
@@ -531,9 +544,9 @@ if (tot) { return; }
 miss();
 el.classList.add('ha-bereit');
 if (schwach()) { return; }
-return Promise.all([laden(el.getAttribute('data-tiefe')), laden(el.getAttribute('data-hahn')), laden(el.getAttribute('data-dahinter')), laden(foto.currentSrc)]).then(function (t) {
+return Promise.all(['tiefe', 'hahn', 'dahinter', '', 'masken', 'fuell', 'hahn2', 'dahinter2'].map(function (n) { return laden(n ? el.getAttribute('data-' + n) : foto.currentSrc); })).then(function (t) {
 if (tot) { return; }
-if (!richteEin(t[0], t[1], t[2], t[3])) { throw new Error('WebGL'); }
+if (!richteEin(t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7])) { throw new Error('WebGL'); }
 miss();
 zeichne(true);
 el.classList.add('ha-gl');
@@ -582,7 +595,7 @@ mass.disconnect();
 seher.disconnect();
 wecker.forEach(function (n) { w.clearTimeout(n); });
 if (bild) { w.cancelAnimationFrame(bild); }
-el.classList.remove('ha-gl', 'ha-lupe', 'ha-nahsicht', 'ha-zieht', 'ha-hinweis', 'ha-benutzt');
+el.classList.remove('ha-gl', 'ha-nahsicht', 'ha-zieht', 'ha-hinweis', 'ha-benutzt');
 heim.hidden = true;
 if (g) { g.flaeche.remove(); loese(g); g.flaeche.width = g.flaeche.height = 1; g = null; }
 },

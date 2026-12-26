@@ -19,6 +19,29 @@ var TEIL = GEMEIN + 'uniform sampler2D atlas;uniform vec4 kasten,uvk,offen;unifo
 'vec2 r=(q-kasten.xy)/kasten.zw;\n' +
 'if((r.x<0.&&offen.x<.5)||(r.y<0.&&offen.y<.5)||(r.x>1.&&offen.z<.5)||(r.y>1.&&offen.w<.5))discard;\n' +
 'aus=textureLod(atlas,uvk.xy+clamp(r,rein,1.-rein)*uvk.zw,korn.y);}';
+function schichtShader(sc) {
+var P = sc.becken.p, T = sc.becken.d;
+function kante(i) {
+var a = [P[2 * i], P[2 * i + 1]], b = [P[(2 * i + 2) % 8], P[(2 * i + 3) % 8]], g = [P[(2 * i + 4) % 8], P[(2 * i + 5) % 8]];
+var l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
+if (nx * (g[0] - a[0]) + ny * (g[1] - a[1]) > 0) { nx = -nx; ny = -ny; }
+return 'vec3(' + nx.toFixed(6) + ',' + ny.toFixed(6) + ',' + (nx * a[0] + ny * a[1]).toFixed(4) + ')';
+}
+return GEMEIN + 'uniform sampler2D foto,tiefe,maske,fuell;uniform vec2 G;uniform int schicht;uniform float nul,mk;\n' +
+'const vec3 E[4]=vec3[4](' + [0, 1, 2, 3].map(kante).join(',') + ');\n' +
+'vec3 hol(vec2 q){return textureLod(foto,q/G,korn.y).rgb;}\n' +
+'float tief(vec2 q){return textureLod(tiefe,vec2((clamp(q.x,1.,G.x-1.)/G.x+float(schicht))*.25,q.y/G.y),0.).r;}\n' +
+'float boden(float x){return x<' + P[2].toFixed(1) + '?mix(' + T[0] + ',' + T[1] + ',clamp((x-' + P[0].toFixed(1) + ')/' + (P[2] - P[0]).toFixed(1) + ',0.,1.)):mix(' + T[1] + ',' + T[2] + ',clamp((x-' + P[2].toFixed(1) + ')/' + (P[4] - P[2]).toFixed(1) + ',0.,1.));}\n' +
+'void main(){vec2 p=vec2(blick.x+gl_FragCoord.x*blick.z,blick.y+(blick.w-gl_FragCoord.y)*blick.z),q=p;\n' +
+'for(int i=0;i<5;i++){q.x=p.x-(tief(q)-nul)*seit;}\n' +
+'float a=1.;vec4 f=textureLod(fuell,q/G,mk);vec3 m=textureLod(maske,q/G,mk).rgb;\n' +
+'if(schicht>0){a=schicht==1?m.r:(schicht==2?m.g:m.b);if(a<.003)discard;}\n' +
+'vec3 c=hol(q);if(schicht==0)c=c*(1.-f.a)+f.rgb;\n' +
+'if(schicht==2){float inn=1e9;for(int i=0;i<4;i++)inn=min(inn,E[i].z-dot(E[i].xy,q));float bk=clamp((inn-.4)/blick.z+.5,0.,1.);\n' +
+'if(bk>0.){vec2 b=p;for(int i=0;i<4;i++){b.x=p.x-(boden(b.x)-nul)*seit;}\n' +
+'for(int i=3;i>1;i--){float sd=dot(E[i].xy,b)-E[i].z+2.5;if(sd>0.)b-=2.*sd*E[i].xy;}c=mix(c,hol(b),bk);}}\n' +
+'aus=vec4(c*a,a);}';
+}
 function feder(o, ziel, om, dt) {
 var a = o.x - ziel, b = o.v + om * a, e = Math.exp(-om * dt);
 o.x = ziel + (a + b * dt) * e;
@@ -120,6 +143,43 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 return t;
 }
+function tiefen(gl, karte) {
+var c = d.createElement('canvas'), b = karte.naturalWidth, h = karte.naturalHeight;
+c.width = b;
+c.height = h;
+var zz = c.getContext('2d', { willReadFrequently: true });
+zz.drawImage(karte, 0, 0);
+var roh = zz.getImageData(0, 0, b, h).data, a = new Float32Array(b * h);
+for (var i = 0, j = 0; i < a.length; i++, j += 4) { a[i] = (roh[j] * 256 + roh[j + 1]) / 65535 * 1.2; }
+c.width = c.height = 0;
+var t = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, t);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, b, h, 0, gl.RED, gl.FLOAT, a);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+return t;
+}
+function flaechig(gl, bild, halb, breite) {
+var q = bild, c = null;
+if (halb || bild.naturalWidth > G.max) {
+c = d.createElement('canvas');
+c.width = bild.naturalWidth >> 1;
+c.height = bild.naturalHeight >> 1;
+var zz = c.getContext('2d');
+zz.imageSmoothingQuality = 'high';
+zz.drawImage(bild, 0, 0, c.width, c.height);
+q = c;
+}
+var t = textur(gl, q, true);
+gl.generateMipmap(gl.TEXTURE_2D);
+var k = (c ? c.width : bild.naturalWidth) / breite;
+if (c) { c.width = c.height = 0; }
+return { t: t, k: k };
+}
 function richte(i) {
 var z = szenen[i], k = KU[i], t = k.tiefe, gl = G.gl, q = z.bilder;
 if (z.zustand === 'da') { return true; }
@@ -143,9 +203,18 @@ c.width = c.height = 0;
 });
 gl.generateMipmap(gl.TEXTURE_2D);
 z.linie = t.linien ? linien(gl, k) : null;
+if (t.schichten) {
+if (!G.s) { G.s = programm(gl, schichtShader(t.schichten)); }
+var halb = Math.max(w.screen.width, w.screen.height) < 1000 || (navigator.deviceMemory && navigator.deviceMemory < 4);
+z.karte = tiefen(gl, q.karte);
+z.maske = flaechig(gl, q.mehr[0], halb, k.mass[0]);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+z.fuell = flaechig(gl, q.mehr[1], halb, k.mass[0]);
+} else {
 gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
 z.karte = textur(gl, q.karte, false);
 gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+}
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 z.atlas = (t.teile || []).map(function (a, n) {
 var x = textur(gl, q.teile[n], true);
@@ -167,7 +236,7 @@ function raeume(i) {                                             // Texturen ein
 var z = szenen[i];
 if (z.zustand !== 'da' || !G) { return; }
 var gl = G.gl;
-[z.foto, z.karte, z.linie].concat(z.atlas.map(function (a) { return a.t; })).forEach(function (t) { if (t) { gl.deleteTexture(t); } });
+[z.foto, z.karte, z.linie, z.maske && z.maske.t, z.fuell && z.fuell.t].concat(z.atlas.map(function (a) { return a.t; })).forEach(function (t) { if (t) { gl.deleteTexture(t); } });
 szenen[i] = { zustand: 'neu' };
 }
 function groesse() {
@@ -190,6 +259,40 @@ gl.uniform2f(p.o.korn, kf, Math.max(0, Math.log2(kf * je) - 0.75));
 }
 gl.viewport(0, 0, b, h);
 gl.disable(gl.BLEND);
+var sc = t.schichten;
+function schicht(i) {
+var o = sc.kaesten[i], r = Math.abs(seit) + 3;
+gemein(G.s, z.kf);
+gl.uniform1i(G.s.o.schicht, i);
+var x0 = o ? K.grenze((o[0] - r - links) / je / b * 2 - 1, -1, 1) : -1, x1 = o ? K.grenze((o[2] + r - links) / je / b * 2 - 1, -1, 1) : 1;
+var y1 = o ? K.grenze(1 - (o[1] - oben) / je / h * 2, -1, 1) : 1, y0 = o ? K.grenze(1 - (o[3] - oben) / je / h * 2, -1, 1) : -1;
+if (x1 <= x0 || y1 <= y0) { return; }
+gl.uniform4f(G.s.o.feld, x0, y0, x1, y1);
+gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+if (sc) {
+gemein(G.s, z.kf);
+gl.uniform1i(G.s.o.foto, 0);
+gl.uniform1i(G.s.o.tiefe, 1);
+gl.uniform1i(G.s.o.maske, 2);
+gl.uniform1i(G.s.o.fuell, 3);
+gl.uniform2f(G.s.o.G, k.mass[0], k.mass[1]);
+gl.uniform1f(G.s.o.nul, nul);
+gl.uniform1f(G.s.o.mk, Math.max(0, Math.log2(z.maske.k * je) - 0.75));
+gl.activeTexture(gl.TEXTURE3);
+gl.bindTexture(gl.TEXTURE_2D, z.fuell.t);
+gl.activeTexture(gl.TEXTURE2);
+gl.bindTexture(gl.TEXTURE_2D, z.maske.t);
+gl.activeTexture(gl.TEXTURE1);
+gl.bindTexture(gl.TEXTURE_2D, z.karte);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, z.foto);
+schicht(0);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+schicht(1);
+schicht(2);
+} else {
 gemein(G.f, z.kf);
 gl.uniform1i(G.f.o.foto, 0);
 gl.uniform1i(G.f.o.karte, 1);
@@ -205,7 +308,8 @@ gl.uniform2f(G.f.o.kk, t.mal || 1, (t.plus || 0) - nul);
 gl.uniform1f(G.f.o.mitLinie, z.linie ? 1 : 0);
 gl.uniform4f(G.f.o.feld, -1, -1, 1, 1);
 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-if (!z.atlas.length) { return; }
+}
+if (!z.atlas.length && !sc) { return; }
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 var rand = Math.abs(seit) * (t.amp || 1) + 2 * je;
@@ -232,6 +336,7 @@ gl.uniform4f(G.t.o.feld, x0, y0, x1, y1);
 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 });
 });
+if (sc) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, z.foto); schicht(3); }
 }
 function loese(o) {
 var x = o.gl.getExtension('WEBGL_lose_context');
@@ -270,9 +375,10 @@ z.gleich = eigen;                                              // die Flaeche ze
 var basis = t.basis ? DATEI[t.basis] : (f.currentSrc && f.complete && f.naturalWidth ? f.currentSrc : waehle(i));
 z.versprechen = Promise.all([laden(basis), laden(DATEI[t.karte]),
 Promise.all((t.flicken || []).map(function (x) { return laden(DATEI[x.datei]); })),
-Promise.all((t.teile || []).map(function (x) { return laden(DATEI[x.datei]); }))]).then(function (q) {
+Promise.all((t.teile || []).map(function (x) { return laden(DATEI[x.datei]); })),
+Promise.all(t.schichten ? [laden(DATEI[t.schichten.masken]), laden(DATEI[t.schichten.fuell])] : [])]).then(function (q) {
 if (tot || szenen[i] !== z) { return false; }
-z.bilder = { foto: q[0], karte: q[1], flicken: q[2], teile: q[3] };
+z.bilder = { foto: q[0], karte: q[1], flicken: q[2], teile: q[3], mehr: q[4] };
 z.zustand = 'geholt';
 return true;
 }, function () { z.zustand = 'fehlt'; return false; });

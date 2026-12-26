@@ -34,7 +34,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261226-140847';
+w.STAND = '20261226-220144';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -136,8 +136,8 @@ e.viewTransition.finished.then(leeren, leeren);
 });
 })(window, document);</script>
 <link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/stil.css?v=20261226-140847">
-<script src="../js/seite.js?v=20261226-140847" defer></script>
+<link rel="stylesheet" href="../css/stil.css?v=20261226-220144">
+<script src="../js/seite.js?v=20261226-220144" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -163,7 +163,7 @@ e.viewTransition.finished.then(leeren, leeren);
 </div>
 </nav>
 <div class="kopf-rechts">
-<button class="kopf-symbol merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-zahl" data-merk-zahl></span></button>
+<button class="kopf-symbol merk-knopf" type="button" aria-haspopup="dialog" aria-label="Merkliste öffnen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="merk-wort" aria-hidden="true">Merkliste</span><span class="merk-zahl" data-merk-zahl></span></button>
 <button class="kopf-symbol hilfe-knopf" type="button" aria-expanded="false" aria-controls="hilfen" aria-label="Barrierefreiheit: Anzeige anpassen"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.1"/><path d="M7.2 10.4h9.6M12 10.4v4.2M12 14.6l-2.6 4M12 14.6l2.6 4"/></svg></button>
 <a class="kopf-tel" href="tel:+492563932013">02563 932013</a>
 <a class="knopf kopf-termin" href="../kontakt/#termin">Termin vereinbaren</a>
@@ -272,17 +272,21 @@ Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
 </div>
 </footer>
 <p class="unsichtbar" role="status" data-merk-sag></p>
+<div class="merk-zeichen" data-merk-zeichen hidden>
+<img alt="" width="96" height="64" decoding="async">
+<p><span data-merk-zeichen-name></span><button class="merk-knopf" type="button" aria-haspopup="dialog">Merkliste ansehen<span class="merk-zahl" data-merk-zahl></span></button></p>
+</div>
 <dialog class="merk" id="merkliste" aria-labelledby="merk-titel">
 <div class="merk-kopf">
 <h2 class="zwischen" id="merk-titel">Merkliste</h2>
 <button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
 </div>
 <ul class="merk-liste" data-merk-liste></ul>
-<p class="merk-leer grau" data-merk-leer>Noch nichts gemerkt. Das Herz an jeder Küche legt sie hier ab.</p>
+<a class="merk-leer" href="../kuechen/" data-merk-leer><img alt="" width="960" height="640" loading="lazy" decoding="async" data-merk-leer-bild><span>Alle 9 Küchen ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></span></a>
 <div class="merk-fuss" data-merk-fuss hidden>
-<a class="knopf" href="../kontakt/#termin">Mit zum Termin nehmen</a>
+<a class="knopf" href="../kontakt/#termin">Mit diesen Küchen zum Termin</a>
 </div>
 </dialog>
-<script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8"}}</script>
+<script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2","g":"img/hang-gang-800.webp?v=09654581"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570","g":"img/vreden-insel-800.webp?v=2a797688"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452","g":"img/kupfer-insel-800.webp?v=38147181"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990","g":"img/schwarz-raum-32-800.webp?v=5a641317"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884","g":"img/band-gang-800.webp?v=8f53d02b"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b","g":"img/greige-raum-800.webp?v=715d89e3"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33","g":"img/kortmann-insel-800.webp?v=cb8509e7"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a","g":"img/messing-raum-800.webp?v=77e4e9da"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8","g":"img/brown-raum-32-800.webp?v=560eba7d"}}</script>
 </body>
 </html>

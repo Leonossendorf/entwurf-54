@@ -32,40 +32,6 @@ bahn.scrollTo({ left: ziel.offsetLeft - stuecke[0].offsetLeft, behavior: K.ruhig
 K.auf('mass', mass);
 mass();
 });
-var menue = d.getElementById('menue'), kapitel = K.qsa('.s-verzeichnis a', neu), titel = d.getElementById('auftakt-liste');
-if (menue && kapitel.length && !K.qs('.menue-kapitel', menue)) {
-var block = d.createElement('div'), ol = d.createElement('ol'), p = d.createElement('p');
-block.className = 'menue-kapitel';
-p.textContent = titel ? titel.textContent : 'Auf dieser Seite';
-kapitel.forEach(function (a, i) {
-var li = d.createElement('li'), l = d.createElement('a'), nr = d.createElement('span'), name = K.qs('.s-vz-name', a);
-l.href = a.getAttribute('href');
-nr.textContent = (i < 9 ? '0' : '') + (i + 1);
-nr.setAttribute('aria-hidden', 'true');
-l.appendChild(nr);
-l.appendChild(d.createTextNode(name ? name.textContent : ''));
-li.appendChild(l);
-ol.appendChild(li);
-});
-block.appendChild(p);
-block.appendChild(ol);
-p = d.createElement('p');
-p.textContent = 'Weitere Seiten';
-block.appendChild(p);
-menue.insertBefore(block, menue.firstChild);
-var seiten = K.qsa('.menue-liste a', menue);
-kapitel.forEach(function (a) {
-var lang = a.getAttribute('data-seite'), name = K.qs('.s-vz-name', a);
-seiten.forEach(function (l) {
-if (!lang || !name || l.children.length || l.textContent.trim() !== name.textContent.trim()) { return; }
-var kurz = d.createElement('span'), ganz = d.createElement('span');
-kurz.className = 'menue-kurz'; kurz.textContent = l.textContent;
-ganz.className = 'menue-lang'; ganz.textContent = lang;
-l.textContent = '';
-l.appendChild(kurz); l.appendChild(ganz);
-});
-});
-}
 var fotos = K.qsa('a[data-ansicht][data-gruppe]', neu), ansicht = d.getElementById('ansicht'), zur = null;
 function an() {
 fotos.forEach(function (a) {
@@ -146,7 +112,7 @@ if (buehnen.length) { K.auf('mass', beobachte); beobachte(); }
 'use strict';
 var K = w.Krumme, neu = d.getElementById('start-neu'), nav = neu && d.getElementById('s-anzeige');
 if (!K || !nav || !w.IntersectionObserver) { return; }
-var links = K.qsa('a', nav).concat(K.qsa('.menue-kapitel a')), in_ = {}, seite = false, fuss = false;
+var links = K.qsa('a', nav), menue = K.qsa('.menue-liste a'), in_ = {}, seite = false, fuss = false;
 function zeig() { nav.classList.toggle('da', seite && !fuss); }
 var mitte = new IntersectionObserver(function (liste) {
 liste.forEach(function (e) { in_[e.target.id] = e.isIntersecting; });
@@ -154,6 +120,8 @@ seite = false;
 links.forEach(function (a) {
 if (in_[a.hash.slice(1)]) { a.setAttribute('aria-current', 'true'); seite = true; } else { a.removeAttribute('aria-current'); }
 });
+var hier = links.filter(function (a) { return in_[a.hash.slice(1)]; }).map(function (a) { return a.getAttribute('data-seite'); })[0];
+menue.forEach(function (a) { if (hier && a.getAttribute('href').slice(-hier.length) === hier) { a.setAttribute('data-hier', ''); } else { a.removeAttribute('data-hier'); } });
 zeig();
 }, { rootMargin: '-50% 0px -50% 0px' });
 K.qsa('a', nav).forEach(function (a) { var el = d.getElementById(a.hash.slice(1)); if (el) { mitte.observe(el); } });
