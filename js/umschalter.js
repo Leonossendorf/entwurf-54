@@ -3,7 +3,7 @@
 var K = w.Krumme, H = w.krummeHero;
 if (!K || !H || !H.el) { return; }
 var html = K.html, feld = K.qs('#umschalter'), knoepfe = K.qsa('[data-hero-wahl]', feld);
-var NAMEN = { a: 'A', b: 'B', c: 'C', alt: 'Bisher' };
+var NAMEN = { a: 'A', b: 'B', c: 'C', d: 'D', alt: 'Bisher' };
 var teile = {}, geladen = {}, aktiv = H.wahl, laeuft = '', nr = 0;
 var altesEl = aktiv === 'alt' ? H.el : null;     // die alte Buehne wird nur einmal gebaut und dann aufgehoben
 function lade(x) {

@@ -1,156 +1,227 @@
 (function (w, d) {
 'use strict';
 var K = w.Krumme, ab = null;
+var DAUER = 1150, VERSATZ = 70, KURVE = 'cubic-bezier(.66,0,.16,1)';
 function start(el, info) {
 ab = new AbortController();
 var hoer = { signal: ab.signal }, lebt = function () { return !hoer.signal.aborted; };
-var wand = K.qs('.hc-wand', el), leiste = K.qs('.hc-leiste', el), sag = K.qs('[data-hc-sag]', el);
-var fronten = K.qsa('.hc-front', el), kleine = K.qsa('button', leiste), texte = K.qsa('.hc-text', el), zahl = K.qs('[data-hc-zahl]', el), N = fronten.length;
-var stapel = w.matchMedia('(max-aspect-ratio:1/1)');   // Hochformat: eine Kueche fuellt die Breite
-var offen = Math.max(0, fronten.findIndex(function (f) { return f.hasAttribute('data-offen'); }));
-var nr = 0, uhr = 0;
-fronten.forEach(function (f, i) { K.qs('.hc-link', f).tabIndex = i === offen ? 0 : -1; });
+var wand = K.qs('.hc-wand', el), tueren = K.qs('.hc-tueren', el), sag = K.qs('[data-hc-sag]', el);
+var blaetter = K.qsa('.hc-blatt', el), striche = K.qsa('.hc-lauf button', el), zahl = K.qs('[data-hc-zahl]', el);
+var name = K.qs('[data-hc-titel]', el), ziel = K.qs('[data-hc-ziel]', el), pause = K.qs('[data-hc-pause]', el), N = blaetter.length;
+var TAKT = (parseFloat(el.getAttribute('data-hc-takt')) || 7) * 1000;
+var offen = Math.max(0, blaetter.findIndex(function (f) { return f.hasAttribute('data-offen'); }));
+var nr = 0, fahrtUhr = 0, faehrt = false, schwach = false;
 var geholt = [];
 function hole(n) {
+n = (n + N) % N;
 if (geholt[n]) { return geholt[n]; }
-var bild = K.qs('.hc-gross', fronten[n]);
-K.qsa('[data-srcset]', fronten[n]).forEach(function (b) {
+var bild = K.qs('.hc-gross', blaetter[n]);
+K.qsa('[data-srcset]', blaetter[n]).forEach(function (b) {
 b.srcset = b.getAttribute('data-srcset');
 b.removeAttribute('data-srcset');
 });
-geholt[n] = bild.decode().catch(function () {}).then(function () { bild.setAttribute('data-da', ''); });
+geholt[n] = new Promise(function (ok) {
+function entschluesseln() { (bild.decode ? bild.decode() : Promise.resolve()).catch(function () {}).then(function () { ok(bild.naturalWidth > 0); }); }
+if (bild.complete && bild.naturalWidth) { entschluesseln(); return; }
+bild.addEventListener('load', entschluesseln, { once: true });
+bild.addEventListener('error', function () { geholt[n] = null; ok(false); }, { once: true });
+});
 return geholt[n];
 }
-function hintergrund() { if (lebt() && !(navigator.connection && navigator.connection.saveData)) { hole((offen + 1) % N); } }
-function ruhe() { if (lebt()) { (w.requestIdleCallback || w.setTimeout)(hintergrund, w.requestIdleCallback ? { timeout: 1500 } : 400); } }
-if (d.readyState === 'complete') { w.setTimeout(ruhe, 700); } else { w.addEventListener('load', function () { w.setTimeout(ruhe, 700); }, hoer); }
 function stelle(n) {
-var alt = fronten[offen], neu = fronten[n], drin = wand.contains(d.activeElement);
+var alt = blaetter[offen], neu = blaetter[n], drin = wand.contains(d.activeElement);
 alt.removeAttribute('data-offen');
 K.qs('.hc-link', alt).tabIndex = -1;
 neu.setAttribute('data-offen', '');
 K.qs('.hc-link', neu).tabIndex = 0;
-kleine[offen].removeAttribute('aria-current');
-kleine[n].setAttribute('aria-current', 'true');
-texte[offen].removeAttribute('data-offen');
-texte[n].setAttribute('data-offen', '');
+striche[offen].removeAttribute('aria-current');
+striche[n].setAttribute('aria-current', 'true');
 zahl.textContent = n + 1;
-el.style.setProperty('--o', n);
+name.textContent = neu.getAttribute('data-hc-name');
+ziel.href = K.qs('.hc-link', neu).href;
 offen = n;
 if (drin) { K.qs('.hc-link', neu).focus({ preventScroll: true }); }
-sag.textContent = texte[n].getAttribute('data-hc-name') + ', ' + (n + 1) + ' von ' + N;
 try { sessionStorage.setItem('krumme-hc', n); } catch (e) {}
+taktNeu(); lauf();
 }
-function dabei(liste) {
-fronten.forEach(function (f, i) { f.toggleAttribute('data-dabei', liste.indexOf(i) > -1); });
+function raeume() {
+w.clearTimeout(fahrtUhr);
+tueren.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+tueren.textContent = '';
+el.removeAttribute('data-hc-faehrt');
+faehrt = false;
 }
-function fahrt() {
-el.removeAttribute('data-hc-wart');
-el.removeAttribute('data-hc-los');
-el.setAttribute('data-faehrt', '');
-w.clearTimeout(uhr);
-uhr = w.setTimeout(function () { el.removeAttribute('data-faehrt'); dabei([]); }, 1000);
+function baue(richtung) {
+var bild = K.qs('.hc-gross', blaetter[offen]), src = bild.currentSrc || bild.src;
+var B = wand.clientWidth, H = wand.clientHeight, lage = getComputedStyle(bild).objectPosition;
+var zahlF = B >= 900 ? 5 : 4, kanten = [], i, teile = [], warte = [];
+for (i = 0; i <= zahlF; i++) { kanten.push(Math.round(B * i / zahlF)); }
+for (i = 0; i < zahlF; i++) {
+var t = d.createElement('div'), innen = d.createElement('div'), im = new Image(), kante = d.createElement('div'), schatten = d.createElement('div');
+t.className = 'hc-tuer';
+t.setAttribute('data-seite', richtung > 0 ? 'l' : 'r');
+t.style.left = kanten[i] + 'px';
+t.style.width = (kanten[i + 1] - kanten[i]) + 'px';
+t.style.zIndex = richtung > 0 ? i + 1 : zahlF - i;
+innen.className = 'hc-tuer-bild';
+im.decoding = 'sync';
+im.alt = '';
+im.draggable = false;
+im.style.left = -kanten[i] + 'px';
+im.style.width = B + 'px';
+im.style.objectPosition = lage;
+im.src = src;
+kante.className = 'hc-tuer-kante';
+schatten.className = 'hc-tuer-schatten';
+innen.appendChild(im);
+t.appendChild(innen); t.appendChild(schatten); t.appendChild(kante);
+teile.push({ el: t, kante: kante, schatten: schatten, weg: richtung > 0 ? kanten[i + 1] + 2 : B - kanten[i] + 2, rang: richtung > 0 ? zahlF - 1 - i : i, aussen: richtung > 0 ? i === 0 : i === zahlF - 1 });
+warte.push(im.decode ? im.decode().catch(function () {}) : Promise.resolve());
 }
-function fahre(n) {
-if (K.ruhig()) {
-if (d.startViewTransition) {
-var vt = d.startViewTransition(function () { stelle(n); }), still = function () {};
-vt.ready.catch(still); vt.finished.catch(still); vt.updateCallbackDone.catch(still);
-} else { stelle(n); }
-return;
+return Promise.all(warte).then(function () { return { teile: teile, B: B, H: H, richtung: richtung }; });
 }
-dabei([offen, n]);
-wand.getBoundingClientRect();
-fahrt();
+function fahre(n, bau) {
+var gesamt = DAUER + VERSATZ * (bau.teile.length - 1), bilder = 0, t0 = 0, letzte = 0;
+if (bau.B !== wand.clientWidth || bau.H !== wand.clientHeight) { stelle(n); return; }
+faehrt = true;
+el.setAttribute('data-hc-faehrt', '');
+bau.teile.forEach(function (t) { tueren.appendChild(t.el); });
 stelle(n);
+bau.teile.forEach(function (t) {
+var warten = t.rang * VERSATZ;
+t.el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + (-bau.richtung * t.weg) + 'px,0,0)' }],
+{ duration: DAUER, delay: warten, easing: KURVE, fill: 'both' });
+if (!t.aussen) {
+t.kante.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: DAUER, delay: warten, easing: 'linear', fill: 'both' });
+t.schatten.animate([{ opacity: 0 }, { opacity: 1, offset: .22 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: DAUER, delay: warten, easing: 'linear', fill: 'both' });
 }
-function oeffne(n) {
+});
+function zaehle(t) {
+if (!faehrt || !lebt()) { return; }
+if (!t0) { t0 = t; }
+bilder++; letzte = t;
+w.requestAnimationFrame(zaehle);
+}
+w.requestAnimationFrame(zaehle);
+w.clearTimeout(fahrtUhr);
+fahrtUhr = w.setTimeout(function () {
+if (bilder > 4 && (letzte - t0) / (bilder - 1) > 42 && d.visibilityState === 'visible') { schwach = true; }
+raeume();
+}, gesamt + 60);
+}
+function blende(n) {
+var bild = K.qs('.hc-gross', blaetter[offen]), kopie = d.createElement('div'), im = new Image();
+kopie.className = 'hc-blende';
+im.decoding = 'sync'; im.alt = ''; im.src = bild.currentSrc || bild.src;
+im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + getComputedStyle(bild).objectPosition;
+kopie.appendChild(im);
+faehrt = true;
+tueren.appendChild(kopie);
+stelle(n);
+kopie.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'both' });
+w.clearTimeout(fahrtUhr);
+fahrtUhr = w.setTimeout(raeume, 500);
+}
+function oeffne(n, richtung) {
 n = (n + N) % N;
 var meine = ++nr;
 if (n === offen) { return; }
-var warte = new Promise(function (ok) { w.setTimeout(ok, 1200); });
-Promise.race([hole(n), warte]).then(function () { if (lebt() && meine === nr) { fahre(n); } });
-hole((n + 1) % N);
+if (faehrt) { raeume(); }
+hole(n + 1);
+var grenze = new Promise(function (ok) { w.setTimeout(ok, 6000); });
+Promise.race([hole(n), grenze]).then(function () {
+if (!lebt() || meine !== nr) { return; }
+if (K.ruhig() || !wand.animate || d.visibilityState !== 'visible') { stelle(n); return; }
+if (schwach) { blende(n); return; }
+return baue(richtung).then(function (bau) { if (lebt() && meine === nr) { fahre(n, bau); } });
+});
+sag.textContent = blaetter[n].getAttribute('data-hc-name') + ', ' + (n + 1) + ' von ' + N;
+}
+var selbst = !info.ruhig && !(navigator.connection && navigator.connection.saveData), sichtbar = true, taktUhr = 0, rest = TAKT, seit = 0, fuell = null;
+function strich() { return K.qs('i', striche[offen]); }
+function zeige() {
+el.toggleAttribute('data-hc-steht', !selbst);
+pause.setAttribute('aria-label', selbst ? 'Wechsel anhalten' : 'Wechsel fortsetzen');
+}
+function fuellWeg() { if (fuell) { fuell.cancel(); fuell = null; } }
+function halt() {
+if (!taktUhr) { return; }
+w.clearTimeout(taktUhr); taktUhr = 0;
+rest = Math.max(600, rest - (performance.now() - seit));
+if (fuell) { fuell.pause(); }
+}
+function lauf() {
+if (taktUhr || !selbst || !sichtbar || d.visibilityState !== 'visible' || !lebt()) { return; }
+seit = performance.now();
+if (!fuell && strich().animate) {
+fuell = strich().animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: TAKT, easing: 'linear', fill: 'both' });
+fuell.currentTime = TAKT - rest;
+}
+if (fuell) { fuell.play(); }
+taktUhr = w.setTimeout(function () {
+taktUhr = 0;
+hole(offen + 1).then(function (da) { if (lebt() && selbst && sichtbar && !taktUhr) { if (da) { oeffne(offen + 1, 1); } else { taktNeu(); lauf(); } } });
+}, rest);
+}
+function taktNeu() { w.clearTimeout(taktUhr); taktUhr = 0; fuellWeg(); rest = TAKT; }
+function bedient() {
+if (!selbst) { return; }
+selbst = false; taktNeu(); zeige();
+}
+pause.addEventListener('click', function () {
+selbst = !selbst;
+zeige();
+if (selbst) { lauf(); } else { halt(); }
+}, hoer);
+d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') { lauf(); } else { halt(); } }, hoer);
+if ('IntersectionObserver' in w) {
+var io = new IntersectionObserver(function (e) {
+sichtbar = e[e.length - 1].intersectionRatio >= 0.5;
+if (sichtbar) { lauf(); } else { halt(); }
+}, { threshold: [0, 0.5, 1] });
+io.observe(wand);
+ab.signal.addEventListener('abort', function () { io.disconnect(); });
 }
 el.addEventListener('click', function (e) {
-if (e.target.closest('.hc-text') && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+if (e.target.closest('.hc-kueche') && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
 e.preventDefault();
-K.qs('.hc-link', fronten[offen]).click();
+K.qs('.hc-link', blaetter[offen]).click();
 return;
 }
 var b = e.target.closest('[data-hc-auf],[data-hc-schritt]');
 if (!b) { return; }
-if (b.hasAttribute('data-hc-schritt')) { oeffne(offen + (+b.getAttribute('data-hc-schritt'))); } else { oeffne(+b.getAttribute('data-hc-auf')); }
+bedient();
+if (b.hasAttribute('data-hc-schritt')) {
+var s = +b.getAttribute('data-hc-schritt');
+oeffne(offen + s, s);
+} else {
+var n = +b.getAttribute('data-hc-auf');
+oeffne(n, n > offen ? 1 : -1);
+}
 }, hoer);
-fronten.forEach(function (f, i) { K.qs('.hc-auf', f).addEventListener('pointerenter', function () { hole(i); }, hoer); });
 d.addEventListener('keydown', function (e) {
 var s = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
 if (!s || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) { return; }
 if (e.target.closest && e.target.closest('input,textarea,select,#umschalter,#kopf,dialog,[role="dialog"]')) { return; }
 if (el.getBoundingClientRect().bottom < w.innerHeight * 0.4) { return; }
 e.preventDefault();
-oeffne(offen + s);
+bedient();
+oeffne(offen + s, s);
 }, hoer);
-var zug = null, gezogen = 0;
-function lage(dx) {
-var b = wand.clientWidth, vor = fronten[offen + 1], zurueck = fronten[offen - 1];
-if ((dx < 0 && !vor) || (dx > 0 && !zurueck)) { dx = dx * 0.25; }     // am Ende der Reihe: schwer, aber nicht starr
-fronten[offen].style.transform = 'translateX(' + (dx > 0 && zurueck ? dx : dx * 0.3) + 'px)';
-if (vor) { vor.style.transform = dx < 0 ? 'translateX(' + (b + 3 + dx) + 'px)' : ''; }
-if (zurueck) { zurueck.style.transform = dx > 0 ? 'translateX(' + (-0.3 * b + 0.3 * dx) + 'px)' : ''; }
-}
-function los() { fronten.forEach(function (f) { f.style.transform = ''; }); }
-wand.addEventListener('pointerdown', function (e) {
-if (e.pointerType === 'mouse' || !e.isPrimary) { return; }
-zug = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, an: false, letzte: [[e.timeStamp, e.clientX]] };
-}, hoer);
-wand.addEventListener('pointermove', function (e) {
-if (!zug || e.pointerId !== zug.id) { return; }
-var dx = e.clientX - zug.x, dy = e.clientY - zug.y;
-if (!zug.an) {
-if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { return; }
-zug.an = true;
-zug.x += dx > 0 ? 8 : -8;      // ohne Ruck anfangen
-dx = e.clientX - zug.x;
-try { wand.setPointerCapture(e.pointerId); } catch (x) {}
-++nr;
-if (stapel.matches && !K.ruhig()) {
-w.clearTimeout(uhr);
-el.removeAttribute('data-faehrt');
-dabei([offen - 1, offen, offen + 1]);
-}
-if (fronten[offen + 1]) { hole(offen + 1); }
-if (fronten[offen - 1]) { hole(offen - 1); }
-}
-zug.letzte.push([e.timeStamp, e.clientX]);
-if (zug.letzte.length > 6) { zug.letzte.shift(); }
-if (stapel.matches && !K.ruhig()) { lage(dx); }
-}, hoer);
-wand.addEventListener('touchmove', function (e) { if (zug && zug.an && e.cancelable) { e.preventDefault(); } }, { passive: false, signal: ab.signal });
-function ende(e) {
-if (!zug || e.pointerId !== zug.id) { return; }
-var z = zug;
-zug = null;
-if (!z.an) { return; }
-gezogen = e.timeStamp;
-var dx = e.clientX - z.x, erste = z.letzte[0], v = (e.clientX - erste[1]) / Math.max(1, e.timeStamp - erste[0]);
-var ziel = offen;
-if (e.type === 'pointerup' && (Math.abs(dx) > wand.clientWidth * 0.24 || (Math.abs(v) > 0.3 && Math.abs(dx) > 16 && v * dx > 0))) { ziel = offen + (dx < 0 ? 1 : -1); }
-if (ziel < 0 || ziel >= N) { ziel = offen; }
-if (!stapel.matches || K.ruhig()) { if (ziel !== offen) { oeffne(ziel); } return; }
-wand.getBoundingClientRect();
-fahrt();
-if (ziel !== offen) { stelle(ziel); }
-los();
-}
-wand.addEventListener('pointerup', ende, hoer);
-wand.addEventListener('pointercancel', ende, hoer);
-wand.addEventListener('click', function (e) {
-if (gezogen && e.timeStamp - gezogen < 350) { e.preventDefault(); e.stopPropagation(); }
-gezogen = 0;
-}, { capture: true, signal: ab.signal });
 wand.addEventListener('dragstart', function (e) { e.preventDefault(); }, hoer);
-ab.signal.addEventListener('abort', function () { w.clearTimeout(uhr); });
+w.addEventListener('resize', function () { if (faehrt) { raeume(); } }, hoer);
+zeige();
+hole(offen).then(function () {
+if (!lebt()) { return; }
+if (selbst) { hole(offen + 1); } else { (w.requestIdleCallback || w.setTimeout)(function () { if (lebt()) { hole(offen + 1); } }, w.requestIdleCallback ? { timeout: 2500 } : 1200); }
+lauf();
+});
+ab.signal.addEventListener('abort', function () {
+w.clearTimeout(fahrtUhr); w.clearTimeout(taktUhr);
+fuellWeg();
+tueren.textContent = '';
+el.removeAttribute('data-hc-faehrt');
+});
 }
 K.hero.melde('c', {
 start: start,

@@ -34,7 +34,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261224-235135';
+w.STAND = '20261226-140847';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -138,9 +138,9 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-width: 699px)" imagesrcset="../../img/vreden-insel-45-480.webp?v=bd5415a7 480w, ../../img/vreden-insel-45-800.webp?v=61968622 800w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-width: 699px)" imagesrcset="../../img/vreden-insel-480.webp?v=765a9570 480w, ../../img/vreden-insel-800.webp?v=2a797688 800w, ../../img/vreden-insel-1200.webp?v=a595ebc0 1200w, ../../img/vreden-insel-1600.webp?v=1faea1eb 1600w" imagesizes="(min-width: 900px) 64vw, (min-width: 700px) calc(100vw - 80px), 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20261224-235135">
+<link rel="stylesheet" href="../../css/stil.css?v=20261226-140847">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/seite.js?v=20261224-235135" defer></script>
+<script src="../../js/seite.js?v=20261226-140847" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
