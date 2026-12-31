@@ -1,6 +1,6 @@
 /* Studie „Aus der Nähe“: Ausschnitt einer Projektseite im Gestaltungsplan der Website
    (Weiß, Tinte, eine Schrift, scharfe Ecken, Text nur auf weißen Schildern über Fotos). */
-@font-face{font-family:"Albert Sans";src:url(fonts/albert-sans.woff2?v=1226-2114) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Albert Sans";src:url(fonts/albert-sans.woff2?v=1231-1057) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root{--tinte:#111;--grau:#6a6a6a;--hell:#f3f3f1;--linie:#dcdcdc;--rand:20px}
 @media (min-width:700px){:root{--rand:40px}}
 @media (min-width:1100px){:root{--rand:56px}}
@@ -33,8 +33,22 @@ h1,h2,p,dl,dd{margin:0}
 /* 1 Bühne: das Hauptfoto füllt den Bildschirm und steht still */
 .raum{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:var(--hell)}
 .raum picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.schild-logo{top:0;left:0;padding:12px 16px;display:block}
-.schild-logo img{height:40px;width:auto}
+/* Logo: klein und ohne eigenes Schild. html[data-logo="alt"] zeigt das bisherige Logo (Wahl wie auf den übrigen Seiten).
+   Es steht zweimal in der Seite, sichtbar ist immer nur eins: im Querformat schwarz direkt auf der hellen Decke des Fotos (.marke-foto),
+   sonst im Namensschild über der Überschrift (.marke-schild). Im Hochformat und in sehr breiten Fenstern läuft oben links das schwarze Regal durchs Bild. */
+.marke{display:flex;align-items:center;gap:8px}
+.marke-foto{display:none;position:absolute;z-index:1;top:8px;left:16px}
+.marke-schild{margin:-7px 0 5px}
+.logo{display:block;padding:9px 0}
+.logo img{display:block;width:auto;height:30px}
+.logo .l-alt{display:none;height:34px;margin:-2px 0}
+html[data-logo="alt"] .logo .l-neu{display:none}
+html[data-logo="alt"] .logo .l-alt{display:block}
+.logo-tausch{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;background:#fff;color:var(--tinte);border:1px solid var(--tinte);cursor:pointer;
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .7s}
+.logo-tausch[hidden]{display:none}
+.logo:hover + .logo-tausch,.logo:focus-visible + .logo-tausch,.logo-tausch:hover,.logo-tausch:focus-visible{opacity:1;visibility:visible;transition:opacity .2s,visibility 0s}
+@media (min-aspect-ratio:6/5) and (max-aspect-ratio:12/5){.marke-foto{display:flex}.marke-schild{display:none}}
 .schild-tel{top:0;right:0;height:64px;padding:0 20px;display:flex;align-items:center;font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap}
 .schild-name{left:0;right:0;bottom:0;padding:18px 20px calc(16px + env(safe-area-inset-bottom,0px))}
 .schild-name h1{font-size:21px;line-height:1.3;font-weight:400;letter-spacing:-.005em}
@@ -43,8 +57,11 @@ h1,h2,p,dl,dd{margin:0}
 .hinweis{margin-top:8px;font-size:14px;line-height:1.45;color:var(--grau)}
 .schild-name h1,.schild-name .klein,.hinweis,.geschichte h2,.schild-gross h2{text-wrap:balance}
 @media (min-width:760px){
-  .schild-logo{top:24px;left:var(--rand);padding:14px 18px}
-  .schild-logo img{height:52px}
+  .marke-foto{top:24px;left:var(--rand)}
+  .marke-schild{margin:-4px 0 10px}
+  .logo{padding:4px 0}
+  .logo img{height:40px}
+  .logo .l-alt{height:44px}
   .schild-tel{top:24px;right:var(--rand);height:48px;padding:0 18px;font-size:15px}
   .schild-name{left:var(--rand);right:auto;bottom:var(--rand);width:440px;padding:28px 32px 22px}
   .schild-name h1{font-size:26px;line-height:1.2}
@@ -91,7 +108,7 @@ h1,h2,p,dl,dd{margin:0}
 /* Handy quer: wenig Höhe, also kleinere Schilder (steht am Ende, damit es gilt) */
 @media (max-height:520px) and (orientation:landscape){
   .raum{min-height:340px}
-  .schild-logo{top:0;left:0;padding:10px 14px}.schild-logo img{height:36px}
+  .marke-foto{top:0;left:20px}.marke-schild{margin:-9px 0 1px}.logo{padding:9px 0}.logo img{height:30px}.logo .l-alt{height:34px}
   .schild-tel{top:0;right:0}
   .schild-name{left:0;bottom:0;width:340px;padding:16px 20px 12px}
   .schild-name h1{font-size:20px}.schild-name .knopf{margin-top:12px;min-height:48px}.hinweis{margin-top:6px;font-size:14px}
