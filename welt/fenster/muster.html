@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muster: Rundgang als Feld in einer Seite | Krumme Küche &amp; Design</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="../../marke/zeichen.svg?v=1" type="image/svg+xml">
+<style>
+@font-face{font-family:"Albert Sans";src:url("../schrift.woff2") format("woff2");font-weight:300 600;font-style:normal;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:#111;font:400 1.0625rem/1.5 "Albert Sans","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400}a{color:inherit}
+.rand{padding:0 max(20px,5vw)}
+.kopf{padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(28px,4vw,56px)}
+.klein{font-size:.9375rem;line-height:1.45;color:#6a6a6a}
+h1{font-size:clamp(2rem,1.3rem + 3vw,3.75rem);font-weight:300;line-height:1.06;letter-spacing:-.02em;max-width:18ch;margin:10px 0 16px;text-wrap:balance}
+h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:1.2;margin-bottom:6px}
+.teil{padding-top:clamp(36px,6vw,88px);padding-bottom:20px}
+/* ---- Das Feld: ein Kasten mit fester Form, dahinter das Standbild, darin der Rundgang als iframe.
+   pointer-events:none am iframe: Rad, Wischen und Klick gehen an die Seite, nie an das Feld. */
+.feld{position:relative;display:block;overflow:hidden;background:#17181a url("../bild/quer-0.webp?v=01570eaa2e") center/cover}
+.feld iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none}
+.feld .ganz{position:absolute;inset:0}.feld .ganz:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+@media(max-aspect-ratio:1/1){.feld{background-image:url("../bild/hoch-0.webp?v=01570eaa2e")}}
+/* A: ein großes Feld in der Seite */
+.feld-a{aspect-ratio:16/9;margin:0 max(20px,5vw)}
+@media(max-width:699px){.feld-a{aspect-ratio:4/5;margin:0}}
+.unter{display:inline-block;margin-top:14px;padding:10px 0;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* C: Das Feld klebt bildschirmfüllend, die Seite scrollt darunter weiter. Höhe in lvh, damit sich das Feld am Handy nicht mit der Adressleiste ändert. */
+.strecke{position:relative;height:calc(100vh + 9*110vh);height:calc(100lvh + 9*110lvh)}
+.fest{position:sticky;top:0;height:100vh;height:100lvh}
+.fest .feld{position:absolute;inset:0}
+.satz{position:absolute;left:max(20px,5vw);right:max(20px,5vw);bottom:calc(max(20px,5vw) + 100lvh - 100svh);max-width:500px;background:#fff;padding:18px 20px 22px}
+@supports not (height:100lvh){.satz{bottom:max(20px,5vw)}}
+.satz b{display:block;font-weight:400;font-size:.875rem;color:#6a6a6a;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.satz span{display:block;font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:1.2;text-wrap:balance}
+.ende{padding-top:clamp(64px,10vw,144px);padding-bottom:clamp(64px,10vw,144px);min-height:100vh;min-height:100lvh}
+</style>
+</head>
+<body>
+<header class="kopf rand">
+  <p class="klein">Muster für den Einbau, keine fertige Seite</p>
+  <h1>Der Rundgang als Feld in einer anderen Seite</h1>
+  <p class="klein">Unten zweimal dieselbe Küche: einmal läuft sie von selbst, einmal folgt sie dem Scrollen dieser Seite.</p>
+</header>
+
+<section class="teil" id="a">
+  <div class="rand"><h2>Läuft von selbst</h2><p class="klein">Das Feld führt beim Klick zum ganzen Rundgang.</p></div>
+  <p style="margin-top:20px">
+    <!-- A: von selbst in Dauerschleife. Mehr braucht es nicht: Das Feld hält selbst an, sobald es nicht mehr zu sehen ist. Der Link liegt als eigene Fläche über dem Feld. -->
+    <span class="feld feld-a">
+      <iframe src="./?art=schleife" title="Rundgang durch die Küche „Alles schwarz“" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+      <a class="ganz" href="../" aria-label="Durch die Küche „Alles schwarz“ gehen"></a>
+    </span>
+  </p>
+  <div class="rand"><a class="unter" href="../">Durch die Küche gehen</a></div>
+</section>
+
+<section class="teil" id="c">
+  <div class="rand"><h2>Folgt dem Scrollen</h2><p class="klein">Ab hier steuert das Scrollen die Fahrt. Die Sätze setzt diese Seite selbst darüber.</p></div>
+</section>
+<div class="strecke" id="strecke">
+  <div class="fest">
+    <div class="feld"><iframe id="feld-c" src="./?art=lauf" title="Rundgang durch die Küche „Alles schwarz“" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+    <p class="satz" aria-live="polite"><b id="zahl">1 von 9</b><span id="satz"></span></p>
+  </div>
+</div>
+
+<section class="ende rand" id="ende">
+  <h2>Ende des Musters</h2>
+  <p class="klein">Hier ginge die Seite weiter. Das Feld oben ruht jetzt.</p>
+  <a class="unter" href="../">Zum ganzen Rundgang</a>
+</section>
+
+<script>
+/* ---- C: So steuert die Seite das Feld.
+   Hinein:  {krumme:'welt', lauf: 0…1}  (0 = Anfang, 1 = Ende; neun gleich lange Stationen, ab etwa 0,93 steht das echte Foto)   und   {krumme:'welt', aktiv: false|true}
+   Heraus:  {bereit:true}  {ohne3d:true}  {station: 0…8}  {foto: true|false}                                    */
+(function(){
+  var SAETZE=["Alles schwarz", "Der Wunsch war kurz: „alles muss schwarz sein!“", "Wird es Abend, zieht sich eine Lichtlinie durch die Decke und die Wand hinunter.", "Der Sitzplatz an der Insel ist auf ganzer Länge beleuchtet.", "Die Schränke reichen bis zur Decke und schließen bündig mit der Wand ab.", "Die Arbeitsplatte ist aus Dekton. Das Becken ist aus demselben Material.", "Kochfeld: flächenbündig, Abzug nach unten.", "Sogar der Hund hat hier seinen eigenen Platz.", "Küchenplaner des Jahres 2023.", "Und so steht sie wirklich da."];
+  var feld=document.getElementById('feld-c'),strecke=document.getElementById('strecke'),satz=document.getElementById('satz'),zahl=document.getElementById('zahl'),station=0,foto=false;
+  function sende(o){o.krumme='welt';try{feld.contentWindow.postMessage(o,location.origin)}catch(e){}}
+  /* wie weit ist die Strecke durchgescrollt? */
+  function lauf(){var r=strecke.getBoundingClientRect(),h=r.height-document.documentElement.clientHeight;sende({lauf:h>0?Math.min(1,Math.max(0,-r.top/h)):0})}
+  function zeige(){satz.textContent=SAETZE[foto?9:station];zahl.textContent=(station+1)+' von 9'}
+  addEventListener('scroll',lauf,{passive:true});addEventListener('resize',lauf);
+  /* sobald das Feld geladen ist und noch einmal, wenn die 3D-Küche steht: den Stand schicken (vorher hört es noch nicht zu) */
+  feld.addEventListener('load',lauf);
+  addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||e.source!==feld.contentWindow||!d||d.krumme!=='welt')return;
+    if(d.bereit||d.ohne3d)lauf();
+    /* die Sätze folgen der Kamera, nicht dem Scrollstand: Die Kamera reist ruhig nach und kommt etwas später an */
+    if('station'in d){station=d.station;zeige()}
+    if('foto'in d){foto=d.foto;zeige()}});
+  /* nicht nötig, aber sauber: dem Feld sagen, wann es nicht zu sehen ist */
+  if('IntersectionObserver'in window)new IntersectionObserver(function(e){sende({aktiv:e[e.length-1].isIntersecting})}).observe(strecke);
+  zeige();
+})();
+</script>
+</body>
+</html>
