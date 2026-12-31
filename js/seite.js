@@ -188,6 +188,19 @@ if (b > 0 && b < el.clientWidth - 2) { el.style.width = (b + 1) + 'px'; }
 K.auf('mass', eng);
 eng();
 })(window, document);
+(function (d) {
+'use strict';
+var b = d.querySelector('.logo-tausch'), h = d.documentElement;
+if (!b) { return; }
+function zeig() { b.setAttribute('aria-pressed', h.getAttribute('data-logo') === 'alt' ? 'true' : 'false'); }
+zeig();
+b.addEventListener('click', function () {
+var alt = h.getAttribute('data-logo') === 'alt';
+if (alt) { h.removeAttribute('data-logo'); } else { h.setAttribute('data-logo', 'alt'); }
+try { localStorage.setItem('krumme-logo', alt ? 'neu' : 'alt'); } catch (e) {}
+zeig();
+});
+})(document);
 (function (w, d) {
 'use strict';
 var K = w.Krumme, html = K.html;
