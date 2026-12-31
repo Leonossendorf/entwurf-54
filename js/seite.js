@@ -61,8 +61,7 @@ var schon = '';
 try { schon = sessionStorage.getItem('krumme-stand') || ''; } catch (e) {}
 if (/^\d{8}-\d{6}$/.test(t) && t !== w.STAND && t !== schon) {
 try { sessionStorage.setItem('krumme-stand', t); } catch (e) { return; }
-var hero = /[?&]hero=[a-z]+/.exec(w.location.search);
-w.location.replace(w.location.pathname + '?s=' + t + (hero ? '&' + hero[0].slice(1) : '') + w.location.hash);
+w.location.replace(w.location.pathname + '?s=' + t + w.location.hash);
 }
 }).catch(function () {});
 }
@@ -93,6 +92,7 @@ heldEnde = held ? held.getBoundingClientRect().bottom + y - kopf.offsetHeight : 
 K.auf('mass', messen);
 messen();
 function setze(an, fokus) {
+if (an && K.grossMenue && html.getAttribute('data-nav') === 'b') { K.grossMenue.auf(); return; }
 if (offen === an) { return; }
 offen = an;
 K.klasse('menue-offen', an);
@@ -120,10 +120,11 @@ if (!b) { return; }
 e.stopPropagation();
 erzwungen = true;
 K.klasse('kopf-weg', false);
-if (knopf && knopf.offsetParent) { setze(true, e.detail === 0); } else { var l = K.qs('a', menue); if (l && e.detail === 0) { l.focus(); } }
+if ((knopf && knopf.offsetParent) || html.getAttribute('data-nav') === 'b') { setze(true, e.detail === 0); } else { var l = K.qs('a', menue); if (l && e.detail === 0) { l.focus(); } }
 });
 kopf.addEventListener('focusin', function () { erzwungen = true; if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); } K.klasse('kopf-weg', false); });
 K.auf('gemerkt', function () {
+if (html.getAttribute('data-nav') === 'c') { return; }
 if (!merkZeit && !html.classList.contains('kopf-weg')) { return; }
 erzwungen = true;
 if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); }
@@ -190,24 +191,125 @@ eng();
 })(window, document);
 (function (d) {
 'use strict';
-var b = d.querySelector('.logo-tausch'), h = d.documentElement;
-if (!b) { return; }
-function zeig() { b.setAttribute('aria-pressed', h.getAttribute('data-logo') === 'alt' ? 'true' : 'false'); }
+var alle = Array.prototype.slice.call(d.querySelectorAll('.logo-tausch')), h = d.documentElement;
+function zeig() { alle.forEach(function (b) { b.setAttribute('aria-pressed', h.getAttribute('data-logo') === 'alt' ? 'true' : 'false'); }); }
 zeig();
+alle.forEach(function (b) {
 b.addEventListener('click', function () {
 var alt = h.getAttribute('data-logo') === 'alt';
 if (alt) { h.removeAttribute('data-logo'); } else { h.setAttribute('data-logo', 'alt'); }
 try { localStorage.setItem('krumme-logo', alt ? 'neu' : 'alt'); } catch (e) {}
 zeig();
 });
+});
 })(document);
+(function (w, d) {
+'use strict';
+var K = w.Krumme, html = K.html;
+var gm = K.qs('#gross-menue'), knopf = K.qs('.menue-knopf'), bildK = gm && K.qs('img[data-gm-bild="kueche"]', gm), daten = null;
+function zeig(ziel) {
+K.qsa('[data-gm-bild]', gm).forEach(function (i) { i.parentNode.classList.toggle('da', i.getAttribute('data-gm-bild') === ziel); });
+}
+function ort() {
+var a = K.qs('.gm-kuechen [aria-current]', gm) || K.qs('.gm-wort[aria-current]', gm) || K.qs('.gm-wort', gm);
+if (a) { unter(a); }
+}
+function unter(a) {
+var id = a.getAttribute('data-gm-kueche');
+if (!id) { zeig(a.getAttribute('data-gm')); return; }
+if (!daten) { try { daten = JSON.parse(K.qs('#kuechen-daten').textContent) || {}; } catch (e) { daten = {}; } }
+if (!daten[id] || !bildK) { return; }
+bildK.src = K.wurzel + (daten[id].g || daten[id].b);
+zeig('kueche');
+}
+function auf() {
+if (!gm || gm.open) { return; }
+if (K.menue) { K.menue(false); }
+ort();
+gm.showModal();
+if (knopf) { knopf.setAttribute('aria-expanded', 'true'); }
+w.requestAnimationFrame(function () { gm.classList.add('offen'); });
+}
+function zu() {
+if (!gm || !gm.open) { return; }
+gm.classList.remove('offen');
+if (knopf) { knopf.setAttribute('aria-expanded', 'false'); }
+if (K.ruhig()) { gm.close(); return; }
+w.setTimeout(function () { if (!gm.classList.contains('offen')) { gm.close(); } }, 200);
+}
+if (gm) {
+K.grossMenue = { auf: auf, zu: zu };
+gm.addEventListener('cancel', function (e) { e.preventDefault(); zu(); });
+gm.addEventListener('close', function () { gm.classList.remove('offen'); if (knopf) { knopf.setAttribute('aria-expanded', 'false'); } });
+gm.addEventListener('click', function (e) { if (e.target.closest('[data-zu]')) { zu(); } });
+['mouseover', 'focusin'].forEach(function (art) {
+gm.addEventListener(art, function (e) { var a = e.target.closest && e.target.closest('[data-gm],[data-gm-kueche]'); if (a) { unter(a); } });
+});
+K.qs('.gm-nav', gm).addEventListener('mouseleave', ort);
+}
+var feld = K.qs('#umschalter');
+if (!feld) { return; }
+var knoepfe = K.qsa('[data-nav-wahl]', feld), griff = K.qs('.um-griff', feld), jetzt = K.qs('[data-um-jetzt]', feld), gross = w.matchMedia('(min-width:1100px)');
+function nav() { return html.getAttribute('data-nav') || 'a'; }
+function markiere() {
+var x = nav();
+knoepfe.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-nav-wahl') === x ? 'true' : 'false'); });
+jetzt.textContent = x.toUpperCase();
+if (knopf) { knopf.setAttribute('aria-controls', x === 'b' ? 'gross-menue' : 'menue'); }
+}
+function wechsle(x) {
+if (!/^[abc]$/.test(x) || x === nav()) { return; }
+if (K.menue) { K.menue(false); }
+html.setAttribute('data-nav', x);
+try { localStorage.setItem('krumme-nav', x); } catch (e) {}
+var l = w.location, q = l.search.replace(/^\?/, '').split('&').filter(function (t) { return t && !/^nav=/.test(t); });
+q.push('nav=' + x);
+try { w.history.replaceState(w.history.state, '', l.pathname + '?' + q.join('&') + l.hash); } catch (e) {}
+markiere();
+K.klasse('kopf-weg', false);
+K.sag('mass');
+K.takt.stoss();
+}
+K.nav = { stand: nav, setze: wechsle };
+function klappe(auf_, merken) {
+feld.classList.toggle('auf', auf_);
+griff.setAttribute('aria-expanded', auf_ ? 'true' : 'false');
+griff.setAttribute('aria-label', auf_ ? 'Feld einklappen' : 'Navigation wechseln, jetzt ' + jetzt.textContent);
+if (merken && gross.matches) { K.schreibe('krumme-umschalter', auf_ ? 'auf' : 'zu'); }
+}
+griff.addEventListener('click', function () { klappe(!feld.classList.contains('auf'), true); });
+knoepfe.forEach(function (b, i) {
+b.addEventListener('click', function () { wechsle(b.getAttribute('data-nav-wahl')); });
+b.addEventListener('keydown', function (e) {
+var s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+if (s) { e.preventDefault(); knoepfe[(i + s + knoepfe.length) % knoepfe.length].focus(); }
+});
+});
+feld.addEventListener('keydown', function (e) {
+if (e.key === 'Escape' && feld.classList.contains('auf')) { e.stopPropagation(); klappe(false, true); griff.focus(); }
+});
+markiere();
+klappe(gross.matches && K.lese('krumme-umschalter', '') !== 'zu');
+d.addEventListener('pointerdown', function (e) {
+if (!gross.matches && feld.classList.contains('auf') && !(e.target.closest && e.target.closest('#umschalter'))) { klappe(false); }
+}, { passive: true, capture: true });
+w.addEventListener('storage', function (e) { if (e.key === 'krumme-nav' && /^[abc]$/.test(e.newValue || '')) { html.setAttribute('data-nav', e.newValue); markiere(); K.sag('mass'); } });
+d.addEventListener('focusin', function (e) {
+if (feld.contains(e.target)) { feld.classList.remove('weicht'); return; }
+w.requestAnimationFrame(function () {
+var a = feld.getBoundingClientRect(), b = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
+feld.classList.toggle('weicht', !!b && b.width > 0 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top);
+});
+});
+feld.hidden = false;
+})(window, document);
 (function (w, d) {
 'use strict';
 var K = w.Krumme, html = K.html;
 var feld = K.qs('#hilfen');
 if (!feld) { return; }
 var ausloeser = K.qsa('.hilfe-knopf,.hilfe-zeile');
-var schalter = K.qsa('[data-schalter]', feld);
+var schalter = K.qsa('[data-schalter]');     // auch die drei im grossen Menue (Navigation B)
 var wahl = K.lese('krumme-anzeige', {}) || {};
 function zeige() {
 schalter.forEach(function (b) {
@@ -231,7 +333,7 @@ if (sichtbar) { sichtbar.focus(); }
 }
 });
 d.addEventListener('click', function (e) {
-if (!feld.hidden && !e.target.closest('#hilfen,.hilfe-knopf,.hilfe-zeile')) { auf(false); }
+if (!feld.hidden && !e.target.closest('#hilfen,.hilfe-knopf,.hilfe-zeile,.gm')) { auf(false); }
 });
 schalter.forEach(function (b) {
 b.addEventListener('click', function () {
@@ -311,6 +413,15 @@ K.qsa('[data-merk-liste]').forEach(function (ul) {
 var imFeld = feld && feld.contains(ul);
 ul.textContent = '';
 liste.forEach(function (id) { ul.appendChild(imFeld ? gross(id) : eintrag(id)); });
+});
+K.qsa('[data-merk-mark]').forEach(function (el) { el.hidden = liste.indexOf(el.getAttribute('data-merk-mark')) < 0; });
+K.qsa('[data-merk-bilder]').forEach(function (el) {
+el.textContent = '';
+liste.slice(-4).forEach(function (id) { var i = d.createElement('img'); i.src = K.wurzel + daten[id].b; i.width = 42; i.height = 28; i.alt = ''; el.appendChild(i); });
+});
+K.qsa('[data-merk-termin]').forEach(function (el) {
+if (!el.getAttribute('data-leer')) { el.setAttribute('data-leer', el.textContent); }
+el.textContent = n ? 'Mit ' + n + (n === 1 ? ' Küche' : ' Küchen') + ' zum Termin' : el.getAttribute('data-leer');
 });
 var erste = Object.keys(daten)[0];
 K.qsa('[data-merk-leer-bild]').forEach(function (img) { if (!n && erste && !img.getAttribute('src')) { img.src = K.wurzel + (daten[erste].g || daten[erste].b); } });

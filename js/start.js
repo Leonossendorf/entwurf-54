@@ -68,48 +68,6 @@ w.setTimeout(function () { st.remove(); }, 3000);
 })(window, document);
 (function (w, d) {
 'use strict';
-var K = w.Krumme, neu = d.getElementById('start-neu'), stapel = neu && K && K.qs('[data-stapel]', neu);
-if (!stapel) { return; }
-stapel.addEventListener('focusin', function (e) {
-var el = e.target, buehne = el.closest('.s-buehne');
-if (!buehne || !el.matches(':focus-visible')) { return; }
-w.setTimeout(function () {
-if (d.activeElement !== el || getComputedStyle(buehne).position !== 'sticky') { return; }
-var weg = stapel.getBoundingClientRect().top - (parseFloat(getComputedStyle(buehne).top) || 0);
-for (var b = buehne.previousElementSibling; b; b = b.previousElementSibling) { weg += b.offsetHeight; }
-if (Math.abs(weg) > 2) { w.scrollBy({ top: weg, behavior: 'instant' }); }
-}, 0);
-});
-var buehnen = K.qsa('.s-buehne', stapel).map(function (el) { return { el: el, bild: K.qs('figure', el), r: 0, kommt: false, klebt: false }; }), seher = null;
-function zeige() {
-var da = buehnen.filter(function (b) { return b.el.offsetHeight; });
-da.forEach(function (b, i) {
-b.el.classList.toggle('s-zu', !!da[i + 1] && da[i + 1].r >= 0.02);
-b.el.classList.toggle('s-kommt', b.kommt && b.klebt);
-});
-}
-function beobachte() {
-if (seher) { seher.disconnect(); seher = null; }
-var s = getComputedStyle(buehnen[0].el), oben = parseFloat(s.top) || 0;
-buehnen.forEach(function (b) { b.r = 0; b.kommt = false; b.klebt = getComputedStyle(b.el).position === 'sticky'; });
-zeige();
-if (s.position !== 'sticky' || !w.IntersectionObserver) { return; }
-seher = new w.IntersectionObserver(function (liste) {
-liste.forEach(function (e) {
-buehnen.forEach(function (b) {
-if (b.bild !== e.target) { return; }
-b.r = e.isIntersecting ? e.intersectionRatio : 0;
-b.kommt = b.r < 0.98 && e.boundingClientRect.top > (e.rootBounds ? e.rootBounds.top : oben) + 1;
-});
-});
-zeige();
-}, { rootMargin: -oben + 'px 0px ' + (oben + buehnen[0].bild.offsetHeight - w.innerHeight) + 'px 0px', threshold: [0, 0.02, 0.98, 1] });
-buehnen.forEach(function (b) { seher.observe(b.bild); });
-}
-if (buehnen.length) { K.auf('mass', beobachte); beobachte(); }
-})(window, document);
-(function (w, d) {
-'use strict';
 var K = w.Krumme, neu = d.getElementById('start-neu'), nav = neu && d.getElementById('s-anzeige');
 if (!K || !nav || !w.IntersectionObserver) { return; }
 var links = K.qsa('a', nav), menue = K.qsa('.menue-liste a'), in_ = {}, seite = false, fuss = false;
