@@ -21,10 +21,10 @@ h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:
 .teil{padding-top:clamp(36px,6vw,88px);padding-bottom:20px}
 /* ---- Das Feld: ein Kasten mit fester Form, dahinter das Standbild, darin der Rundgang als iframe.
    pointer-events:none am iframe: Rad, Wischen und Klick gehen an die Seite, nie an das Feld. */
-.feld{position:relative;display:block;overflow:hidden;background:#17181a url("../bild/quer-0.webp?v=01570eaa2e") center/cover}
+.feld{position:relative;display:block;overflow:hidden;background:#17181a url("../bild/quer-0.webp?v=4c72792add") center/cover}
 .feld iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none}
 .feld .ganz{position:absolute;inset:0}.feld .ganz:focus-visible{outline:2px solid #fff;outline-offset:-6px}
-@media(max-aspect-ratio:1/1){.feld{background-image:url("../bild/hoch-0.webp?v=01570eaa2e")}}
+@media(max-aspect-ratio:1/1){.feld{background-image:url("../bild/hoch-0.webp?v=4c72792add")}}
 /* A: ein großes Feld in der Seite */
 .feld-a{aspect-ratio:16/9;margin:0 max(20px,5vw)}
 @media(max-width:699px){.feld-a{aspect-ratio:4/5;margin:0}}
@@ -37,6 +37,10 @@ h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:
 @supports not (height:100lvh){.satz{bottom:max(20px,5vw)}}
 .satz b{display:block;font-weight:400;font-size:.875rem;color:#6a6a6a;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .satz span{display:block;font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:1.2;text-wrap:balance}
+/* Kurzweg: vier Halte auf kürzerer Strecke (Rechner 3,4 Bildschirmhöhen Weg, Handy 2,8). Das Feld hat kein Standbild dahinter: Es bleibt schwarz, bis das erste Bild steht. */
+.strecke-k{height:calc(100vh + 340vh);height:calc(100lvh + 340lvh)}
+@media(max-aspect-ratio:1/1){.strecke-k{height:calc(100vh + 280vh);height:calc(100lvh + 280lvh)}}
+.feld-k{background:#111}
 .ende{padding-top:clamp(64px,10vw,144px);padding-bottom:clamp(64px,10vw,144px);min-height:100vh;min-height:100lvh}
 </style>
 </head>
@@ -44,7 +48,7 @@ h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:
 <header class="kopf rand">
   <p class="klein">Muster für den Einbau, keine fertige Seite</p>
   <h1>Der Rundgang als Feld in einer anderen Seite</h1>
-  <p class="klein">Unten zweimal dieselbe Küche: einmal läuft sie von selbst, einmal folgt sie dem Scrollen dieser Seite.</p>
+  <p class="klein">Unten dreimal dieselbe Küche: einmal läuft sie von selbst, einmal folgt sie dem Scrollen dieser Seite, einmal auf kurzem Weg mit vier Halten.</p>
 </header>
 
 <section class="teil" id="a">
@@ -66,6 +70,16 @@ h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:
   <div class="fest">
     <div class="feld"><iframe id="feld-c" src="./?art=lauf" title="Rundgang durch die Küche „Alles schwarz“" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
     <p class="satz" aria-live="polite"><b id="zahl">1 von 9</b><span id="satz"></span></p>
+  </div>
+</div>
+
+<section class="teil" id="kurz">
+  <div class="rand"><h2>Kurzweg mit vier Halten</h2><p class="klein">Für eine erzählte Seite: Insel am Tag, Lichtlinie, Sitzplatz, dann das echte Foto. Bis das erste Bild steht, bleibt das Feld schwarz.</p></div>
+</section>
+<div class="strecke strecke-k" id="strecke-k">
+  <div class="fest">
+    <div class="feld feld-k"><iframe id="feld-k" src="./?art=lauf&amp;weg=kurz" title="Die Küche „Alles schwarz“ in vier Bildern" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+    <p class="satz" aria-live="polite"><b id="zahl-k">1 von 4</b><span id="satz-k"></span></p>
   </div>
 </div>
 
@@ -95,6 +109,27 @@ h2{font-size:clamp(1.3125rem,1.05rem + 1vw,1.75rem);font-weight:300;line-height:
     if('station'in d){station=d.station;zeige()}
     if('foto'in d){foto=d.foto;zeige()}});
   /* nicht nötig, aber sauber: dem Feld sagen, wann es nicht zu sehen ist */
+  if('IntersectionObserver'in window)new IntersectionObserver(function(e){sende({aktiv:e[e.length-1].isIntersecting})}).observe(strecke);
+  zeige();
+})();
+/* ---- Kurzweg: vier Halte. Die Seite schickt das Ziel in Halten ({ort: 0…4}, Mitte von Halt 1 bis 4 bei 0,5 / 1,5 / 2,5 / 3,5).
+   Zwischen den Fahrten liegen Haltestrecken: Dort holt die Kamera auf, wenn schneller gescrollt wurde, als sie reist.
+   Ab ort 3,385 steht die Kamera am Standpunkt des echten Fotos, das Foto deckt sich von selbst auf.
+   Heraus wie oben, station dann 0…3. */
+(function(){
+  var SAETZE=["Daran hält sich jedes Teil, vom Hochschrank über das Kochfeld bis zum Wasserhahn.", "Wird es Abend, zieht sich eine Lichtlinie durch die Decke und die Wand hinunter.", "Der Sitzplatz an der Insel ist auf ganzer Länge beleuchtet.", "Und so steht sie wirklich da."];
+  /* Scrollweg 0…1 -> Ziel: [Scrollweg, Ziel] */
+  var PLAN=[[0,.15],[.08,.5],[.22,.5],[.40,1.5],[.50,1.5],[.66,2.5],[.76,2.5],[.90,3.5],[1,3.5]];
+  var feld=document.getElementById('feld-k'),strecke=document.getElementById('strecke-k'),satz=document.getElementById('satz-k'),zahl=document.getElementById('zahl-k'),station=0,foto=false;
+  function sende(o){o.krumme='welt';try{feld.contentWindow.postMessage(o,location.origin)}catch(e){}}
+  function ziel(p){for(var i=1;i<PLAN.length;i++)if(p<=PLAN[i][0]){var a=PLAN[i-1],b=PLAN[i];return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0])}return PLAN[PLAN.length-1][1]}
+  function lauf(){var r=strecke.getBoundingClientRect(),h=r.height-document.documentElement.clientHeight;sende({ort:ziel(h>0?Math.min(1,Math.max(0,-r.top/h)):0)})}
+  function zeige(){var i=foto?3:Math.min(station,2);satz.textContent=SAETZE[i];zahl.textContent=(i+1)+' von 4'}
+  addEventListener('scroll',lauf,{passive:true});addEventListener('resize',lauf);feld.addEventListener('load',lauf);
+  addEventListener('message',function(e){var d=e.data;if(e.origin!==location.origin||e.source!==feld.contentWindow||!d||d.krumme!=='welt')return;
+    if(d.bereit||d.ohne3d)lauf();
+    if('station'in d){station=d.station;zeige()}
+    if('foto'in d){foto=d.foto;zeige()}});
   if('IntersectionObserver'in window)new IntersectionObserver(function(e){sende({aktiv:e[e.length-1].isIntersecting})}).observe(strecke);
   zeige();
 })();

@@ -6,8 +6,9 @@
 <title>Alles schwarz: Rundgang als Bild für ein Feld | Krumme Küche &amp; Design</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#111111">
-<style>html,body{height:100%;margin:0;overflow:hidden;background:#17181a}
-.buehne{position:fixed;inset:0;overflow:hidden;background:#17181a}
+<style>html,body{height:100%;margin:0;overflow:hidden;background:var(--grund,#17181a)}
+.buehne{position:fixed;inset:0;overflow:hidden;background:var(--grund,#17181a)}
+.bilder{transition:opacity .5s}.schwarz .bilder{opacity:0}
 picture{display:block}.bilder,.bilder img,.foto,#leinwand,#blende{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bilder img{object-fit:cover;opacity:0;transition:opacity .5s}.bilder img.da{opacity:1}
 #leinwand{opacity:0;transition:opacity .45s}.lebt #leinwand{opacity:1}
@@ -15,15 +16,18 @@ picture{display:block}.bilder,.bilder img,.foto,#leinwand,#blende{position:absol
 .foto{visibility:hidden}.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto.da{visibility:visible}
 .foto::after{content:"";position:absolute;top:0;bottom:0;left:var(--k,0%);width:3px;background:#fff;opacity:var(--kl,1)}
 .ruhig *{transition:none!important;animation:none!important}</style>
-<script>window.STAND='01570eaa2e';(function(d){var a={};try{a=JSON.parse(localStorage.getItem('krumme-anzeige')||'{}')||{}}catch(e){}if(a.ruhig===true||(a.ruhig!==false&&matchMedia('(prefers-reduced-motion:reduce)').matches))d.classList.add('ruhig')})(document.documentElement)</script>
+<script>window.STAND='4c72792add';(function(d){var a={},q=location.search,g=(/[?&]grund=([^&]+)/.exec(q)||[])[1]||(/[?&]weg=kurz/.test(q)?'schwarz':'');try{a=JSON.parse(localStorage.getItem('krumme-anzeige')||'{}')||{}}catch(e){}
+if(a.ruhig===true||(a.ruhig!==false&&matchMedia('(prefers-reduced-motion:reduce)').matches))d.classList.add('ruhig');
+else if(g&&g!=='bild'){d.classList.add('schwarz');d.style.setProperty('--grund',/^[0-9a-f]{6}$/i.test(g)?'#'+g:'#111')}})(document.documentElement)</script>
 </head>
 <body>
 <div class="buehne" id="buehne">
-  <div class="bilder" id="bilder"><picture><source media="(max-aspect-ratio:1/1)" srcset="../bild/hoch-0.webp?v=01570eaa2e"><img src="../bild/quer-0.webp?v=01570eaa2e" alt="Die schwarze Küche mit langer Insel, fünf Hockern und großem Fenster zum Garten" class="da"></picture></div>
+  <div class="bilder" id="bilder"><script>(function(){var q=location.search,k=/[?&]weg=kurz/.test(q),n=k?4:9,h=matchMedia('(max-aspect-ratio:1/1)').matches?'hoch-':'quer-',l=/[?&](art|fenster)=lauf/.test(q)?+((/[?&]lauf=([^&]+)/.exec(q)||[])[1])||0:0,i=Math.max(0,Math.min(n-1,Math.floor(l*n))),b=k?'halt-'+h+(i+1):h+i;
+if(!document.documentElement.classList.contains('schwarz'))document.currentScript.insertAdjacentHTML('afterend','<img class="da" alt="" data-n="'+b+'" src="../bild/'+b+'.webp?v=4c72792add">')})()</script><noscript><img class="da" alt="" src="../bild/quer-0.webp?v=4c72792add"></noscript></div>
   <canvas id="leinwand" aria-hidden="true"></canvas>
   <canvas id="blende" aria-hidden="true"></canvas>
   <div class="foto" id="foto" aria-hidden="true"><img alt=""></div>
 </div>
-<script type="module" src="fenster.js?v=01570eaa2e"></script>
+<script type="module" src="fenster.js?v=4c72792add"></script>
 </body>
 </html>
