@@ -13,9 +13,17 @@
 <script>(function (w, d) {
 var h = d.documentElement, s = {}, k = ' js';
 try { if (localStorage.getItem('krumme-logo') === 'alt') { h.setAttribute('data-logo', 'alt'); } } catch (e) {}
-var nv = /[?&]nav=([abc])(?:&|$)/.exec(w.location.search), nav = nv ? nv[1] : '';
-try { if (nav) { localStorage.setItem('krumme-nav', nav); } else { nav = localStorage.getItem('krumme-nav') || ''; } } catch (e) {}
-h.setAttribute('data-nav', nav === 'b' || nav === 'c' ? nav : 'a');
+var am = /[?&]aufbau=([abc])(?:&|$)/.exec(w.location.search), hier = h.getAttribute('data-start') || '', auf = am ? am[1] : '';
+try {
+if (!auf && hier && hier !== 'a') { auf = hier; }
+if (auf) { localStorage.setItem('krumme-aufbau', auf); } else { auf = localStorage.getItem('krumme-aufbau') || ''; }
+} catch (e) {}
+if (auf !== 'b' && auf !== 'c') { auf = 'a'; }
+h.setAttribute('data-aufbau', auf);
+if (hier && hier !== auf) {
+h.style.visibility = 'hidden';
+w.location.replace((h.getAttribute('data-w') || './') + (auf === 'a' ? '' : auf + '/') + w.location.hash);
+}
 try { s = JSON.parse(localStorage.getItem('krumme-anzeige') || '{}') || {}; } catch (e) {}
 if (s.gross) { k += ' gross'; }
 if (s.kontrast) { k += ' kontrast'; }
@@ -39,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20261231-111902';
+w.STAND = '20270101-141037';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -143,9 +151,9 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-width: 699px)" imagesrcset="../../img/greige-raum-45-480.webp?v=3bf0282b 480w, ../../img/greige-raum-45-638.webp?v=b5f05e02 638w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-width: 699px)" imagesrcset="../../img/greige-raum-480.webp?v=b8aa5c5b 480w, ../../img/greige-raum-800.webp?v=715d89e3 800w, ../../img/greige-raum-1150.webp?v=d74b55c6 1150w" imagesizes="(min-width: 900px) 64vw, (min-width: 700px) calc(100vw - 80px), 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20261231-111902">
+<link rel="stylesheet" href="../../css/stil.css?v=20270101-141037">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/seite.js?v=20261231-111902" defer></script>
+<script src="../../js/seite.js?v=20270101-141037" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -156,7 +164,7 @@ e.viewTransition.finished.then(leeren, leeren);
 <span class="kopf-ort" aria-hidden="true">Küchen</span>
 <nav class="menue" id="menue" aria-label="Hauptmenü">
 <ul class="menue-liste">
-<li class="m-kuechen"><a href="../../kuechen/" aria-current="page">Küchen</a></li>
+<li><a href="../../kuechen/" aria-current="page">Küchen</a></li>
 <li><a href="../../schreinerei/">Schreinerei</a></li>
 <li><a href="../../team/">Team</a></li>
 <li><a href="../../karriere/">Karriere</a></li>
@@ -209,21 +217,18 @@ e.viewTransition.finished.then(leeren, leeren);
 <h2 class="aussage" id="geschichte-titel">Eiche rahmt den Platz, an dem gearbeitet wird.</h2>
 <div class="fliesstext"><p>Greige liegt zwischen Grau und Beige. In dieser Farbe sind alle Fronten gehalten, Griffe gibt es keine.</p><p>Die Arbeitsplatte ist aus Keramik in Calacatta: heller Grund, graue Adern. Das gleiche Muster zeigt die Rückwand der Nische.</p><p>Dazu kommt Eiche, als Rahmen um die Nische und als Theke, die über die Insel hinausragt.</p></div>
 </div>
-<dl class="fakten klein" style="--c:9/-1">
-<div><dt class="grau">Fronten</dt><dd>Greige, ohne Griffe</dd></div><div><dt class="grau">Arbeitsplatte</dt><dd>Keramik, Calacatta</dd></div><div><dt class="grau">Akzente</dt><dd>Eiche</dd></div><div><dt class="grau">Gezeigt auf</dt><dd><a href="https://www.instagram.com/kuechenkrumme/p/DGCxKp4ovQn/" target="_blank" rel="noopener">Instagram, Februar 2025</a></dd></div>
+<dl class="fakten" style="--c:9/-1">
+<div><dt class="klein grau">Fronten</dt><dd>Greige, ohne Griffe</dd></div><div><dt class="klein grau">Arbeitsplatte</dt><dd>Keramik, Calacatta</dd></div><div><dt class="klein grau">Akzente</dt><dd>Eiche</dd></div><div><dt class="klein grau">Gezeigt auf</dt><dd><a href="https://www.instagram.com/kuechenkrumme/p/DGCxKp4ovQn/" target="_blank" rel="noopener">Instagram, Februar 2025</a></dd></div>
 </dl>
 </section>
 <section class="abschnitt naechste kueche" id="weiter" aria-labelledby="weiter-titel">
-<h2 class="aussage naechste-titel" id="weiter-titel">Nächste Küche</h2>
+<div class="naechste-kopf bildzeile-text">
+<p class="klein grau">Nächste Küche</p>
+<h2 class="gross" id="weiter-titel"><a href="../../kuechen/showkueche-kortmann/" data-kueche-name="showkueche-kortmann">Showküche für Kortmann Beton<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></h2>
+</div>
 <div class="naechste-bild">
 <a class="kueche-bild" href="../../kuechen/showkueche-kortmann/" data-kueche="showkueche-kortmann" tabindex="-1"><picture style="--b:60% 50%;--fm:4/5;--bk:62% 50%"><source media="(max-width: 699px)" srcset="../../img/kortmann-insel-45k-480.webp?v=cd2cc19a 480w, ../../img/kortmann-insel-45k-800.webp?v=ac29e1f9 800w, ../../img/kortmann-insel-45k-1200.webp?v=433a04f6 1200w" sizes="100vw" width="1200" height="1500"><img src="../../img/kortmann-insel-1200.webp?v=d5fc9f3d" srcset="../../img/kortmann-insel-480.webp?v=2f38df33 480w, ../../img/kortmann-insel-800.webp?v=cb8509e7 800w, ../../img/kortmann-insel-1200.webp?v=d5fc9f3d 1200w, ../../img/kortmann-insel-1600.webp?v=d24adc58 1600w, ../../img/kortmann-insel-2000.webp?v=33c31a24 2000w, ../../img/kortmann-insel-2560.webp?v=a0a3d919 2560w" sizes="(min-width: 900px) 72vw, (min-width: 700px) calc(100vw - 80px), 100vw" width="2560" height="1707" alt="Lange schwarze Kücheninsel mit Becken in der Stirnseite aus Marmor, darüber ein Regal mit Pflanzen, rechts Nischen aus Eiche" loading="lazy" decoding="async"></picture></a>
 <button class="herz herz-ecke" type="button" data-merk="showkueche-kortmann" aria-pressed="false" aria-label="Showküche für Kortmann Beton merken"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg></button>
-</div>
-<div class="bildzeile naechste-zeile">
-<div class="bildzeile-text">
-<h3 class="zwischen"><a href="../../kuechen/showkueche-kortmann/" data-kueche-name="showkueche-kortmann">Showküche für Kortmann Beton<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></h3>
-<p class="klein grau">Der Treffpunkt in einem Firmensitz.</p>
-</div>
 </div>
 </section>
 <section class="abschluss ohne-bild" id="termin" aria-labelledby="termin-satz">
@@ -289,81 +294,14 @@ Küchenhaus Krumme GmbH<br>Südstraße 17<br>48703 Stadtlohn
 <a class="knopf" href="../../kontakt/#termin">Mit diesen Küchen zum Termin</a>
 </div>
 </dialog>
-<dialog class="gm" id="gross-menue" aria-label="Menü">
-<div class="gm-kopf">
-<a class="logo gm-logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><picture class="l-neu"><source media="(min-width:1100px)" srcset="../../marke/logo-neu-schwarz.svg?v=1"><img src="../../marke/logo-neu-klein-schwarz.svg?v=1" width="294" height="85" alt=""></picture><img class="l-alt" src="../../marke/logo-schwarz.png?v=30b4997a" width="324" height="159" alt=""></a>
-<button class="zu-knopf" type="button" data-zu>Schließen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button>
-</div>
-<nav class="gm-nav" aria-label="Hauptmenü">
-<ul class="gm-liste">
-<li class="gm-mit">
-<a class="gm-wort" href="../../kuechen/" data-gm="kuechen/" aria-current="true">Küchen</a>
-<ol class="gm-kuechen" aria-label="Alle 9 Küchen">
-<li><a href="../../kuechen/haus-am-hang/" data-gm-kueche="haus-am-hang"><img src="../../img/hang-gang-480.webp?v=8e3e0db2" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Haus am Hang</span><span class="gm-herz" data-merk-mark="haus-am-hang" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/vreden/" data-gm-kueche="vreden"><img src="../../img/vreden-insel-480.webp?v=765a9570" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Sichtachsen in Vreden</span><span class="gm-herz" data-merk-mark="vreden" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/insel-unter-kupferringen/" data-gm-kueche="insel-unter-kupferringen"><img src="../../img/kupfer-insel-480.webp?v=38ee4452" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Insel unter Kupferringen</span><span class="gm-herz" data-merk-mark="insel-unter-kupferringen" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/alles-schwarz/" data-gm-kueche="alles-schwarz"><img src="../../img/schwarz-raum-32-480.webp?v=26cc4990" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Alles schwarz</span><span class="gm-herz" data-merk-mark="alles-schwarz" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/schwarz-mit-fensterband/" data-gm-kueche="schwarz-mit-fensterband"><img src="../../img/band-gang-480.webp?v=db01e884" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Schwarz mit Fensterband</span><span class="gm-herz" data-merk-mark="schwarz-mit-fensterband" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/greige-und-eiche/" data-gm-kueche="greige-und-eiche" aria-current="page"><img src="../../img/greige-raum-480.webp?v=b8aa5c5b" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Greige, Calacatta und Eiche</span><span class="gm-herz" data-merk-mark="greige-und-eiche" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/showkueche-kortmann/" data-gm-kueche="showkueche-kortmann"><img src="../../img/kortmann-insel-480.webp?v=2f38df33" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Showküche für Kortmann Beton</span><span class="gm-herz" data-merk-mark="showkueche-kortmann" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/schwarz-und-messing/" data-gm-kueche="schwarz-und-messing"><img src="../../img/messing-raum-480.webp?v=4eb86a1a" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Schwarz und Messing</span><span class="gm-herz" data-merk-mark="schwarz-und-messing" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-<li><a href="../../kuechen/brown-powder/" data-gm-kueche="brown-powder"><img src="../../img/brown-raum-32-480.webp?v=a80cf5c8" width="96" height="64" alt="" loading="lazy" decoding="async"><span>Brown Powder und Yoko Silk</span><span class="gm-herz" data-merk-mark="brown-powder" hidden><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="unsichtbar">gemerkt</span></span></a></li>
-</ol>
-</li>
-<li>
-<a class="gm-wort" href="../../schreinerei/" data-gm="schreinerei/">Schreinerei</a>
-</li>
-<li>
-<a class="gm-wort" href="../../team/" data-gm="team/">Team</a>
-</li>
-<li>
-<a class="gm-wort" href="../../karriere/" data-gm="karriere/">Karriere</a>
-</li>
-<li>
-<a class="gm-wort" href="../../kontakt/" data-gm="kontakt/">Kontakt</a>
-</li>
-</ul>
-</nav>
-<div class="gm-bild" aria-hidden="true">
-<picture style="--b:55% 50%"><img src="../../img/hang-gang-1000.webp?v=408bfe4e" srcset="../../img/hang-gang-480.webp?v=8e3e0db2 480w, ../../img/hang-gang-720.webp?v=ce525897 720w, ../../img/hang-gang-1000.webp?v=408bfe4e 1000w" sizes="(min-width: 1100px) 36vw, 1px" width="1000" height="667" alt="" loading="lazy" decoding="async" data-gm-bild="kuechen/"></picture><picture style="--b:30% 50%"><img src="../../img/hand-1000.webp?v=42dc4cbe" srcset="../../img/hand-480.webp?v=3810343e 480w, ../../img/hand-720.webp?v=70fb6798 720w, ../../img/hand-1000.webp?v=42dc4cbe 1000w" sizes="(min-width: 1100px) 36vw, 1px" width="1000" height="666" alt="" loading="lazy" decoding="async" data-gm-bild="schreinerei/"></picture><picture style="--b:60% 60%"><img src="../../img/ausst-tisch-32-1000.webp?v=c7fb0bdf" srcset="../../img/ausst-tisch-32-480.webp?v=07eae54b 480w, ../../img/ausst-tisch-32-720.webp?v=63f08ecf 720w, ../../img/ausst-tisch-32-1000.webp?v=c7fb0bdf 1000w" sizes="(min-width: 1100px) 36vw, 1px" width="1000" height="667" alt="" loading="lazy" decoding="async" data-gm-bild="team/"></picture><picture style="--b:40% 50%"><img src="../../img/platten-1000.webp?v=55806c19" srcset="../../img/platten-480.webp?v=dde28a90 480w, ../../img/platten-720.webp?v=415f5aae 720w, ../../img/platten-1000.webp?v=55806c19 1000w" sizes="(min-width: 1100px) 36vw, 1px" width="1000" height="666" alt="" loading="lazy" decoding="async" data-gm-bild="karriere/"></picture><picture style="--b:55% 70%"><img src="../../img/haus-32-720.webp?v=975c0b22" srcset="../../img/haus-32-480.webp?v=ad0afb10 480w, ../../img/haus-32-720.webp?v=975c0b22 720w" sizes="(min-width: 1100px) 36vw, 1px" width="720" height="480" alt="" loading="lazy" decoding="async" data-gm-bild="kontakt/"></picture>
-<picture><img data-gm-bild="kueche" alt="" width="960" height="640" decoding="async"></picture>
-</div>
-<div class="gm-mehr">
-<p class="klein grau">Mo bis Fr 9 bis 12 und 14 bis 18 Uhr, Sa 9 bis 13 Uhr</p>
-<div class="gm-hilfen" role="group" aria-label="Barrierefreiheit">
-<button type="button" role="switch" aria-checked="false" data-schalter="gross"><span>Große Schrift</span><i class="schalter" aria-hidden="true"></i></button>
-<button type="button" role="switch" aria-checked="false" data-schalter="kontrast"><span>Mehr Kontrast</span><i class="schalter" aria-hidden="true"></i></button>
-<button type="button" role="switch" aria-checked="false" data-schalter="ruhig"><span>Weniger Bewegung</span><i class="schalter" aria-hidden="true"></i></button>
-</div>
-</div>
-<div class="gm-fuss">
-<a class="gm-tel" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg><span>02563 932013</span></a>
-<a class="knopf" href="../../kontakt/#termin">Termin vereinbaren</a>
-</div>
-</dialog>
-<nav class="pfad" id="pfad" aria-label="In drei Schritten zum Termin">
-<ol>
-<li class="pfad-1" aria-current="step">
-<a class="pfad-pfeil" href="../../kuechen/schwarz-mit-fensterband/" aria-label="Vorige Küche: Schwarz mit Fensterband"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></a>
-<a class="pfad-schritt" href="../../kuechen/#greige-und-eiche"><span class="pfad-nr" aria-hidden="true">1</span><span class="pfad-wort">Küchen<span class="pfad-lang"> ansehen</span></span><span class="pfad-ort">6 von 9</span></a>
-<a class="pfad-pfeil" href="../../kuechen/showkueche-kortmann/" aria-label="Nächste Küche: Showküche für Kortmann Beton"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a>
-</li>
-<li class="pfad-2">
-<button class="pfad-schritt merk-knopf" type="button" aria-haspopup="dialog"><span class="pfad-nr" aria-hidden="true">2</span><span class="pfad-wort">Merken</span><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20.3 4.6 12.9a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5L12 20.3Z"/></svg><span class="pfad-bilder" data-merk-bilder aria-hidden="true"></span><span class="merk-zahl" data-merk-zahl></span></button>
-</li>
-<li class="pfad-3">
-<a class="pfad-schritt pfad-termin" href="../../kontakt/#termin"><span class="pfad-nr" aria-hidden="true">3</span><span class="pfad-wort"><span class="pfad-lang" data-merk-termin>Termin vereinbaren</span><span class="pfad-kurz">Termin</span></span></a>
-</li>
-</ol>
-</nav>
-<div class="umschalter" id="umschalter" role="group" aria-label="Werkzeug des Entwurfs: Navigation wechseln" hidden>
+<div class="umschalter" id="umschalter" role="group" aria-label="Werkzeug des Entwurfs: Aufbau wechseln" hidden>
 <div class="um-wahl" id="um-wahl">
-<p class="um-titel">Navi&shy;gation</p>
-<button type="button" data-nav-wahl="a" aria-pressed="false" aria-label="Navigation A, klassisch"><span>A</span></button>
-<button type="button" data-nav-wahl="b" aria-pressed="false" aria-label="Navigation B, großes Menü"><span>B</span></button>
-<button type="button" data-nav-wahl="c" aria-pressed="false" aria-label="Navigation C, geführter Weg"><span>C</span></button>
+<p class="um-titel">Aufbau</p>
+<button type="button" data-aufbau-wahl="a" aria-pressed="false" aria-label="Aufbau A"><span>A</span></button>
+<button type="button" data-aufbau-wahl="b" aria-pressed="false" aria-label="Aufbau B"><span>B</span></button>
+<button type="button" data-aufbau-wahl="c" aria-pressed="false" aria-label="Aufbau C"><span>C</span></button>
 </div>
-<button class="um-griff" type="button" aria-expanded="false" aria-controls="um-wahl"><span class="um-wort">Navigation <b data-um-jetzt>A</b></span><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
+<button class="um-griff" type="button" aria-expanded="false" aria-controls="um-wahl"><span class="um-wort">Aufbau <b data-um-jetzt>A</b></span><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
 </div>
 <script type="application/json" id="kuechen-daten">{"haus-am-hang":{"n":"Haus am Hang","z":"Eine Insel, ein Gang, am Ende der Garten.","u":"kuechen/haus-am-hang/","b":"img/hang-gang-480.webp?v=8e3e0db2","g":"img/hang-gang-800.webp?v=09654581"},"vreden":{"n":"Sichtachsen in Vreden","z":"Lavaschwarz und Nussbaum, mit Blick in den Garten.","u":"kuechen/vreden/","b":"img/vreden-insel-480.webp?v=765a9570","g":"img/vreden-insel-800.webp?v=2a797688"},"insel-unter-kupferringen":{"n":"Insel unter Kupferringen","z":"Schwarze Insel, weiße Zeile, viel Garten.","u":"kuechen/insel-unter-kupferringen/","b":"img/kupfer-insel-480.webp?v=38ee4452","g":"img/kupfer-insel-800.webp?v=38147181"},"alles-schwarz":{"n":"Alles schwarz","z":"Ausgezeichnet: Küchenplaner des Jahres 2023.","u":"kuechen/alles-schwarz/","b":"img/schwarz-raum-32-480.webp?v=26cc4990","g":"img/schwarz-raum-32-800.webp?v=5a641317"},"schwarz-mit-fensterband":{"n":"Schwarz mit Fensterband","z":"Dunkle Fronten, Tageslicht auf der Arbeitsplatte.","u":"kuechen/schwarz-mit-fensterband/","b":"img/band-gang-480.webp?v=db01e884","g":"img/band-gang-800.webp?v=8f53d02b"},"greige-und-eiche":{"n":"Greige, Calacatta und Eiche","z":"Drei Materialien, ein ruhiges Bild.","u":"kuechen/greige-und-eiche/","b":"img/greige-raum-480.webp?v=b8aa5c5b","g":"img/greige-raum-800.webp?v=715d89e3"},"showkueche-kortmann":{"n":"Showküche für Kortmann Beton","z":"Der Treffpunkt in einem Firmensitz.","u":"kuechen/showkueche-kortmann/","b":"img/kortmann-insel-480.webp?v=2f38df33","g":"img/kortmann-insel-800.webp?v=cb8509e7"},"schwarz-und-messing":{"n":"Schwarz und Messing","z":"Rahmenfronten in Schwarz, Griffe messingfarben.","u":"kuechen/schwarz-und-messing/","b":"img/messing-raum-480.webp?v=4eb86a1a","g":"img/messing-raum-800.webp?v=77e4e9da"},"brown-powder":{"n":"Brown Powder und Yoko Silk","z":"Dunkles Braun, helle Insel, Fischgrät.","u":"kuechen/brown-powder/","b":"img/brown-raum-32-480.webp?v=a80cf5c8","g":"img/brown-raum-32-800.webp?v=560eba7d"}}</script>
 </body>

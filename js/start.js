@@ -86,3 +86,23 @@ K.qsa('a', nav).forEach(function (a) { var el = d.getElementById(a.hash.slice(1)
 var f = d.getElementById('fuss');
 if (f) { new IntersectionObserver(function (l) { fuss = l[l.length - 1].isIntersecting; zeig(); }, { rootMargin: '0px 0px -28% 0px' }).observe(f); }
 })(window, document);
+(function (w, d) {
+'use strict';
+var K = w.Krumme, feld = d.querySelector('[data-schau-feld]'), nah = false, rahmen = null;
+if (!K || !feld || !w.IntersectionObserver) { return; }
+function stelle() {
+if (K.ruhig()) { if (rahmen) { rahmen.remove(); rahmen = null; } return; }
+if (!nah || rahmen) { return; }
+rahmen = d.createElement('iframe');
+rahmen.title = 'Rundgang durch die Küche „Alles schwarz“';
+rahmen.tabIndex = -1;
+rahmen.setAttribute('aria-hidden', 'true');
+rahmen.src = feld.getAttribute('data-schau-feld');
+feld.appendChild(rahmen);
+}
+var io = new IntersectionObserver(function (l) {
+if (l[l.length - 1].isIntersecting) { nah = true; io.disconnect(); stelle(); }
+}, { rootMargin: '150% 0px' });
+io.observe(feld);
+K.auf('ruhig', stelle);
+})(window, document);

@@ -92,7 +92,6 @@ heldEnde = held ? held.getBoundingClientRect().bottom + y - kopf.offsetHeight : 
 K.auf('mass', messen);
 messen();
 function setze(an, fokus) {
-if (an && K.grossMenue && html.getAttribute('data-nav') === 'b') { K.grossMenue.auf(); return; }
 if (offen === an) { return; }
 offen = an;
 K.klasse('menue-offen', an);
@@ -120,11 +119,10 @@ if (!b) { return; }
 e.stopPropagation();
 erzwungen = true;
 K.klasse('kopf-weg', false);
-if ((knopf && knopf.offsetParent) || html.getAttribute('data-nav') === 'b') { setze(true, e.detail === 0); } else { var l = K.qs('a', menue); if (l && e.detail === 0) { l.focus(); } }
+if (knopf && knopf.offsetParent) { setze(true, e.detail === 0); } else { var l = K.qs('a', menue); if (l && e.detail === 0) { l.focus(); } }
 });
 kopf.addEventListener('focusin', function () { erzwungen = true; if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); } K.klasse('kopf-weg', false); });
 K.auf('gemerkt', function () {
-if (html.getAttribute('data-nav') === 'c') { return; }
 if (!merkZeit && !html.classList.contains('kopf-weg')) { return; }
 erzwungen = true;
 if (w.pageYOffset > 8) { K.klasse('kopf-fest', true); }
@@ -205,81 +203,76 @@ zeig();
 })(document);
 (function (w, d) {
 'use strict';
-var K = w.Krumme, html = K.html;
-var gm = K.qs('#gross-menue'), knopf = K.qs('.menue-knopf'), bildK = gm && K.qs('img[data-gm-bild="kueche"]', gm), daten = null;
-function zeig(ziel) {
-K.qsa('[data-gm-bild]', gm).forEach(function (i) { i.parentNode.classList.toggle('da', i.getAttribute('data-gm-bild') === ziel); });
-}
-function ort() {
-var a = K.qs('.gm-kuechen [aria-current]', gm) || K.qs('.gm-wort[aria-current]', gm) || K.qs('.gm-wort', gm);
-if (a) { unter(a); }
-}
-function unter(a) {
-var id = a.getAttribute('data-gm-kueche');
-if (!id) { zeig(a.getAttribute('data-gm')); return; }
-if (!daten) { try { daten = JSON.parse(K.qs('#kuechen-daten').textContent) || {}; } catch (e) { daten = {}; } }
-if (!daten[id] || !bildK) { return; }
-bildK.src = K.wurzel + (daten[id].g || daten[id].b);
-zeig('kueche');
-}
-function auf() {
-if (!gm || gm.open) { return; }
-if (K.menue) { K.menue(false); }
-ort();
-gm.showModal();
-if (knopf) { knopf.setAttribute('aria-expanded', 'true'); }
-w.requestAnimationFrame(function () { gm.classList.add('offen'); });
-}
-function zu() {
-if (!gm || !gm.open) { return; }
-gm.classList.remove('offen');
-if (knopf) { knopf.setAttribute('aria-expanded', 'false'); }
-if (K.ruhig()) { gm.close(); return; }
-w.setTimeout(function () { if (!gm.classList.contains('offen')) { gm.close(); } }, 200);
-}
-if (gm) {
-K.grossMenue = { auf: auf, zu: zu };
-gm.addEventListener('cancel', function (e) { e.preventDefault(); zu(); });
-gm.addEventListener('close', function () { gm.classList.remove('offen'); if (knopf) { knopf.setAttribute('aria-expanded', 'false'); } });
-gm.addEventListener('click', function (e) { if (e.target.closest('[data-zu]')) { zu(); } });
-['mouseover', 'focusin'].forEach(function (art) {
-gm.addEventListener(art, function (e) { var a = e.target.closest && e.target.closest('[data-gm],[data-gm-kueche]'); if (a) { unter(a); } });
+var K = w.Krumme;
+if (!K) { return; }
+var html = K.html, hier = html.getAttribute('data-start') || '';
+function stand() { return html.getAttribute('data-aufbau') || 'a'; }
+function start(x) { return (K.wurzel || './') + (x === 'a' ? '' : x + '/'); }
+var wurzel = d.createElement('a');
+wurzel.href = K.wurzel || './';
+var pfade = [wurzel.pathname, wurzel.pathname + 'b/', wurzel.pathname + 'c/'];
+function links() {
+var x = stand();
+K.qsa('a[href]').forEach(function (a) {
+if ((a.getAttribute('href') || '').charAt(0) === '#' || a.host !== w.location.host || pfade.indexOf(a.pathname) < 0) { return; }
+var ziel = start(x) + a.hash;
+if (a.getAttribute('href') !== ziel) { a.setAttribute('href', ziel); }
 });
-K.qs('.gm-nav', gm).addEventListener('mouseleave', ort);
 }
-var feld = K.qs('#umschalter');
-if (!feld) { return; }
-var knoepfe = K.qsa('[data-nav-wahl]', feld), griff = K.qs('.um-griff', feld), jetzt = K.qs('[data-um-jetzt]', feld), gross = w.matchMedia('(min-width:1100px)');
-function nav() { return html.getAttribute('data-nav') || 'a'; }
-function markiere() {
-var x = nav();
-knoepfe.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-nav-wahl') === x ? 'true' : 'false'); });
-jetzt.textContent = x.toUpperCase();
-if (knopf) { knopf.setAttribute('aria-controls', x === 'b' ? 'gross-menue' : 'menue'); }
+function ordne() {
+var name = 'data-f' + stand(), eltern = [];
+K.qsa('[' + name + ']').forEach(function (el) { if (eltern.indexOf(el.parentNode) < 0) { eltern.push(el.parentNode); } });
+eltern.forEach(function (p) {
+var kinder = Array.prototype.slice.call(p.children), platz = function (el) { return el.hasAttribute(name) ? +el.getAttribute(name) : 99; };
+var neu = kinder.slice().sort(function (a, b) { return platz(a) - platz(b) || kinder.indexOf(a) - kinder.indexOf(b); });
+if (neu.some(function (el, i) { return el !== kinder[i]; })) { neu.forEach(function (el) { p.appendChild(el); }); }
+});
 }
+function wende() { links(); ordne(); }
+wende();
 function wechsle(x) {
-if (!/^[abc]$/.test(x) || x === nav()) { return; }
+if (!/^[abc]$/.test(x) || x === stand()) { return; }
+try { localStorage.setItem('krumme-aufbau', x); } catch (e) {}
+if (hier) { w.location.href = start(x) + (x === 'a' ? '?aufbau=a' : ''); return; }
 if (K.menue) { K.menue(false); }
-html.setAttribute('data-nav', x);
-try { localStorage.setItem('krumme-nav', x); } catch (e) {}
-var l = w.location, q = l.search.replace(/^\?/, '').split('&').filter(function (t) { return t && !/^nav=/.test(t); });
-q.push('nav=' + x);
+html.setAttribute('data-aufbau', x);
+var l = w.location, q = l.search.replace(/^\?/, '').split('&').filter(function (t) { return t && !/^aufbau=/.test(t); });
+q.push('aufbau=' + x);
 try { w.history.replaceState(w.history.state, '', l.pathname + '?' + q.join('&') + l.hash); } catch (e) {}
+wende();
 markiere();
-K.klasse('kopf-weg', false);
+K.sag('aufbau', x);
 K.sag('mass');
 K.takt.stoss();
 }
-K.nav = { stand: nav, setze: wechsle };
+K.aufbau = { stand: stand, start: start, setze: wechsle };
+var feld = K.qs('#umschalter'), knoepfe = feld ? K.qsa('[data-aufbau-wahl]', feld) : [];
+var griff = feld && K.qs('.um-griff', feld), jetzt = feld && K.qs('[data-um-jetzt]', feld), gross = w.matchMedia('(min-width:1100px)');
+function markiere() {
+if (!feld) { return; }
+var x = stand();
+knoepfe.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-aufbau-wahl') === x ? 'true' : 'false'); });
+jetzt.textContent = x.toUpperCase();
+if (!feld.classList.contains('auf')) { griff.setAttribute('aria-label', 'Aufbau wechseln, jetzt ' + jetzt.textContent); }
+}
+w.addEventListener('storage', function (e) {
+if (e.key === 'krumme-aufbau' && /^[abc]$/.test(e.newValue || '') && !hier && e.newValue !== stand()) {
+html.setAttribute('data-aufbau', e.newValue); wende(); markiere(); K.sag('aufbau', e.newValue); K.sag('mass');
+}
+});
+if (!feld) { return; }
+var y_auf = 0;
 function klappe(auf_, merken) {
+y_auf = w.pageYOffset;
 feld.classList.toggle('auf', auf_);
 griff.setAttribute('aria-expanded', auf_ ? 'true' : 'false');
-griff.setAttribute('aria-label', auf_ ? 'Feld einklappen' : 'Navigation wechseln, jetzt ' + jetzt.textContent);
+griff.setAttribute('aria-label', auf_ ? 'Feld einklappen' : 'Aufbau wechseln, jetzt ' + jetzt.textContent);
 if (merken && gross.matches) { K.schreibe('krumme-umschalter', auf_ ? 'auf' : 'zu'); }
+K.takt.stoss();
 }
 griff.addEventListener('click', function () { klappe(!feld.classList.contains('auf'), true); });
 knoepfe.forEach(function (b, i) {
-b.addEventListener('click', function () { wechsle(b.getAttribute('data-nav-wahl')); });
+b.addEventListener('click', function () { wechsle(b.getAttribute('data-aufbau-wahl')); });
 b.addEventListener('keydown', function (e) {
 var s = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
 if (s) { e.preventDefault(); knoepfe[(i + s + knoepfe.length) % knoepfe.length].focus(); }
@@ -288,20 +281,37 @@ if (s) { e.preventDefault(); knoepfe[(i + s + knoepfe.length) % knoepfe.length].
 feld.addEventListener('keydown', function (e) {
 if (e.key === 'Escape' && feld.classList.contains('auf')) { e.stopPropagation(); klappe(false, true); griff.focus(); }
 });
-markiere();
 klappe(gross.matches && K.lese('krumme-umschalter', '') !== 'zu');
+markiere();
 d.addEventListener('pointerdown', function (e) {
 if (!gross.matches && feld.classList.contains('auf') && !(e.target.closest && e.target.closest('#umschalter'))) { klappe(false); }
 }, { passive: true, capture: true });
-w.addEventListener('storage', function (e) { if (e.key === 'krumme-nav' && /^[abc]$/.test(e.newValue || '')) { html.setAttribute('data-nav', e.newValue); markiere(); K.sag('mass'); } });
+var herzen = [], im_fokus = null;
+function sammle() { herzen = K.qsa('.herz,[data-merk]').filter(function (el) { return !el.closest('dialog,#umschalter'); }); }
+function trifft(a, el) {
+var b = el.getBoundingClientRect();
+return b.width > 0 && b.left < a.right - 1 && b.right > a.left + 1 && b.top < a.bottom - 1 && b.bottom > a.top + 1;
+}
+function pruefe(z) {
+var offen = !gross.matches && feld.classList.contains('auf');
+if (offen && Math.abs(z.y - y_auf) > 24) { klappe(false); offen = false; }
+var a = feld.getBoundingClientRect(), weg = false;
+if (a.width > 0 && !offen) {
+for (var i = 0; i < herzen.length && !weg; i++) { weg = trifft(a, herzen[i]); }
+if (!weg && im_fokus && d.contains(im_fokus)) { weg = trifft(a, im_fokus); }
+}
+if (feld.classList.contains('weicht') !== weg) { feld.classList.toggle('weicht', weg); }
+return false;
+}
 d.addEventListener('focusin', function (e) {
-if (feld.contains(e.target)) { feld.classList.remove('weicht'); return; }
-w.requestAnimationFrame(function () {
-var a = feld.getBoundingClientRect(), b = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
-feld.classList.toggle('weicht', !!b && b.width > 0 && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top);
+im_fokus = feld.contains(e.target) || !e.target.getBoundingClientRect ? null : e.target;
+K.takt.stoss();
 });
-});
+K.auf('mass', sammle);
+K.auf('gemerkt', function () { w.setTimeout(function () { sammle(); K.takt.stoss(); }, 0); });
+sammle();
 feld.hidden = false;
+K.takt.an(pruefe);
 })(window, document);
 (function (w, d) {
 'use strict';
@@ -309,7 +319,7 @@ var K = w.Krumme, html = K.html;
 var feld = K.qs('#hilfen');
 if (!feld) { return; }
 var ausloeser = K.qsa('.hilfe-knopf,.hilfe-zeile');
-var schalter = K.qsa('[data-schalter]');     // auch die drei im grossen Menue (Navigation B)
+var schalter = K.qsa('[data-schalter]', feld);
 var wahl = K.lese('krumme-anzeige', {}) || {};
 function zeige() {
 schalter.forEach(function (b) {
@@ -333,7 +343,7 @@ if (sichtbar) { sichtbar.focus(); }
 }
 });
 d.addEventListener('click', function (e) {
-if (!feld.hidden && !e.target.closest('#hilfen,.hilfe-knopf,.hilfe-zeile,.gm')) { auf(false); }
+if (!feld.hidden && !e.target.closest('#hilfen,.hilfe-knopf,.hilfe-zeile')) { auf(false); }
 });
 schalter.forEach(function (b) {
 b.addEventListener('click', function () {
@@ -413,15 +423,6 @@ K.qsa('[data-merk-liste]').forEach(function (ul) {
 var imFeld = feld && feld.contains(ul);
 ul.textContent = '';
 liste.forEach(function (id) { ul.appendChild(imFeld ? gross(id) : eintrag(id)); });
-});
-K.qsa('[data-merk-mark]').forEach(function (el) { el.hidden = liste.indexOf(el.getAttribute('data-merk-mark')) < 0; });
-K.qsa('[data-merk-bilder]').forEach(function (el) {
-el.textContent = '';
-liste.slice(-4).forEach(function (id) { var i = d.createElement('img'); i.src = K.wurzel + daten[id].b; i.width = 42; i.height = 28; i.alt = ''; el.appendChild(i); });
-});
-K.qsa('[data-merk-termin]').forEach(function (el) {
-if (!el.getAttribute('data-leer')) { el.setAttribute('data-leer', el.textContent); }
-el.textContent = n ? 'Mit ' + n + (n === 1 ? ' Küche' : ' Küchen') + ' zum Termin' : el.getAttribute('data-leer');
 });
 var erste = Object.keys(daten)[0];
 K.qsa('[data-merk-leer-bild]').forEach(function (img) { if (!n && erste && !img.getAttribute('src')) { img.src = K.wurzel + (daten[erste].g || daten[erste].b); } });
@@ -804,7 +805,7 @@ var SCHILD_AB = platzhalter ? 0.35 : 0.6;
 var LANGSAM = 40;       // mehr Millisekunden je Bild im Mittel: keine Buehne
 var an = false, h = null, bereit = false, frisch = true, verloren = false;
 var m = { oben: 0, h0: 0, weg: 1, bh: 1, rand: 0, schild: 0, versatz: 0 };
-var p = 0, gez = { p: -1, s: -1, v: -1, q: -1, zeile: 0, faehrt: false, zx: 0, zy: 0, scharf: false };
+var p = 0, gez = { p: -1, s: -1, v: -1, q: -1, zeile: 0, faehrt: false, zx: 0, zy: 0 };
 var HOLT = 450, pBild = 0, holt = false, holtAb = 0;
 var zeiger = { x: 0, y: 0, zx: 0, zy: 0 };
 var neigung = { x: null, y: null };
@@ -812,8 +813,7 @@ var proben = [], gemessen = false, vorherGezeichnet = false, yVor = w.pageYOffse
 var nochmal = false, nachgemessen = false;
 try { nachgemessen = sessionStorage.getItem('krumme-stufe') === 'schwach'; } catch (e) {}
 var hochkant = w.matchMedia('(max-aspect-ratio: 2/3)'), warHoch = hochkant.matches;
-var scharf = { kann: false, benutzt: false };
-try { scharf.benutzt = sessionStorage.getItem('krumme-scharf') === '1'; } catch (e) {}
+var scharf = { kann: false };
 function sanft(x) { return 0.4 * x + 0.6 * x * x * (3 - 2 * x); }
 function messen() {
 if (!an) { return; }
@@ -918,12 +918,6 @@ schild.style.transform = q >= 1 ? 'none' : 'translate3d(0,' + Math.round((1 - q)
 }
 }
 if (zeilen.length > 1) { zeigeZeile(Math.min(zeilen.length - 1, Math.floor(p * zeilen.length * 0.999)), sprung); }
-var zeig = scharf.kann && !scharf.benutzt && (hochkant.matches ? weit >= 0.15 : (alsFenster || weit >= SCHILD_AB));
-if (zeig !== gez.scharf) {
-gez.scharf = zeig;
-K.klasse('scharf-da', zeig);
-if (alsFenster) { w.setTimeout(function () { schildMass(); K.takt.stoss(); }, 320); }
-}
 K.klasse('unterwegs', rel > 12);
 frisch = false;
 return p !== ziel || holt || zeiger.x !== zeiger.zx || zeiger.y !== zeiger.zy;
@@ -1018,8 +1012,6 @@ buehne.style.removeProperty('--v');
 if (schild) { schild.style.transform = ''; }
 zeigeZeile(0);
 scharf.kann = false;
-gez.scharf = false;
-K.klasse('scharf-da', false);
 K.klasse('unterwegs', false);
 if (an && war) {
 if (y > m.oben + m.h0 && y <= ende) { w.scrollTo(0, m.oben + m.h0); }
@@ -1103,11 +1095,6 @@ var r = flaeche.getBoundingClientRect();
 if (!r.width || !r.height) { return; }
 if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { return; }
 h.setFocus(K.grenze((e.clientX - r.left) / r.width, 0, 1), K.grenze((e.clientY - r.top) / r.height, 0, 1));
-if (!scharf.benutzt) {
-scharf.benutzt = true;
-try { sessionStorage.setItem('krumme-scharf', '1'); } catch (x) {}
-K.takt.stoss();
-}
 });
 flaeche.addEventListener('webglcontextlost', function () {
 verloren = true;
