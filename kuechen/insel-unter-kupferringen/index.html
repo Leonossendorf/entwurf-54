@@ -47,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20270101-142243';
+w.STAND = '20270102-110924';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -151,9 +151,9 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-width: 699px)" imagesrcset="../../img/kupfer-insel-45-480.webp?v=fc418dc6 480w, ../../img/kupfer-insel-45-800.webp?v=6cc081fe 800w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-width: 699px)" imagesrcset="../../img/kupfer-insel-480.webp?v=38ee4452 480w, ../../img/kupfer-insel-800.webp?v=38147181 800w, ../../img/kupfer-insel-1200.webp?v=33c08619 1200w, ../../img/kupfer-insel-1546.webp?v=77291eed 1546w" imagesizes="(min-width: 900px) 64vw, (min-width: 700px) calc(100vw - 80px), 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20270101-142243">
+<link rel="stylesheet" href="../../css/stil.css?v=20270102-110924">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/seite.js?v=20270101-142243" defer></script>
+<script src="../../js/seite.js?v=20270102-110924" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -195,7 +195,7 @@ e.viewTransition.finished.then(leeren, leeren);
 <div class="projekt-kopf-text">
 <div class="projekt-zurueck">
 <nav class="lage" aria-label="Küchen">
-<a class="link" href="../../kuechen/#insel-unter-kupferringen" data-zurueck><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg>Alle Küchen</a>
+<a class="link" href="../../kuechen/#insel-unter-kupferringen" data-zurueck><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg><span data-zurueck-wort>Alle Küchen</span></a>
 <p class="lage-ort">
 <a href="../../kuechen/vreden/" aria-label="Vorige Küche: Sichtachsen in Vreden"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></a>
 <span>3 von 9</span>

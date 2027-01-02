@@ -315,6 +315,33 @@ K.takt.an(pruefe);
 })(window, document);
 (function (w, d) {
 'use strict';
+var K = w.Krumme, NAME = 'krumme-von', hier = K && K.html.getAttribute('data-start');
+if (!K) { return; }
+function merke(v) { try { if (v) { sessionStorage.setItem(NAME, v); } else { sessionStorage.removeItem(NAME); } } catch (e) {} }
+if (hier) {
+d.addEventListener('click', function (e) {
+var a = e.target.closest && e.target.closest('a[href*="kuechen/"]'), stelle = a && a.closest('[data-marke]');
+if (a) { merke(stelle && stelle.id ? hier + '#' + stelle.id : ''); }
+});
+return;
+}
+var link = K.qs('[data-zurueck]'), wort = link && K.qs('[data-zurueck-wort]', link);
+if (!wort) { merke(''); return; }
+var alt = { ziel: link.getAttribute('href'), wort: wort.innerHTML };
+function setze() {
+var von = null;
+try { von = /^([abc])#([\w-]+)$/.exec(sessionStorage.getItem(NAME) || ''); } catch (e) {}
+var ja = !!von && !!K.aufbau && von[1] === K.aufbau.stand();
+link.setAttribute('href', ja ? K.aufbau.start(von[1]) + '#' + von[2] : alt.ziel);
+wort.innerHTML = ja ? 'Zurück<span class="lage-lang"> zur Startseite</span>' : alt.wort;
+if (ja) { link.setAttribute('aria-label', 'Zurück zur Startseite, an die Stelle von vorhin'); } else { link.removeAttribute('aria-label'); }
+}
+setze();
+K.auf('aufbau', setze);
+K.auf('zurueck', setze);
+})(window, document);
+(function (w, d) {
+'use strict';
 var K = w.Krumme, html = K.html;
 var feld = K.qs('#hilfen');
 if (!feld) { return; }

@@ -47,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20270101-142243';
+w.STAND = '20270102-110924';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -149,8 +149,8 @@ e.viewTransition.finished.then(leeren, leeren);
 });
 })(window, document);</script>
 <link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/stil.css?v=20270101-142243">
-<script src="../js/seite.js?v=20270101-142243" defer></script>
+<link rel="stylesheet" href="../css/stil.css?v=20270102-110924">
+<script src="../js/seite.js?v=20270102-110924" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -191,97 +191,144 @@ e.viewTransition.finished.then(leeren, leeren);
 <h1 class="gross">Die Menschen hinter den Küchen.</h1>
 <p class="zwischen einstieg" style="--c:1/span 5">Vom ersten Gespräch bis zum Kundendienst: Hier hat jeder Schritt einen Namen und eine Durchwahl.</p>
 </header>
-<section class="abschnitt-nah" id="geschaeftsfuehrung" aria-labelledby="g-leitung">
-<h2 class="unsichtbar" id="g-leitung">Geschäftsführung</h2>
-<ul class="leitung r12">
-<li class="mensch" id="julia-krumme" style="--c:2/span 5">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-julia-1200.webp?v=dde528c6" srcset="../img/m-julia-480.webp?v=a7f51f3b 480w, ../img/m-julia-800.webp?v=e68d79d4 800w, ../img/m-julia-1200.webp?v=dde528c6 1200w, ../img/m-julia-1600.webp?v=9ba633cd 1600w, ../img/m-julia-2000.webp?v=ca6970ca 2000w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="2000" height="2400" alt="Julia Krumme" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">Julia Krumme</h3>
-<p class="klein grau">Geschäftsführerin, Küchendesignerin</p>
-<p class="mensch-text">Staatlich geprüfte Betriebswirtin. Seit 2012 im Küchenhaus, nach dem Studium an der Möbelfachschule in Köln.</p>
-<p class="mensch-tel"><a href="tel:+492563932019">02563 932019</a></p>
-</li>
-<li class="mensch" id="hermann-krumme" style="--c:7/span 5">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-hermann-1200.webp?v=70007755" srcset="../img/m-hermann-480.webp?v=cdec156b 480w, ../img/m-hermann-800.webp?v=dc51e99f 800w, ../img/m-hermann-1200.webp?v=70007755 1200w, ../img/m-hermann-1600.webp?v=e80cef31 1600w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="1600" height="1921" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture></div>
+<div class="abschnitt-nah team" id="alle">
+<section class="team-gruppe team-leitung" id="geschaeftsfuehrung" aria-labelledby="g-leitung">
+<h2 class="zwischen" id="g-leitung">Sie führen das Küchenhaus gemeinsam.</h2>
+<ul class="leute">
+<li class="mensch" id="hermann-krumme">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-hermann-640.webp?v=9f9d4247" srcset="../img/team-hermann-240.webp?v=052fd139 240w, ../img/team-hermann-360.webp?v=46b9f21e 360w, ../img/team-hermann-480.webp?v=507a5600 480w, ../img/team-hermann-640.webp?v=9f9d4247 640w" sizes="(min-width: 900px) 23vw, 46vw" width="640" height="669" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Hermann Krumme jun.</h3>
 <p class="klein grau">Geschäftsführer, Küchendesigner</p>
-<p class="mensch-text">Tischlermeister. Übernahm 1990 die Leitung der Schreinerei. Heute führt er das Küchenhaus gemeinsam mit Julia Krumme.</p>
 <p class="mensch-tel"><a href="tel:+492563932018">02563 932018</a></p>
+<p class="mensch-satz">Tischlermeister. Übernahm 1990 die Leitung der Schreinerei. Heute führt er das Küchenhaus gemeinsam mit Julia Krumme.</p>
+</div>
+</li>
+<li class="mensch" id="julia-krumme">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-julia-415.webp?v=f25ac266" srcset="../img/team-julia-240.webp?v=d481bad2 240w, ../img/team-julia-360.webp?v=8b769bd9 360w, ../img/team-julia-415.webp?v=f25ac266 415w" sizes="(min-width: 900px) 23vw, 46vw" width="415" height="738" alt="Julia Krumme" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Julia Krumme</h3>
+<p class="klein grau">Geschäftsführerin, Küchendesignerin</p>
+<p class="mensch-tel"><a href="tel:+492563932019">02563 932019</a></p>
+<p class="mensch-satz">Staatlich geprüfte Betriebswirtin. Seit 2012 im Küchenhaus, nach dem Studium an der Möbelfachschule in Köln.</p>
+</div>
 </li>
 </ul>
 </section>
-<div class="abschnitt" id="alle">
-<section class="gruppe r12" id="planung" aria-labelledby="g-planung">
-<h2 class="zwischen" id="g-planung" style="--c:1/span 3">Planung und Beratung</h2>
-<ul class="menschen" style="--c:4/-1">
+<section class="team-gruppe team-familie" id="familie" aria-label="Familie Krumme">
+<p class="gross team-satz">Mit Julia Krumme kam 2012 die dritte Generation ins Küchenhaus.</p>
+<ul class="leute">
+<li class="mensch mensch-ohne" id="michael-krumme">
+<div class="mensch-text">
+<h3 class="zwischen">Michael Krumme</h3>
+</div>
+</li>
+</ul>
+</section>
+<section class="team-gruppe team-planung" id="planung" aria-labelledby="g-planung">
+<h2 class="zwischen" id="g-planung">Sie planen Ihre Küche.</h2>
+<ul class="leute">
 <li class="mensch" id="guido-schwarzer">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-guido-1200.webp?v=24e9492d" srcset="../img/m-guido-480.webp?v=a9f48475 480w, ../img/m-guido-800.webp?v=bfbb0cbd 800w, ../img/m-guido-1200.webp?v=24e9492d 1200w, ../img/m-guido-1600.webp?v=6cc8b82d 1600w, ../img/m-guido-2000.webp?v=169ee413 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-guido-472.webp?v=d490b2f8" srcset="../img/team-guido-240.webp?v=f2aafc7d 240w, ../img/team-guido-360.webp?v=6e0fc7cf 360w, ../img/team-guido-472.webp?v=d490b2f8 472w" sizes="(min-width: 900px) 23vw, 46vw" width="472" height="748" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Guido Schwarzer</h3>
 <p class="klein grau">Küchendesigner, Tischlergeselle</p>
 <p class="mensch-tel"><a href="tel:+492563932016">02563 932016</a></p>
+</div>
 </li>
 <li class="mensch" id="manfred-eilhardt">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-manfred-1200.webp?v=b1db766d" srcset="../img/m-manfred-480.webp?v=32a2b9ae 480w, ../img/m-manfred-800.webp?v=af1ea785 800w, ../img/m-manfred-1200.webp?v=b1db766d 1200w, ../img/m-manfred-1600.webp?v=d3e0a137 1600w, ../img/m-manfred-2000.webp?v=9d145cf9 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-manfred-582.webp?v=45da9a54" srcset="../img/team-manfred-240.webp?v=87766ee4 240w, ../img/team-manfred-360.webp?v=5a233860 360w, ../img/team-manfred-480.webp?v=e4cb1333 480w, ../img/team-manfred-582.webp?v=45da9a54 582w" sizes="(min-width: 900px) 23vw, 46vw" width="582" height="761" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Manfred Eilhardt</h3>
 <p class="klein grau">Küchendesigner</p>
 <p class="mensch-tel"><a href="tel:+492563932017">02563 932017</a></p>
+</div>
 </li>
 </ul>
 </section>
-<section class="gruppe r12" id="werkstatt" aria-labelledby="g-werkstatt">
-<h2 class="zwischen" id="g-werkstatt" style="--c:1/span 3">Schreinerei, Einbau, Kundendienst</h2>
-<ul class="menschen" style="--c:4/-1">
-<li class="mensch" id="andre-hericks">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-andre-480.webp?v=b9ffa84e" srcset="../img/m-andre-480.webp?v=b9ffa84e 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="André Hericks" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">André Hericks</h3>
-<p class="klein grau">Leitung Schreinerei</p>
-<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
-</li>
-<li class="mensch" id="ludger-hoffmann">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-ludger-700.webp?v=ea27f9fa" srcset="../img/m-ludger-480.webp?v=084d6f1f 480w, ../img/m-ludger-700.webp?v=ea27f9fa 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Ludger Hoffmann" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">Ludger Hoffmann</h3>
-<p class="klein grau">Sonderbau, Montage</p>
-<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
-</li>
-<li class="mensch" id="christian-lammers">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-lammers-480.webp?v=1fe5de81" srcset="../img/m-lammers-480.webp?v=1fe5de81 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="Christian Lammers" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">Christian Lammers</h3>
-<p class="klein grau">Sonderbau, Montage</p>
-<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
-</li>
-<li class="mensch" id="christian-schlamann">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-schlamann-700.webp?v=1e1a2f8c" srcset="../img/m-schlamann-480.webp?v=4e6bf002 480w, ../img/m-schlamann-700.webp?v=1e1a2f8c 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Christian Schlamann" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">Christian Schlamann</h3>
-<p class="klein grau">Kundendienst, Montage</p>
-<p class="mensch-tel"><a href="tel:+492563932013">02563 932013</a></p>
-</li>
-<li class="mensch" id="alois-wiesmann">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-alois-700.webp?v=0bf497b7" srcset="../img/m-alois-480.webp?v=3b370806 480w, ../img/m-alois-700.webp?v=0bf497b7 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Alois Wiesmann" loading="lazy" decoding="async"></picture></div>
-<h3 class="zwischen">Alois Wiesmann</h3>
-<p class="klein grau">Montage</p>
-</li>
-</ul>
-</section>
-<section class="gruppe r12" id="buero" aria-labelledby="g-buero">
-<h2 class="zwischen" id="g-buero" style="--c:1/span 3">Büro</h2>
-<ul class="menschen" style="--c:4/-1">
+<section class="team-gruppe team-buero" id="buero" aria-labelledby="g-buero">
+<h2 class="zwischen" id="g-buero">Sie kümmern sich ums Büro.</h2>
+<ul class="leute">
 <li class="mensch" id="andrea-claushues">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-andrea-700.webp?v=c6344935" srcset="../img/m-andrea-480.webp?v=08aee5d8 480w, ../img/m-andrea-700.webp?v=c6344935 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Andrea Claushues" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-andrea-480.webp?v=6418b943" srcset="../img/team-andrea-240.webp?v=2f8a1a86 240w, ../img/team-andrea-360.webp?v=fbe695e1 360w, ../img/team-andrea-480.webp?v=6418b943 480w" sizes="(min-width: 900px) 23vw, 46vw" width="480" height="730" alt="Andrea Claushues" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Andrea Claushues</h3>
 <p class="klein grau">Verwaltung, Buchhaltung</p>
 <p class="mensch-tel"><a href="tel:+492563932010">02563 932010</a></p>
+</div>
 </li>
 <li class="mensch" id="sarah-tenbusch">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-sarah-480.webp?v=2037b526" srcset="../img/m-sarah-480.webp?v=2037b526 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="Sarah Tenbusch" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-sarah-360.webp?v=a5e152cf" srcset="../img/team-sarah-240.webp?v=1f22289e 240w, ../img/team-sarah-360.webp?v=a5e152cf 360w" sizes="(min-width: 900px) 23vw, 46vw" width="360" height="563" alt="Sarah Tenbusch" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Sarah Tenbusch</h3>
 <p class="klein grau">Sachbearbeitung</p>
 <p class="mensch-tel"><a href="tel:+492563932015">02563 932015</a></p>
+</div>
 </li>
 </ul>
 </section>
-<section class="gruppe r12" id="ausserdem" aria-labelledby="g-ausserdem">
-<h2 class="zwischen" id="g-ausserdem" style="--c:1/span 3">Außerdem im Team:</h2>
-<p class="gruppe-text" style="--c:4/-1">Guido Tenbrink (Montage), Hendrik Nowak (Montage), Len-Milo Hannemann (Tischler, Lagerist) und Michael Krumme.</p>
+<section class="team-gruppe team-werkstatt" id="werkstatt" aria-labelledby="g-werkstatt">
+<h2 class="zwischen" id="g-werkstatt">Sie bauen Ihre Küche und bauen sie ein.</h2>
+<ul class="leute">
+<li class="mensch" id="andre-hericks">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-andre-419.webp?v=329e95cc" srcset="../img/team-andre-240.webp?v=0d2cedda 240w, ../img/team-andre-360.webp?v=fbae06c7 360w, ../img/team-andre-419.webp?v=329e95cc 419w" sizes="(min-width: 900px) 23vw, 46vw" width="419" height="544" alt="André Hericks" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">André Hericks</h3>
+<p class="klein grau">Leitung Schreinerei</p>
+<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
+</li>
+<li class="mensch" id="christian-lammers">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-lammers-360.webp?v=b8d8e45e" srcset="../img/team-lammers-240.webp?v=7360b5df 240w, ../img/team-lammers-360.webp?v=b8d8e45e 360w" sizes="(min-width: 900px) 23vw, 46vw" width="360" height="554" alt="Christian Lammers" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Christian Lammers</h3>
+<p class="klein grau">Sonderbau, Montage</p>
+<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
+</li>
+<li class="mensch" id="ludger-hoffmann">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-ludger-640.webp?v=ce3782b9" srcset="../img/team-ludger-240.webp?v=ab43423f 240w, ../img/team-ludger-360.webp?v=96c1b04d 360w, ../img/team-ludger-480.webp?v=f8bf7904 480w, ../img/team-ludger-640.webp?v=ce3782b9 640w" sizes="(min-width: 900px) 23vw, 46vw" width="640" height="687" alt="Ludger Hoffmann" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Ludger Hoffmann</h3>
+<p class="klein grau">Sonderbau, Montage</p>
+<p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
+</li>
+<li class="mensch" id="alois-wiesmann">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-alois-449.webp?v=8d5ad101" srcset="../img/team-alois-240.webp?v=03dffe81 240w, ../img/team-alois-360.webp?v=5e95410f 360w, ../img/team-alois-449.webp?v=8d5ad101 449w" sizes="(min-width: 900px) 23vw, 46vw" width="449" height="761" alt="Alois Wiesmann" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Alois Wiesmann</h3>
+<p class="klein grau">Montage</p>
+</div>
+</li>
+<li class="mensch" id="christian-schlamann">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-schlamann-584.webp?v=c4c814be" srcset="../img/team-schlamann-240.webp?v=804bb586 240w, ../img/team-schlamann-360.webp?v=d29b4c3f 360w, ../img/team-schlamann-480.webp?v=76fb66ca 480w, ../img/team-schlamann-584.webp?v=c4c814be 584w" sizes="(min-width: 900px) 23vw, 46vw" width="584" height="716" alt="Christian Schlamann" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Christian Schlamann</h3>
+<p class="klein grau">Kundendienst, Montage</p>
+<p class="mensch-tel"><a href="tel:+492563932013">02563 932013</a></p>
+</div>
+</li>
+<li class="mensch mensch-ohne" id="guido-tenbrink">
+<div class="mensch-text">
+<h3 class="zwischen">Guido Tenbrink</h3>
+<p class="klein grau">Montage</p>
+</div>
+</li>
+<li class="mensch mensch-ohne" id="hendrik-nowak">
+<div class="mensch-text">
+<h3 class="zwischen">Hendrik Nowak</h3>
+<p class="klein grau">Montage</p>
+</div>
+</li>
+<li class="mensch mensch-ohne" id="len-milo-hannemann">
+<div class="mensch-text">
+<h3 class="zwischen">Len-Milo Hannemann</h3>
+<p class="klein grau">Tischler, Lagerist</p>
+</div>
+</li>
+<li class="team-stimme"><blockquote><p class="gross">„Das Aufbauteam hat super ordentlich und sauber gearbeitet“</p></blockquote><p class="klein grau">Isa F., 2026, Google</p></li>
+</ul>
 </section>
 </div>
 <section class="abschnitt" id="geschichte" aria-labelledby="zeit-titel">

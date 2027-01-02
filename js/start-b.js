@@ -1,18 +1,15 @@
-(function (w) {
+(function (w, d) {
 'use strict';
-var K = w.Krumme, fotos = K ? K.qsa('[data-b-auf]') : [];
-if (!fotos.length) { return; }
-var alt = fotos.map(function () { return -1; });
-K.takt.an(function (z) {
-var werte = fotos.map(function (el) {
-if (K.ruhig()) { return 0; }
-var t = K.grenze((el.getBoundingClientRect().top / z.vh - 0.3) / 0.62, 0, 1);
-return Math.round(t * t * (3 - 2 * t) * 1000) / 1000;
-});
-werte.forEach(function (v, i) { if (v !== alt[i]) { alt[i] = v; fotos[i].style.setProperty('--auf', v); } });
-});
-K.auf('ruhig', K.takt.stoss);
-})(window);
+var K = w.Krumme;
+if (!K || !w.IntersectionObserver) { return; }
+var menue = K.qsa('.menue-liste a'), teile = K.qsa('#inhalt [data-seite]'), drin = [];
+var io = new IntersectionObserver(function (l) {
+l.forEach(function (e) { drin[teile.indexOf(e.target)] = e.isIntersecting; });
+var nr = drin.indexOf(true), hier = nr < 0 ? '' : teile[nr].getAttribute('data-seite');
+menue.forEach(function (a) { a.toggleAttribute('data-hier', !!hier && a.getAttribute('href').slice(-hier.length) === hier); });
+}, { rootMargin: '-50% 0px -50% 0px' });
+teile.forEach(function (t) { io.observe(t); });
+})(window, document);
 (function (w, d) {
 'use strict';
 var K = w.Krumme, feld = d.querySelector('[data-b-feld]'), nah = false, rahmen = null;

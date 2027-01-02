@@ -47,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20270101-142243';
+w.STAND = '20270102-110924';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -150,10 +150,10 @@ e.viewTransition.finished.then(leeren, leeren);
 })(window, document);</script>
 <link rel="preload" href="fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" imagesrcset="hero/a/quer-1280.avif?v=33072606 1280w, hero/a/quer-1760.avif?v=78c53b7c 1760w, hero/a/quer-2320.avif?v=a2e1aa14 2320w, hero/a/quer-2880.avif?v=59f69ff2 2880w" imagesizes="(max-aspect-ratio: 1/1) 142vw, max(112vw, 168vh)" fetchpriority="high">
-<link rel="stylesheet" href="css/stil.css?v=20270101-142243">
+<link rel="stylesheet" href="css/stil.css?v=20270102-110924">
 <link rel="stylesheet" href="css/hero.css?v=0aa60515">
-<link rel="stylesheet" href="css/start.css?v=5b506e97">
-<script src="js/seite.js?v=20270101-142243" defer></script>
+<link rel="stylesheet" href="css/start.css?v=9be6f60d">
+<script src="js/seite.js?v=20270102-110924" defer></script>
 <script src="js/start.js?v=dd0e6c18" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
@@ -202,8 +202,8 @@ e.viewTransition.finished.then(leeren, leeren);
 </div>
 </div>
 <div class="ha-schild">
-<h1 id="start-titel">Küchen, die es<br> nur einmal gibt.</h1>
-<p class="ha-satz">Geplant, gebaut und eingebaut von Krumme in Stadtlohn. Seit 1969.</p>
+<h1 id="start-titel">Der schönste Grund,<br> zuhause zu sein.</h1>
+<p class="ha-satz">Krumme plant, baut und montiert Ihre Küche, in Stadtlohn seit 1969.</p>
 <a class="knopf ha-knopf" href="#kuechen">Küchen ansehen</a>
 </div>
 </section>
@@ -227,10 +227,17 @@ e.viewTransition.finished.then(leeren, leeren);
 <span class="s-flaeche-wort">Besuch<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M6 13.5l6 6 6-6"/></svg></span>
 </a>
 <a class="s-flaeche s-flaeche-menschen" href="#menschen">
-<span class="s-flaeche-reihe"><picture style="--b:50% 20%"><img src="img/auf-julia-720.webp?v=0a60d4b7" srcset="img/auf-julia-240.webp?v=4590bbdf 240w, img/auf-julia-360.webp?v=6f6d4d95 360w, img/auf-julia-480.webp?v=93f4a3a5 480w, img/auf-julia-720.webp?v=0a60d4b7 720w" sizes="(min-width: 800px) 17vw, 50vw" width="720" height="1080" alt="Julia Krumme" loading="lazy" decoding="async"></picture><picture style="--b:50% 20%"><img src="img/auf-hermann-720.webp?v=261f56cb" srcset="img/auf-hermann-240.webp?v=b1d831f8 240w, img/auf-hermann-360.webp?v=f99d7a9d 360w, img/auf-hermann-480.webp?v=4d300f0d 480w, img/auf-hermann-720.webp?v=261f56cb 720w" sizes="(min-width: 800px) 17vw, 50vw" width="720" height="1080" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture><picture style="--b:50% 20%"><img src="img/auf-guido-720.webp?v=db8835da" srcset="img/auf-guido-240.webp?v=efc71e11 240w, img/auf-guido-360.webp?v=8a9e294a 360w, img/auf-guido-480.webp?v=d201f54a 480w, img/auf-guido-720.webp?v=db8835da 720w" sizes="(min-width: 800px) 17vw, 50vw" width="720" height="1080" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture><picture style="--b:50% 20%"><img src="img/auf-manfred-720.webp?v=2f8651d5" srcset="img/auf-manfred-240.webp?v=c9970188 240w, img/auf-manfred-360.webp?v=edf1b657 360w, img/auf-manfred-480.webp?v=b4336b5b 480w, img/auf-manfred-720.webp?v=2f8651d5 720w" sizes="(min-width: 800px) 17vw, 50vw" width="720" height="1080" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></span>
+<span class="s-flaeche-reihe"><picture class="frei" style="--b:50% 20%"><img src="img/frei-julia-949.webp?v=50a87f51" srcset="img/frei-julia-240.webp?v=28b352a8 240w, img/frei-julia-360.webp?v=adbcf0a5 360w, img/frei-julia-480.webp?v=617b83f6 480w, img/frei-julia-640.webp?v=7dfc2cb5 640w, img/frei-julia-800.webp?v=4d51135e 800w, img/frei-julia-949.webp?v=50a87f51 949w" sizes="(min-width: 900px) 23vw, 46vw" width="949" height="1600" alt="" loading="lazy" decoding="async"></picture><picture class="frei" style="--b:50% 20%"><img src="img/frei-hermann-1000.webp?v=23a0012b" srcset="img/frei-hermann-240.webp?v=47de8f6f 240w, img/frei-hermann-360.webp?v=27931e3b 360w, img/frei-hermann-480.webp?v=0b249a55 480w, img/frei-hermann-640.webp?v=88a5d808 640w, img/frei-hermann-800.webp?v=66794985 800w, img/frei-hermann-1000.webp?v=23a0012b 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1536" alt="" loading="lazy" decoding="async"></picture><picture class="frei" style="--b:50% 20%"><img src="img/frei-guido-1000.webp?v=ac1a3f5b" srcset="img/frei-guido-240.webp?v=55a06de4 240w, img/frei-guido-360.webp?v=655d5efc 360w, img/frei-guido-480.webp?v=f1eb8fbb 480w, img/frei-guido-640.webp?v=ca7d2cd0 640w, img/frei-guido-800.webp?v=8893894a 800w, img/frei-guido-1000.webp?v=ac1a3f5b 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1566" alt="" loading="lazy" decoding="async"></picture><picture class="frei" style="--b:50% 20%"><img src="img/frei-manfred-1000.webp?v=35c300e3" srcset="img/frei-manfred-240.webp?v=e7547b89 240w, img/frei-manfred-360.webp?v=bd6ccad9 360w, img/frei-manfred-480.webp?v=14889099 480w, img/frei-manfred-640.webp?v=932a5613 640w, img/frei-manfred-800.webp?v=4a5df996 800w, img/frei-manfred-1000.webp?v=35c300e3 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1575" alt="" loading="lazy" decoding="async"></picture></span>
 <span class="s-flaeche-wort">Team<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v15.5M6 13.5l6 6 6-6"/></svg></span>
 </a>
 </nav>
+</section>
+<section class="s-band s-weiss s-weg" id="weg" aria-labelledby="weg-titel">
+<h2 class="s-titel" id="weg-titel">So entsteht Ihre Küche.</h2>
+<ol class="s-schritte">
+<li><h3 class="zwischen"><span class="s-schritt-nr" aria-hidden="true">1</span>Termin</h3><p>Wir lernen uns im Studio in Stadtlohn kennen. Das Gespräch ist unverbindlich.</p></li><li><h3 class="zwischen"><span class="s-schritt-nr" aria-hidden="true">2</span>Ihre Bedürfnisse</h3><p>Sie erzählen, wie Sie leben und was Sie brauchen. Danach richtet sich die Planung.</p></li><li><h3 class="zwischen"><span class="s-schritt-nr" aria-hidden="true">3</span>Umsetzung in 3D</h3><p>Sie sehen Ihre Küche am Bildschirm, bevor etwas gebaut wird.</p></li><li><h3 class="zwischen"><span class="s-schritt-nr" aria-hidden="true">4</span>Installation</h3><p>Unsere fest angestellten Monteure bauen die Küche bei Ihnen ein.</p></li>
+</ol>
+<p class="s-knoepfe"><a class="knopf s-knopf-gross" href="kontakt/#termin">Termin vereinbaren</a></p>
 </section>
 <section class="s-band s-weiss s-kuechen" id="kuechen" aria-labelledby="kuechen-titel">
 <div class="s-kuechen-kopf">
@@ -353,29 +360,16 @@ e.viewTransition.finished.then(leeren, leeren);
 <p class="s-knoepfe"><a class="knopf s-knopf-gross s-knopf-weiss" href="schreinerei/">Zur Schreinerei<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
 </div>
 </section>
-<section class="s-band s-grau s-weg" id="weg" aria-labelledby="weg-titel">
-<div class="s-weg-raster">
-<div class="s-weg-links">
-<h2 class="s-titel" id="weg-titel">So entsteht Ihre Küche.</h2>
-<picture class="s-weg-bild" style="--b:35% 50%"><img src="img/r-plan-600.webp?v=f6b5fa1f" srcset="img/r-plan-320.webp?v=efb0124b 320w, img/r-plan-480.webp?v=5022d383 480w, img/r-plan-600.webp?v=f6b5fa1f 600w" sizes="(min-width: 900px) min(42vw, 600px), (min-width: 700px) 60vw, 84vw" width="600" height="399" alt="Ein Stift liegt auf dem Grundriss einer Küche, daneben ein Zeichendreieck" loading="lazy" decoding="async"></picture>
-</div>
-<div class="s-weg-rechts">
-<ol class="s-schritte">
-<li><span class="s-schritt-nr" aria-hidden="true">1</span><div><h3>Kennenlernen im Studio</h3><p>Ein erstes Gespräch in Stadtlohn. Es ist unverbindlich und dreht sich darum, wie Sie leben und was Sie brauchen.</p></div></li><li><span class="s-schritt-nr" aria-hidden="true">2</span><div><h3>Planung in 3D</h3><p>Sie sehen Ihre Küche am Bildschirm, bevor etwas gebaut wird.</p></div></li><li><span class="s-schritt-nr" aria-hidden="true">3</span><div><h3>Aufmaß bei Ihnen</h3><p>Wir messen vor Ort, damit jeder Schrank zum Raum passt.</p></div></li><li><span class="s-schritt-nr" aria-hidden="true">4</span><div><h3>Fertigung</h3><p>Ihre Küche entsteht nach diesem Plan und auf Ihr Maß, auch in unserer eigenen Schreinerei.</p></div></li><li><span class="s-schritt-nr" aria-hidden="true">5</span><div><h3>Einbau</h3><p>Unsere fest angestellten Monteure bauen die Küche ein.</p></div></li>
-</ol>
-<p class="s-knoepfe"><a class="knopf s-knopf-gross" href="kontakt/#termin">Termin vereinbaren</a></p>
-</div>
-</div>
-<div class="s-fuer">
+<section class="s-band s-weiss s-fuer" id="fuer" aria-labelledby="fuer-titel">
+<h2 class="s-titel" id="fuer-titel">Für neue und für vertraute Räume.</h2>
+<div class="s-fuer-paar">
 <div>
-<a class="s-fuer-bild" href="kuechen/haus-am-hang/" tabindex="-1" aria-hidden="true"><picture style="--b:45% 50%;--fm:1"><source media="(max-width: 699px)" srcset="img/hang-gegen-11-480.webp?v=749ea862 480w, img/hang-gegen-11-800.webp?v=2a8f7466 800w" sizes="100vw" width="800" height="800"><img src="img/hang-gegen-1200.webp?v=01fe888e" srcset="img/hang-gegen-480.webp?v=ef50d193 480w, img/hang-gegen-800.webp?v=9d10785b 800w, img/hang-gegen-1200.webp?v=01fe888e 1200w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="1200" height="800" alt="Dunkle Inselplatte mit einer Schale Gemüse, dahinter weiße Hochschränke mit Backöfen und rechts die Fensterzeile" loading="lazy" decoding="async"></picture></a>
-<p class="klein grau s-fuer-zeile">Küche im Haus am Hang</p>
+<figure class="s-fuer-bild"><picture style="--b:45% 50%;--fm:1"><source media="(max-width: 699px)" srcset="img/hang-gegen-11-480.webp?v=749ea862 480w, img/hang-gegen-11-800.webp?v=2a8f7466 800w" sizes="100vw" width="800" height="800"><img src="img/hang-gegen-1200.webp?v=01fe888e" srcset="img/hang-gegen-480.webp?v=ef50d193 480w, img/hang-gegen-800.webp?v=9d10785b 800w, img/hang-gegen-1200.webp?v=01fe888e 1200w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="1200" height="800" alt="Dunkle Inselplatte mit einer Schale Gemüse, dahinter weiße Hochschränke mit Backöfen und rechts die Fensterzeile" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Küche im Haus am Hang</figcaption></figure>
 <h3 class="s-aussage">Für das neue Haus.</h3>
 <p class="s-satz">Mehrere unserer Küchen stehen in Häusern des Bauunternehmens Engelshove aus Neuenkirchen, zum Beispiel im Haus am Hang.</p>
 <p><a class="link" href="kuechen/haus-am-hang/">Haus am Hang ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
 </div><div>
-<a class="s-fuer-bild" href="kontakt/#ausstellung" tabindex="-1" aria-hidden="true"><picture style="--b:55% 55%;--fm:1"><source media="(max-width: 699px)" srcset="img/weg-theke-11-480.webp?v=9ef72981 480w, img/weg-theke-11-666.webp?v=2783e924 666w" sizes="100vw" width="666" height="666"><img src="img/weg-theke-970.webp?v=f7ee8919" srcset="img/weg-theke-480.webp?v=be396eea 480w, img/weg-theke-800.webp?v=a322fc1a 800w, img/weg-theke-970.webp?v=f7ee8919 970w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="970" height="666" alt="Weiße Küche mit Theke und drei grünen Hockern in der Ausstellung in Stadtlohn" loading="lazy" decoding="async"></picture></a>
-<p class="klein grau s-fuer-zeile">Küche in unserer Ausstellung in Stadtlohn</p>
+<figure class="s-fuer-bild"><picture style="--b:55% 55%;--fm:1"><source media="(max-width: 699px)" srcset="img/weg-theke-11-480.webp?v=9ef72981 480w, img/weg-theke-11-666.webp?v=2783e924 666w" sizes="100vw" width="666" height="666"><img src="img/weg-theke-970.webp?v=f7ee8919" srcset="img/weg-theke-480.webp?v=be396eea 480w, img/weg-theke-800.webp?v=a322fc1a 800w, img/weg-theke-970.webp?v=f7ee8919 970w" sizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" width="970" height="666" alt="Weiße Küche mit Theke und drei grünen Hockern in der Ausstellung in Stadtlohn" loading="lazy" decoding="async"></picture><figcaption class="klein grau">Küche in unserer Ausstellung in Stadtlohn</figcaption></figure>
 <h3 class="s-aussage">Für das Zuhause, das bleibt.</h3>
 <p class="s-satz">Die Räume sind vertraut, die Küche darf neu sein. Wir planen in den Raum hinein, der da ist, messen genau aus und passen an, was angepasst werden muss.</p>
 <p><a class="link" href="kontakt/#ausstellung">Ausstellung besuchen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
@@ -384,78 +378,74 @@ e.viewTransition.finished.then(leeren, leeren);
 </section>
 <section class="s-band s-weiss s-menschen" id="menschen" aria-labelledby="menschen-titel">
 <div class="mit-link">
-<h2 class="s-titel" id="menschen-titel">Ihre Ansprechpartner.</h2>
+<h2 class="s-titel" id="menschen-titel">Diese vier planen Ihre Küche.</h2>
 <p class="kopf-link"><a class="link" href="team/">Das ganze Team<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
-<ul class="s-leute">
-<li class="s-leute-gross">
-<a class="mensch-bild" href="team/#julia-krumme" tabindex="-1" aria-hidden="true"><picture style="--b:50% 25%"><img src="img/m-julia-1200.webp?v=dde528c6" srcset="img/m-julia-480.webp?v=a7f51f3b 480w, img/m-julia-800.webp?v=e68d79d4 800w, img/m-julia-1200.webp?v=dde528c6 1200w, img/m-julia-1600.webp?v=9ba633cd 1600w, img/m-julia-2000.webp?v=ca6970ca 2000w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="2000" height="2400" alt="Julia Krumme" loading="lazy" decoding="async"></picture></a>
-<div>
-<h3>Julia Krumme</h3>
+<ul class="leute leute-gross">
+<li class="mensch">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="img/frei-julia-949.webp?v=50a87f51" srcset="img/frei-julia-240.webp?v=28b352a8 240w, img/frei-julia-360.webp?v=adbcf0a5 360w, img/frei-julia-480.webp?v=617b83f6 480w, img/frei-julia-640.webp?v=7dfc2cb5 640w, img/frei-julia-800.webp?v=4d51135e 800w, img/frei-julia-949.webp?v=50a87f51 949w" sizes="(min-width: 900px) 23vw, 46vw" width="949" height="1600" alt="Julia Krumme" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Julia Krumme</h3>
 <p class="klein grau">Geschäftsführerin, Küchendesignerin</p>
-<p class="s-leute-wort">Staatlich geprüfte Betriebswirtin. Seit 2012 im Küchenhaus, nach dem Studium an der Möbelfachschule in Köln.</p>
 <p class="mensch-tel"><a href="tel:+492563932019">02563 932019</a></p>
 </div>
 </li>
-<li class="s-leute-gross">
-<a class="mensch-bild" href="team/#hermann-krumme" tabindex="-1" aria-hidden="true"><picture style="--b:50% 25%"><img src="img/m-hermann-1200.webp?v=70007755" srcset="img/m-hermann-480.webp?v=cdec156b 480w, img/m-hermann-800.webp?v=dc51e99f 800w, img/m-hermann-1200.webp?v=70007755 1200w, img/m-hermann-1600.webp?v=e80cef31 1600w" sizes="(min-width: 900px) 39vw, (min-width: 700px) 45vw, 100vw" width="1600" height="1921" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture></a>
-<div>
-<h3>Hermann Krumme jun.</h3>
+<li class="mensch">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="img/frei-hermann-1000.webp?v=23a0012b" srcset="img/frei-hermann-240.webp?v=47de8f6f 240w, img/frei-hermann-360.webp?v=27931e3b 360w, img/frei-hermann-480.webp?v=0b249a55 480w, img/frei-hermann-640.webp?v=88a5d808 640w, img/frei-hermann-800.webp?v=66794985 800w, img/frei-hermann-1000.webp?v=23a0012b 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1536" alt="Hermann Krumme jun." loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Hermann Krumme jun.</h3>
 <p class="klein grau">Geschäftsführer, Küchendesigner</p>
-<p class="s-leute-wort">Tischlermeister. Übernahm 1990 die Leitung der Schreinerei. Heute führt er das Küchenhaus gemeinsam mit Julia Krumme.</p>
 <p class="mensch-tel"><a href="tel:+492563932018">02563 932018</a></p>
 </div>
 </li>
-<li>
-<a class="mensch-bild" href="team/#planung" tabindex="-1" aria-hidden="true"><picture style="--b:50% 25%"><img src="img/m-guido-1200.webp?v=24e9492d" srcset="img/m-guido-480.webp?v=a9f48475 480w, img/m-guido-800.webp?v=bfbb0cbd 800w, img/m-guido-1200.webp?v=24e9492d 1200w, img/m-guido-1600.webp?v=6cc8b82d 1600w, img/m-guido-2000.webp?v=169ee413 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture></a>
-<div>
-<h3>Guido Schwarzer</h3>
+<li class="mensch">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="img/frei-guido-1000.webp?v=ac1a3f5b" srcset="img/frei-guido-240.webp?v=55a06de4 240w, img/frei-guido-360.webp?v=655d5efc 360w, img/frei-guido-480.webp?v=f1eb8fbb 480w, img/frei-guido-640.webp?v=ca7d2cd0 640w, img/frei-guido-800.webp?v=8893894a 800w, img/frei-guido-1000.webp?v=ac1a3f5b 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1566" alt="Guido Schwarzer" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Guido Schwarzer</h3>
 <p class="klein grau">Küchendesigner, Tischlergeselle</p>
 <p class="mensch-tel"><a href="tel:+492563932016">02563 932016</a></p>
 </div>
 </li>
-<li>
-<a class="mensch-bild" href="team/#planung" tabindex="-1" aria-hidden="true"><picture style="--b:50% 25%"><img src="img/m-manfred-1200.webp?v=b1db766d" srcset="img/m-manfred-480.webp?v=32a2b9ae 480w, img/m-manfred-800.webp?v=af1ea785 800w, img/m-manfred-1200.webp?v=b1db766d 1200w, img/m-manfred-1600.webp?v=d3e0a137 1600w, img/m-manfred-2000.webp?v=9d145cf9 2000w" sizes="(min-width: 900px) 23vw, 45vw" width="2000" height="2400" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></a>
-<div>
-<h3>Manfred Eilhardt</h3>
+<li class="mensch">
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="img/frei-manfred-1000.webp?v=35c300e3" srcset="img/frei-manfred-240.webp?v=e7547b89 240w, img/frei-manfred-360.webp?v=bd6ccad9 360w, img/frei-manfred-480.webp?v=14889099 480w, img/frei-manfred-640.webp?v=932a5613 640w, img/frei-manfred-800.webp?v=4a5df996 800w, img/frei-manfred-1000.webp?v=35c300e3 1000w" sizes="(min-width: 900px) 23vw, 46vw" width="1000" height="1575" alt="Manfred Eilhardt" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
+<h3 class="zwischen">Manfred Eilhardt</h3>
 <p class="klein grau">Küchendesigner</p>
 <p class="mensch-tel"><a href="tel:+492563932017">02563 932017</a></p>
 </div>
 </li>
 </ul>
-<div class="s-bauer">
-<h3 class="s-aussage">Schreinerei, Einbau, Kundendienst</h3>
-<ul>
-<li>André Hericks<span class="klein grau">Leitung Schreinerei</span></li><li>Ludger Hoffmann<span class="klein grau">Sonderbau, Montage</span></li><li>Christian Lammers<span class="klein grau">Sonderbau, Montage</span></li><li>Christian Schlamann<span class="klein grau">Kundendienst, Montage</span></li><li>Alois Wiesmann<span class="klein grau">Montage</span></li>
-<li>Guido Tenbrink<span class="klein grau">Montage</span></li><li>Hendrik Nowak<span class="klein grau">Montage</span></li><li>Len-Milo Hannemann<span class="klein grau">Tischler, Lagerist</span></li>
-</ul>
 </div>
+<div class="s-stimmen">
+<h2 class="s-titel">Das sagen unsere Kunden.</h2>
+<p class="s-satz">4,8 von 5 Sternen bei Google aus 36 Bewertungen, Stand Dezember 2026.</p>
+<ul>
+<li><blockquote><p>„Hermann hat unsere Küche nach dem ersten vor Ort Termin schon quasi fertig geplant gehabt. […] Das Aufbauteam hat super ordentlich und sauber gearbeitet“</p></blockquote><p class="klein grau">Isa F., 2026, Google</p></li><li><blockquote><p>„Die Küche ist wunderschön geworden, die gesamte Abwicklung verlief absolut reibungslos und professionell.“</p></blockquote><p class="klein grau">Natascha B., 2025, Google</p></li><li><blockquote><p>„Die Beratung […] war wirklich super. Er hat im Erstgespräch direkt meinen Geschmack getroffen.“</p></blockquote><p class="klein grau">Alexander R., 2025, Google</p></li>
+</ul>
+<p><a class="link" href="https://www.google.com/maps/search/K%C3%BCchenhaus+Krumme+S%C3%BCdstra%C3%9Fe+17+Stadtlohn" target="_blank" rel="noopener">Alle Bewertungen auf Google ansehen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a></p>
 </div>
 </section>
-<section class="abschluss s-besuch" id="besuch" aria-labelledby="besuch-titel">
-<div class="s-voll"><picture style="--b:62% 45%;--max:8064px;--bk:78% 50%"><source media="(max-aspect-ratio: 2/3)" srcset="img/r-ausstellung-45k-480.webp?v=05994641 480w, img/r-ausstellung-45k-800.webp?v=8cc3a5e8 800w, img/r-ausstellung-45k-1200.webp?v=7b083836 1200w" sizes="100vw" width="1200" height="1500"><img src="img/r-ausstellung-1200.webp?v=6f5e3656" srcset="img/r-ausstellung-480.webp?v=fdc395b7 480w, img/r-ausstellung-800.webp?v=175c17e0 800w, img/r-ausstellung-1200.webp?v=6f5e3656 1200w, img/r-ausstellung-1600.webp?v=1889b6ca 1600w, img/r-ausstellung-2000.webp?v=4545889c 2000w, img/r-ausstellung-2560.webp?v=57802eb2 2560w" sizes="(max-aspect-ratio: 2560/1707) 150vh, 100vw" width="2560" height="1707" alt="Dunkle Küche in der Ausstellung in Stadtlohn: Insel mit Kochfeld unter einer schwarzen Haube, dahinter der Durchgang zu weiteren Küchen, aufgenommen 2018" loading="lazy" decoding="async"></picture></div>
-<div class="s-tafel">
-<h2 id="besuch-titel">Ansehen, anfassen, aufmachen.</h2>
-<p class="s-besuch-text">Auf 600 Quadratmetern zeigen wir Küchen, Fronten, Arbeitsplatten und Geräte.</p>
-<div class="s-besuch-wo">
-<p class="s-besuch-unter">Ausstellung in Stadtlohn</p>
+<section class="abschluss s-band s-schwarz s-besuch" id="besuch" aria-labelledby="besuch-titel">
+<div class="s-besuch-bild"><picture style="--b:45% 60%;--fm:1"><source media="(max-width: 699px)" srcset="img/haus-gross-11-480.webp?v=c6fba0ff 480w, img/haus-gross-11-600.webp?v=61e31a8f 600w" sizes="100vw" width="600" height="600"><img src="img/haus-gross-900.webp?v=3e697a7b" srcset="img/haus-gross-480.webp?v=749cc0a7 480w, img/haus-gross-800.webp?v=d63d2f06 800w, img/haus-gross-900.webp?v=3e697a7b 900w" sizes="(min-width: 700px) 64vw, 100vw" width="900" height="600" alt="Das Küchenhaus Krumme an der Südstraße am Abend, die Schaufenster der Ausstellung sind erleuchtet" loading="lazy" decoding="async"></picture></div>
+<div class="s-besuch-text">
+<h2 class="s-titel" id="besuch-titel">Besuchen Sie uns in Stadtlohn.</h2>
+<p>In der Ausstellung können Sie Küchen, Fronten, Arbeitsplatten und Geräte ansehen und anfassen, auf 600 Quadratmetern.</p>
 <address>Südstraße 17, 48703 Stadtlohn</address>
 <dl class="s-zeiten"><div><dt>Montag bis Freitag</dt><dd>9 bis 12 und 14 bis 18 Uhr</dd></div><div><dt>Samstag</dt><dd>9 bis 13 Uhr</dd></div></dl>
-</div>
-<a class="knopf s-knopf-gross" href="kontakt/#termin">Termin vereinbaren</a>
+<a class="knopf s-knopf-gross s-knopf-weiss" href="kontakt/#termin">Termin vereinbaren</a>
 <p class="s-besuch-links"><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=S%C3%BCdstra%C3%9Fe+17%2C+48703+Stadtlohn" target="_blank" rel="noopener">Route planen<svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></a>
 <a class="link" href="tel:+492563932013"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.5l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.2 6.2l1.5-2.2 4.3 1.7v3.5a1.9 1.9 0 0 1-2 1.9A16.9 16.9 0 0 1 3.3 5.8a1.9 1.9 0 0 1 1.9-2Z"/></svg>02563 932013</a></p>
 </div>
 </section>
-<div class="s-schluss s-nicht-b"><p class="s-titel">Der schönste Grund, zuhause zu sein.</p></div>
 <nav class="s-anzeige" id="s-anzeige" aria-label="Kapitel dieser Seite">
 <p class="s-anzeige-titel" aria-hidden="true">Auf dieser Seite</p>
 <ol>
-<li><a href="#kuechen" data-seite="kuechen/"><span class="s-anzeige-name" aria-hidden="true">Küchen</span><span class="s-anzeige-nr" aria-hidden="true">01</span><span class="unsichtbar">Küchen</span></a></li>
-<li><a href="#ausgezeichnet" data-seite="kuechen/"><span class="s-anzeige-name" aria-hidden="true">Ausgezeichnet</span><span class="s-anzeige-nr" aria-hidden="true">02</span><span class="unsichtbar">Ausgezeichnet</span></a></li>
-<li><a href="#schreinerei" data-seite="schreinerei/"><span class="s-anzeige-name" aria-hidden="true">Schreinerei</span><span class="s-anzeige-nr" aria-hidden="true">03</span><span class="unsichtbar">Schreinerei</span></a></li>
-<li><a href="#weg"><span class="s-anzeige-name" aria-hidden="true">Ihr Weg</span><span class="s-anzeige-nr" aria-hidden="true">04</span><span class="unsichtbar">Ihr Weg</span></a></li>
-<li><a href="#menschen" data-seite="team/"><span class="s-anzeige-name" aria-hidden="true">Team</span><span class="s-anzeige-nr" aria-hidden="true">05</span><span class="unsichtbar">Team</span></a></li>
-<li><a href="#besuch" data-seite="kontakt/"><span class="s-anzeige-name" aria-hidden="true">Besuch</span><span class="s-anzeige-nr" aria-hidden="true">06</span><span class="unsichtbar">Besuch</span></a></li>
+<li><a href="#weg"><span class="s-anzeige-name" aria-hidden="true">Ihr Weg</span><span class="s-anzeige-nr" aria-hidden="true">01</span><span class="unsichtbar">Ihr Weg</span></a></li>
+<li><a href="#kuechen" data-seite="kuechen/"><span class="s-anzeige-name" aria-hidden="true">Küchen</span><span class="s-anzeige-nr" aria-hidden="true">02</span><span class="unsichtbar">Küchen</span></a></li>
+<li><a href="#ausgezeichnet" data-seite="kuechen/"><span class="s-anzeige-name" aria-hidden="true">Ausgezeichnet</span><span class="s-anzeige-nr" aria-hidden="true">03</span><span class="unsichtbar">Ausgezeichnet</span></a></li>
+<li><a href="#schreinerei" data-seite="schreinerei/"><span class="s-anzeige-name" aria-hidden="true">Schreinerei</span><span class="s-anzeige-nr" aria-hidden="true">04</span><span class="unsichtbar">Schreinerei</span></a></li>
+<li><a href="#fuer"><span class="s-anzeige-name" aria-hidden="true">Neubau und Umbau</span><span class="s-anzeige-nr" aria-hidden="true">05</span><span class="unsichtbar">Neubau und Umbau</span></a></li>
+<li><a href="#menschen" data-seite="team/"><span class="s-anzeige-name" aria-hidden="true">Team</span><span class="s-anzeige-nr" aria-hidden="true">06</span><span class="unsichtbar">Team</span></a></li>
+<li><a href="#besuch" data-seite="kontakt/"><span class="s-anzeige-name" aria-hidden="true">Besuch</span><span class="s-anzeige-nr" aria-hidden="true">07</span><span class="unsichtbar">Besuch</span></a></li>
 </ol>
 </nav>
 </div>

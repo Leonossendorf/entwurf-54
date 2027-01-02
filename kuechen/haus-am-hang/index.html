@@ -47,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20270101-142243';
+w.STAND = '20270102-110924';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -151,10 +151,10 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-45k-480.webp?v=2ab32f75 480w, ../../img/hang-gang-45k-800.webp?v=78073604 800w, ../../img/hang-gang-45k-1174.webp?v=13e2fd8e 1174w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-aspect-ratio: 2/3)" imagesrcset="../../img/hang-gang-480.webp?v=8e3e0db2 480w, ../../img/hang-gang-800.webp?v=09654581 800w, ../../img/hang-gang-1200.webp?v=ca93192c 1200w, ../../img/hang-gang-1600.webp?v=37ee9681 1600w, ../../img/hang-gang-2000.webp?v=cadcfb35 2000w" imagesizes="(max-aspect-ratio: 2000/1334) 150vh, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../../css/stil.css?v=20270101-142243">
+<link rel="stylesheet" href="../../css/stil.css?v=20270102-110924">
 <link rel="expect" href="#geschichte" blocking="render">
-<script src="../../js/hinein.js?v=20270101-142243" defer></script>
-<script src="../../js/seite.js?v=20270101-142243" defer></script>
+<script src="../../js/hinein.js?v=20270102-110924" defer></script>
+<script src="../../js/seite.js?v=20270102-110924" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-kueche]"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -203,7 +203,7 @@ e.viewTransition.finished.then(leeren, leeren);
 <a class="schild buehne-logo" href="../../" aria-label="Krumme Küche &amp; Design, zur Startseite"><picture class="l-neu"><img src="../../marke/logo-neu-klein-weiss.svg?v=1" width="294" height="85" alt=""></picture><img class="l-alt" src="../../marke/logo-weiss.png?v=30b4997a" width="324" height="159" alt=""></a>
 <div class="buehne-oben">
 <nav class="lage lage-schild" aria-label="Küchen">
-<a class="schild" href="../../kuechen/#haus-am-hang" data-zurueck><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg>Alle Küchen</a>
+<a class="schild" href="../../kuechen/#haus-am-hang" data-zurueck><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg><span data-zurueck-wort>Alle Küchen</span></a>
 <p class="lage-ort schild">
 <a href="../../kuechen/brown-powder/" aria-label="Vorige Küche: Brown Powder und Yoko Silk"><svg class="sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></a>
 <span>1 von 9</span>

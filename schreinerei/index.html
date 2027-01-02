@@ -47,7 +47,7 @@ var buehne = !ruhig && h.hasAttribute('data-buehne') && (h.getAttribute('data-he
 if (buehne) { k += ' mit-buehne'; }
 if (h.className.indexOf('hat-raum') > -1 && !w.matchMedia('(min-width:1100px)').matches) { k += ' kopf-weg'; }
 h.className += k;
-w.STAND = '20270101-142243';
+w.STAND = '20270102-110924';
 function lies(k) {
 var v = null;
 try { v = JSON.parse(sessionStorage.getItem(k)); } catch (x) {}
@@ -151,8 +151,8 @@ e.viewTransition.finished.then(leeren, leeren);
 <link rel="preload" href="../fonts/albert-sans.woff2?v=f2f68514" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" media="(max-width: 699px)" imagesrcset="../img/saege-11-480.webp?v=553ec6f9 480w, ../img/saege-11-666.webp?v=06c16dca 666w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="not all and (max-width: 699px)" imagesrcset="../img/saege-480.webp?v=4e198ce5 480w, ../img/saege-800.webp?v=ed17ec24 800w, ../img/saege-1000.webp?v=447f191e 1000w" imagesizes="(min-width: 1600px) calc(50vw - 92px), (min-width: 1100px) calc(50vw - 68px), (min-width: 900px) calc(50vw - 52px), (min-width: 700px) calc(100vw - 80px), 100vw" fetchpriority="high">
-<link rel="stylesheet" href="../css/stil.css?v=20270101-142243">
-<script src="../js/seite.js?v=20270101-142243" defer></script>
+<link rel="stylesheet" href="../css/stil.css?v=20270102-110924">
+<script src="../js/seite.js?v=20270102-110924" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -199,24 +199,30 @@ e.viewTransition.finished.then(leeren, leeren);
 </header>
 <section class="abschnitt r12" id="menschen" aria-labelledby="menschen-titel">
 <h2 class="aussage" id="menschen-titel" style="--c:1/span 3">Wer hier baut.</h2>
-<ul class="menschen" style="--c:4/-1">
+<ul class="leute leute-drei" style="--c:4/-1">
 <li class="mensch">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-andre-480.webp?v=b9ffa84e" srcset="../img/m-andre-480.webp?v=b9ffa84e 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="André Hericks" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-andre-419.webp?v=329e95cc" srcset="../img/team-andre-240.webp?v=0d2cedda 240w, ../img/team-andre-360.webp?v=fbae06c7 360w, ../img/team-andre-419.webp?v=329e95cc 419w" sizes="(min-width: 900px) 23vw, 46vw" width="419" height="544" alt="André Hericks" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">André Hericks</h3>
 <p class="klein grau">Leitung Schreinerei</p>
 <p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
 </li>
 <li class="mensch">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-ludger-700.webp?v=ea27f9fa" srcset="../img/m-ludger-480.webp?v=084d6f1f 480w, ../img/m-ludger-700.webp?v=ea27f9fa 700w" sizes="(min-width: 900px) 23vw, 45vw" width="700" height="840" alt="Ludger Hoffmann" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-ludger-640.webp?v=ce3782b9" srcset="../img/team-ludger-240.webp?v=ab43423f 240w, ../img/team-ludger-360.webp?v=96c1b04d 360w, ../img/team-ludger-480.webp?v=f8bf7904 480w, ../img/team-ludger-640.webp?v=ce3782b9 640w" sizes="(min-width: 900px) 23vw, 46vw" width="640" height="687" alt="Ludger Hoffmann" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Ludger Hoffmann</h3>
 <p class="klein grau">Sonderbau, Montage</p>
 <p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
 </li>
 <li class="mensch">
-<div class="mensch-bild"><picture style="--b:50% 25%"><img src="../img/m-lammers-480.webp?v=1fe5de81" srcset="../img/m-lammers-480.webp?v=1fe5de81 480w" sizes="(min-width: 900px) 23vw, 45vw" width="480" height="584" alt="Christian Lammers" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-bild"><picture class="frei" style="--b:50% 20%"><img src="../img/team-lammers-360.webp?v=b8d8e45e" srcset="../img/team-lammers-240.webp?v=7360b5df 240w, ../img/team-lammers-360.webp?v=b8d8e45e 360w" sizes="(min-width: 900px) 23vw, 46vw" width="360" height="554" alt="Christian Lammers" loading="lazy" decoding="async"></picture></div>
+<div class="mensch-text">
 <h3 class="zwischen">Christian Lammers</h3>
 <p class="klein grau">Sonderbau, Montage</p>
 <p class="mensch-tel"><a href="tel:+492563932021">02563 932021</a></p>
+</div>
 </li>
 </ul>
 </section>
